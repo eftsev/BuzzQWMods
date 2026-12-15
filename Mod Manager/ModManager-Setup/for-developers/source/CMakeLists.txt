@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.21)
+project(BuzzModManager VERSION 0.3.1 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+# Only Qt Core/Gui/Widgets: the DLLs every BuzzPrepare folder already ships.
+find_package(Qt6 6.2 REQUIRED COMPONENTS Core Gui Widgets)
+add_executable(BuzzModManager WIN32 main.cpp sources.cpp sources.h recipe.cpp recipe.h)
+target_compile_definitions(BuzzModManager PRIVATE MODMGR_VERSION="${PROJECT_VERSION}")
+target_link_libraries(BuzzModManager PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
+if(MSVC)
+    target_compile_options(BuzzModManager PRIVATE /W4 /utf-8)
+endif()
