@@ -1,1 +1,218 @@
-# BuzzQWMods
+# Buzz! Quiz World Recomp — Mod Manager & Mods
+
+A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World Recomp v0.3.27**.
+
+---
+
+## Contents
+
+1. [Buzz Mod Manager (v0.3.1)](#1-buzz-mod-manager-v031)
+2. [Quick Start](#2-quick-start)
+3. [Included Mods](#3-included-mods)
+   - *Game + Question Studio Mods*
+     - [Character Roster Expansion (v1.0)](#character-roster-expansion-v10)
+     - [RoundFix (v1.1)](#roundfix-v11)
+     - [8-Player Rounds (v0.12)](#8-player-rounds-v012)
+     - [Multiple Categories + No Repeats (v1.0)](#multiple-categories--no-repeats-v10)
+   - *Question Studio-Only Mods*
+     - [Studio Cleanup (v1.2)](#studio-cleanup-v12)
+     - [HostVoice + Training by HandyLemons (v1.0)](#hostvoice--training-by-handylemons-v10)
+     - [Refined Media + Import/Export (v1.0)](#refined-media--importexport-v10)
+4. [Recommended Loadout & Notes](#4-recommended-loadout--notes)
+
+---
+
+## 1. Buzz Mod Manager (v0.3.1)
+
+**Buzz Mod Manager** (`BuzzModManager.exe`) installs into your `BuzzPrepare` folder and lets you configure, build, and toggle mods on or off without permanently modifying your base files.
+
+### What It Does
+
+- **Adds `BuzzModManager.exe` and an `addons\` folder** to your `BuzzPrepare` directory (reusing the Qt 6.8.3 DLLs already present in `BuzzPrepare`).
+- **Integrates into Question Studio:** When your `BuzzQuestionStudio.exe` matches the v0.3.27 release (checked by SHA-256), the installer adds **"Mod manager…"** to Question Studio's `···` menu and enables Studio-side mod features when those mods are switched on. Your original executable is backed up as `BuzzQuestionStudio.exe.before-modmanager`. *(If your Studio is a different build, it is left untouched and you can run `BuzzModManager.exe` directly.)*
+- **Manages three types of mods:**
+  1. **Question Studio mods** (`Studio Cleanup`, `HostVoice + Training`, `Refined Media + Import/Export`): Never modify game files. Switching them on/off updates `addons\addons.json`, and Question Studio refreshes its UI as soon as its window becomes active again.
+  2. **Script mods** (`RoundFix`, `8-Player Rounds`, `Multiple Categories + No Repeats`): Wrap specific Lua scripts inside `GLOBALSCRIPTS.PAK` and `Patched\GLOBALSCRIPTS.SDAT.dec` while keeping the original bytecode and saving archive endings in each mod's `original\` folder. Multiple script mods can wrap the same script cleanly, and turning a mod off restores the original files byte-for-byte.
+  3. **Recipe mods** (`Character Roster Expansion`): Build mod assets from your own PS3 game copies (extracted JB folder or decrypted `.iso`), then patch them into `game\runtime\` when switched **On** and restore the originals when switched **Off**.
+
+### How to Install
+
+1. Prepare **Buzz! Quiz World** in your `BuzzPrepare` folder using `BuzzSetup` first (so `BuzzQuestionStudio.exe`, `Qt6Widgets.dll`, and `game\runtime\disc\PS3_GAME\PARAM.SFO` exist).
+2. If you haven't launched **Buzz! Quiz World** in that folder yet, **start it once and close it** so it unpacks its update script cache (`dev_hdd0\game\BCES00647\USRDIR\Patched\GLOBALSCRIPTS.SDAT.dec`).
+3. Copy `Install-ModManager.bat`, `Uninstall-ModManager.bat`, and the `ModManager-Setup\` folder from `Mod Manager\` into your `BuzzPrepare` folder.
+4. Run **`Install-ModManager.bat`**.
+
+
+### How to Uninstall
+
+Run **`Uninstall-ModManager.bat`** from your `BuzzPrepare` folder. It will:
+1. Turn off all active mods (`BuzzModManager.exe --turn-off-all`) so all game files return to their untouched originals.
+2. Restore the original `BuzzQuestionStudio.exe`.
+3. Remove `BuzzModManager.exe` and ask whether you want to keep or delete the `addons\` folder.
+
+---
+
+## 2. Quick Start
+
+1. Install the Mod Manager (`Install-ModManager.bat` inside `BuzzPrepare\`).
+2. Launch Buzz! Quiz World once and close it (if you haven't already).
+3. Copy the desired mod folders into `BuzzPrepare\addons\`.
+4. Open `···` → **Mod manager…** in Question Studio.
+5. For **Character Roster Expansion**, click **Configure…**, select your 3 source games, and click **Save & Build**.
+6. Toggle on the mods you want.
+7. If you change rounds or categories using **RoundFix**, **8-Player Rounds**, or **Multiple Categories + No Repeats**, **rebuild and reinstall your quiz pack** before playing.
+
+---
+
+## 3. Included Mods
+
+### Character Roster Expansion (v1.0)
+*Type: Game Mod · Affects: Question Studio & Game*
+
+Adds the contestants and costumes from **Buzz! Quiz TV** and **Buzz! The Ultimate Music Quiz** into **Buzz! Quiz World**, including their voice packs (`CHRSND*.PAK`), mood animations, and round animations (*Pass the Bomb*, *Pie Fight*, and *Eliminator / Over the Edge*).
+
+#### Requirements
+Your own copies (extracted JB folder or decrypted `.iso`) of:
+- **Buzz! The Ultimate Music Quiz** — Europe (`BCES00831`)
+- **Buzz! Quiz TV** — Europe (`BCES00303`)
+- **Buzz! Quiz TV** — USA (`BCUS98145`)
+- Prepared **Buzz! Quiz World** (`BCES00647`) in `BuzzPrepare`.
+
+#### How to Use
+1. Copy `Character Roster Expansion\` into `BuzzPrepare\addons\`.
+2. In Mod Manager, click **Configure…** on **Character Roster Expansion**, select the paths for the 3 games, and click **Save & Build** (creates ~405 MB in `files\` verified by SHA-1).
+3. Switch the mod **On**.
+4. While On, it patches `GLOBAL.PAK`, `GLOBALSCRIPTS.PAK`, `GLOBALSCRIPTS.SDAT.dec`, and adds `CHRSND02/03/05/08/12/13/18/25/35/46.PAK`. Switch **Off** to restore the originals.
+
+---
+
+### RoundFix (v1.1)
+*Type: Script + Studio Mod · Affects: Question Studio & Game*
+
+#### What It Does
+Fixes custom pack round selection and adds per-round gameplay options:
+- **Question Studio:**
+  - Offers all **11 round types** in Round Setup (`Build pack` step 1 with Studio Cleanup, or `··· > Round plans…`): *Point Builder*, *Trigger Finger*, *Fastest Finger First*, *On the Spot*, *Pass the Bomb* (2–4 players; 5–8 players with *8-Player Rounds*), *Pie Fight*, *Eliminator*, *Boiling Point*, *High Stakes*, *Point Stealer*, and *Final Countdown*.
+  - Adds per-round toggles for **2 to 4 players** and **5 to 8 players** rounds:
+    - **Questions in this round:** `Text`, `Pictures`, `Music`, `Video` (defaults to each round's normal game behavior; at least one type must remain enabled).
+    - **Gradual answers:** Types answers in over 10 seconds while players can already answer (like *Pie Fight*).
+  - Modified rounds are marked `· custom settings` in the round list.
+- **Game:**
+  - Custom packs play **your own round list in your exact order** with each round's settings, instead of falling back to the fixed four-round *Point Builder* plan.
+  - Allows every round type to be played with **2 or more players**.
+
+#### How to Use
+1. Copy `RoundFix\` into `BuzzPrepare\addons\` and switch **RoundFix** **On**.
+2. Set up your rounds and per-round question/reveal settings in Question Studio, then **build and reinstall your quiz pack**.
+3. **Tip:** Question kinds are a *preference*—make sure your pack contains enough questions of each enabled media type for that round.
+
+*(Wraps `menu_callbacks.clu`, `roundthemenames.clu`, and `answerbarsupport.clu` while On.)*
+
+---
+
+### 8-Player Rounds (v0.12)
+*Type: Script + Studio Mod · Affects: Question Studio & Game · **Requires RoundFix On***
+
+#### What It Does
+Enables **Pass the Bomb**, **Pie Fight**, **Point Stealer**, and **Eliminator** for **5 to 8 player** games. Games with 2 to 4 players are unchanged.
+
+- **Question Studio:** Adds **Pass the Bomb** to the **5 to 8 players** round list (giving all 11 round types when used with RoundFix).
+- **Game (5–8 players only):**
+  - **Quiz Pack Game menu:** Choosing a pack asks **2 to 4 players** or **5 to 8 players** (instead of always launching a 2–4 player game).
+  - **Point Stealer** *(complete)*: Uses the 8-player question layout, adapts victim selection to riser lights (other players with >0 points light up white one at a time; press the red buzzer when your target's light is on; stealer stands on green and the chosen victim flashes red), awards/deducts 300 points (never below 0), displays localized *Win 300* / *Lose 300* tabs, plays post-steal host commentary, and re-sorts score panels.
+  - **Pie Fight:** Throw camera shows the targeted player being hit instead of firing toward the 4-player seats.
+  - **Eliminator** *(ready)*: Places Buzz in his normal spot, fixes the missing goo-reveal camera, and alternates between 3 wide 8-player fall shots.
+  - **Pass the Bomb:** Plays with 8-player seat camera shots.
+
+#### Known Open Issues (v0.12)
+- **Pass the Bomb:** Character bomb-holding animations are wrong for almost all characters in 5–8 player mode.
+- **Pie Fight:** Has frozen twice on pie impact with some characters (suspected SPU graphics hang with oversized models from *Character Roster Expansion*, unconfirmed).
+
+#### How to Use
+1. Copy `8-Player Rounds\` into `BuzzPrepare\addons\`.
+2. Switch **both** **RoundFix** and **8-Player Rounds** **On**.
+3. Configure your 5–8 player rounds in Question Studio, then **build and reinstall your pack**.
+
+*(Wraps `menubranch_home.clu`, `questiontabsupport.clu`, `quizsupportcode_pointstealer.clu`, `quizsupportcode_passthebomb.clu`, `quizsupportcode_piefight.clu`, `quizsupportcode_host.clu`, `quizsupportcode_cameraangles.clu`, and `quizsupportcode_eightplayercameras.clu` while On.)*
+
+---
+
+### Multiple Categories + No Repeats (v1.0)
+*Type: Script + Studio Mod · Affects: Question Studio & Game*
+
+#### What It Does
+- **Question Studio:** Adds **"Also in"** under *Subcategory* in the question editor so you can assign a question to multiple categories (built-in or custom). Category counts and filters update automatically, and **Build pack** writes a copy into each extra category sharing the same narration number.
+- **Game:** Tracks asked questions across the entire match so a shared question is asked **at most once per game**, even if multiple categories containing it are played. (Silent placeholder clips for un-narrated questions do not count as repeats.)
+
+#### How to Use
+1. Copy `Multiple Categories + No Repeats\` into `BuzzPrepare\addons\` and switch it **On**.
+2. Tag questions with extra categories using **Also in** in Question Studio, then **rebuild and reinstall your pack**.
+
+*(Wraps `quizsupportcode_rounds.clu` and `quizsupportcode_startend.clu` while On.)*
+
+---
+
+### Studio Cleanup (v1.2)
+*Type: Studio Mod · Affects: Question Studio only*
+
+#### What It Does
+Streamlines Question Studio's interface without touching any game files:
+- **Trims the `···` menu:** Hides *OmniVoice…*, *Assign categories after import…*, *Recover game media*, *Improve media quality…*, and *Questions that need media*. (Automatic recovery during pack build and per-question warnings remain active.)
+- **Removes OmniVoice & Generate speech:** Hides the **Generate speech** button under narration and removes OmniVoice from Studio. Narration comes from **Host voice…** (*HostVoice + Training* mod) or **Import…**.
+- **Top-level Categories view:** Adds a **Questions / Categories** switcher bar under the header with **Save categories** and **Discard changes** buttons.
+- **Two-step Build Pack flow:** Clicking **Build pack** opens Round Setup first (**Step 1 of 2: rounds**), followed by the build window (**Step 2**), and renames the tabs to **2 to 4 players** and **5 to 8 players**.
+
+#### How to Use
+Copy `Studio Cleanup\` into `BuzzPrepare\addons\` and switch it **On** in Mod Manager. Return to Question Studio to see the updated workspace.
+
+---
+
+### HostVoice + Training (by HandyLemons) (v1.0)
+*Type: Studio Mod · Affects: Question Studio only*
+
+#### What It Does
+Integrates **BuzzToolkit by HandyLemons** (Chatterbox voice cloning and training, installed separately) into Question Studio to generate question narration in the Buzz host's own voice:
+- **Host voice window** (`··· > Host voice (BuzzToolkit)…`, **Host voice…** under narration, or in Generate speech):
+  - **Voice & generate:** Point to your BuzzToolkit folder/Python environment, choose CPU or GPU (NVIDIA CUDA / AMD ROCm, with an option to skip MIOpen kernels on AMD), pick a language voice model and reference clip, enable Whisper pronunciation checking (up to 4 tries) and loudness mastering (-13.5 LUFS, 48 kHz), tweak Chatterbox voice style (`exaggeration`, `cfg_weight`, `temperature`), **Preview voice**, **Generate for question** (audition and choose from 4 saved takes), or **Fill missing narration** across all un-narrated questions.
+  - **Pronunciation & word tester:** Edit your language's `pronunciation\<LANG>.txt` list and test words/phrases side-by-side with real game clips.
+  - **Voice trainer:** Train a host voice model from your extracted PS3 game disc (`--disc`) and decrypted DLC packs (`--pack`) in Preview (~500 clips), Standard, or Best modes, and view the `VOICE_REPORT`.
+- **Per-question pronunciation (`Pronunciation…` under narration):**
+  - Add question-specific **word replacements**, set **Read full question as**, and insert **`[pause]`** (0.5 s) or **`[pause 0.1]`** (0.05–5 s) markers so pauses are placed cleanly at natural gaps without breaking sentence melody. (Stored per language as `pronounce` in the project file, with full undo support.)
+
+#### Requirements
+- **BuzzToolkit by HandyLemons** with its Python environment (not included).
+- **FFmpeg** configured in Question Studio (`··· > Media engine (FFmpeg)`).
+- **For voice training:** Your extracted PS3 game disc (the folder containing `PS3_GAME`). A GPU (CUDA or ROCm) is recommended; CPU works slowly.
+- *Not included:* "Say it like this" (recording your own voice guide) and player-name generation.
+
+#### How to Use
+1. Copy `HostVoice + Training (by HandyLemons)\` into `BuzzPrepare\addons\` and switch it **On**.
+2. Open `··· > Host voice (BuzzToolkit)…` in Question Studio and select your BuzzToolkit folder.
+
+---
+
+### Refined Media + Import/Export (v1.0)
+*Type: Studio Mod · Affects: Question Studio only*
+
+#### What It Does
+Improves narration/music editing and adds batch audio export/import in Question Studio without touching game files:
+- **Narration row:** Renames *Add recording* to **Import…** and adds **Export…** (default filename ends with `[<question id>]`).
+- **Music row (`MEDIA`):** Always displays the active clip name (or missing/no-music status) and adds **Add music** / **Change music** (`WAV`, `MP3`, `OGG`, `FLAC`, `RSF`, `WEM`), **Export…**, and **`×`** (remove).
+- **Batch clip transfer (`··· > Narration and music clips`):**
+  - **Export narration clips… / Export music snippets…:** Exports every clip into a folder as `<number> <question start> [<question id>].<ext>` alongside `narration-clips.csv` or `music-clips.csv` (which also flags questions missing clips).
+  - **Import narration clips… / Import music snippets…:** Edit or re-record clips in any external audio editor, then import the folder back in one undoable step—files are matched automatically by `[<question id>]` in the filename.
+  - Game audio formats (`RSF`/`WEM`, ATRAC `WAV`) are converted to standard **16-bit PCM WAV** on export (requires **FFmpeg** via `··· > Media engine (FFmpeg)`).
+
+#### How to Use
+Copy `Refined Media + Import-Export\` into `BuzzPrepare\addons\` and switch it **On** in Mod Manager.
+
+---
+
+## 4. Recommended Loadout & Notes
+
+- **All mods are compatible together.** Script mods stack cleanly on the same Lua files, and turning any mod off automatically unstacks and restores everything cleanly.
+- **Built-in Pack Workflow:** If you use **Studio Cleanup** + **RoundFix** + **8-Player Rounds** + **Multiple Categories + No Repeats** + **HostVoice + Training** + **Refined Media**, your Question Studio workflow becomes:
+  1. Organize categories in the **Categories** view and write/tag questions (**Also in** for shared categories).
+  2. Narrate with **HostVoice + Training** (or batch edit/record via **Refined Media**).
+  3. Click **Build pack** → configure your 2–4p and 5–8p rounds, media preferences, and gradual-answer toggles (**Step 1**) → build & install the pack (**Step 2**).
+- **Always close Buzz! Quiz World** before switching game-affecting mods On or Off, or before running `Uninstall-ModManager.bat`.
