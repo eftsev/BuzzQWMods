@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "id": "host-voice",
+  "name": "HostVoice + Training (by HandyLemons)",
+  "version": "1.0",
+  "type": "studio",
+  "description": "Question Studio only. Narration in the Buzz host's own voice with BuzzToolkit by HandyLemons (installed separately): generate for one question (pick from 4 takes) or every question missing narration, [pause] markers, per-question pronunciation, the language's pronunciation list with a word tester, voice style, and voice training from your game disc. Switch it off to get the released Studio back. The game is not changed."
+}
