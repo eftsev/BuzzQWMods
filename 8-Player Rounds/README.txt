@@ -1,0 +1,65 @@
+8-PLAYER ROUNDS 0.12
+===================
+For Buzz! Quiz World Recomp v0.3.27 with Buzz Mod Manager 0.3.1. NEEDS THE ROUNDFIX MOD ON.
+
+Pass the Bomb, Pie Fight, Point Stealer and Eliminator with 5 to 8 players. The original game never
+plays these four rounds in a 5 to 8 player game.
+
+Install: this mod needs the Question Studio that comes with this Mod Manager package. If the Mod Manager
+is already installed, run Install-ModManager.bat from this package again first (it updates Question Studio
+and keeps your mods). Then copy this whole folder into BuzzPrepare\addons\ so it becomes
+    BuzzPrepare\addons\8-Player Rounds\mod.json
+Then open Question Studio > ... > Mod manager... and switch "RoundFix" and "8-Player Rounds" on.
+
+While it is on:
+  - Question Studio: the "5 to 8 players" round setup also offers Pass the Bomb, so with RoundFix it
+    offers all 11 round types, as for 2 to 4 players.
+  - Quiz Pack Game: choosing a pack now asks "2 to 4 players" or "5 to 8 players", as the Classic
+    game does (5 to 8 needs a second set of buzzers connected, as in the Classic game). The original
+    menu always started a pack's 2 to 4 player game, so its 5 to 8 player rounds were never played.
+  - The game, only in 5 to 8 player games:
+      Point Stealer   the question screen uses the 8-player layout. You pick the player to steal from
+                      as in Buzz! The Ultimate Music Quiz: the other players' riser lights come on one
+                      at a time, press the big red button while your victim's light is on. The camera
+                      is one of the round's 8-player question shots (all 8 players on their risers),
+                      and no other shot is used until the steal is over.
+                      (The game's own choice uses the 4 colour buttons, one per seat, which can't
+                      reach 8 seats.) The lights are white for every seat (a little dimmer than
+                      the game's white); the stealer stands on green for the whole steal, and the
+                      victim's light flashes red when picked. Players with no points stay dark and are skipped;
+                      if nobody else has points, there is no steal. The stealer gains 300 points
+                      and the victim loses 300 (or all they have, if less): nobody goes below 0.
+                      Exactly that, every time: nothing else changes anyone's points. The score
+                      panels show the new totals, with a "Lose 300" tab beside the victim and a
+                      "Win 300" tab beside the stealer (in the game's language); the tabs are
+                      absorbed into the players' boxes as in every other round, then the panels
+                      slide to their new places: highest score on top, lowest at the bottom.
+      Pie Fight       the throw shows the player being hit (the host's throw shots are made for the 4
+                      seats of the 4-player stage, so the pie flew towards another player).
+      Eliminator      Buzz stands at his usual spot instead of next to the 4-player stage's last seat.
+                      The goo reveal shows the goo (the game's 8-player reveal camera is missing from
+                      the stage, so the audience stayed on screen). Each fall gets one of three wide
+                      shots made for the 8-player stage, never the same shot twice in a row.
+      Pass the Bomb   the round plays, but the characters' bomb animations are wrong for almost every
+                      character with 5 to 8 players. Being looked at (last on the list).
+    Games with 1 to 4 players are not changed.
+    Build and install your pack again after changing its rounds.
+
+Status (0.12):
+  Point Stealer   complete (approved after the tenth play test).
+  Eliminator      ready (approved).
+Known open problems:
+  - Pie Fight froze twice, the moment a pie landed on some characters. The log shows the graphics workload
+    hanging (SPU), not a script error. Suspected cause: some characters from the Character Roster Expansion
+    mod have model pieces larger than any in the original game. Not confirmed yet.
+  - Pass the Bomb: wrong bomb animations (see above).
+  - Rounds after the first were sometimes skipped in a test pack. Likely the pack ran out of questions
+    (Pass the Bomb, Pie Fight, Final Countdown, Eliminator and Boiling Point ask up to 30 each); give the
+    pack enough questions. Not confirmed yet.
+
+The game part changes eight of the game's own scripts (menubranch_home.clu, questiontabsupport.clu,
+quizsupportcode_host.clu, quizsupportcode_cameraangles.clu, quizsupportcode_eightplayercameras.clu, quizsupportcode_pointstealer.clu,
+quizsupportcode_passthebomb.clu, quizsupportcode_piefight.clu) in GLOBALSCRIPTS.PAK and in the patched
+GLOBALSCRIPTS.SDAT.dec. Switching the mod off puts the originals back.
+
+What changed and why: CHANGELOG.md.
