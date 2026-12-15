@@ -54,20 +54,21 @@ Run **`Uninstall-ModManager.bat`** from your `BuzzPrepare` folder. It will:
 
 ## 2. Quick Start
 
-1. Install the Mod Manager (`Install-ModManager.bat` inside `BuzzPrepare\`).
-2. Launch Buzz! Quiz World once and close it (if you haven't already).
-3. Copy the desired mod folders into `BuzzPrepare\addons\`.
-4. Open `···` → **Mod manager…** in Question Studio.
-5. For **Character Roster Expansion**, click **Configure…**, select your 3 source games, and click **Save & Build**.
-6. Toggle on the mods you want.
-7. If you change rounds or categories using **RoundFix**, **8-Player Rounds**, or **Multiple Categories + No Repeats**, **rebuild and reinstall your quiz pack** before playing.
+1. Copy Mod Manage folder contents inside `BuzzPrepare\`
+2. Install the Mod Manager (`Install-ModManager.bat` inside `BuzzPrepare\`).
+3. Launch Buzz! Quiz World once and close it (if you haven't already).
+4. Copy the desired mod folders into `BuzzPrepare\addons\`.
+5. Open `···` → **Mod manager…** in Question Studio.
+6. For **Character Roster Expansion**, click **Configure…**, select your 3 source games, and click **Save & Build**.
+7. Toggle on the mods you want.
+8. If you change rounds or categories using **RoundFix**, **8-Player Rounds**, or **Multiple Categories + No Repeats**, **rebuild and reinstall your quiz pack** before playing.
 
 ---
 
 ## 3. Included Mods
 
 ### Character Roster Expansion (v1.0)
-*Type: Game Mod · Affects: Question Studio & Game*
+*Type: Recipe Mod · Affects: Question Studio & Game*
 
 Adds the contestants and costumes from **Buzz! Quiz TV** and **Buzz! The Ultimate Music Quiz** into **Buzz! Quiz World**, including their voice packs (`CHRSND*.PAK`), mood animations, and round animations (*Pass the Bomb*, *Pie Fight*, and *Eliminator / Over the Edge*).
 
