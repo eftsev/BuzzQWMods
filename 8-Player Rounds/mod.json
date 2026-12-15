@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "eight-player-rounds",
+  "name": "8-Player Rounds",
+  "version": "0.12",
+  "description": "Needs RoundFix on. Pass the Bomb, Pie Fight, Point Stealer and Eliminator can be played by 5 to 8 players: Question Studio offers all 11 round types for 5 to 8 players; Quiz Pack Game asks 2 to 4 or 5 to 8 players, as the Classic game does; and the game adapts what those four rounds only had for 4 players (question screen, Point Stealer's victim choice, points, steal and camera, Pie Fight's throw, Eliminator's host, goo reveal and fall shots, Pass the Bomb's camera). Changes eight of the game's own scripts when on; switch it off to put the originals back.",
+  "scripts": {
+    "suffix": "8prounds",
+    "archives": [
+      {
+        "path": "disc/PS3_GAME/USRDIR/GAME/GLOBALSCRIPTS.PAK"
+      },
+      {
+        "path": "dev_hdd0/game/{title}/USRDIR/Patched/GLOBALSCRIPTS.SDAT.dec",
+        "optional": true,
+        "needs": "dev_hdd0/game/{title}/USRDIR/Patched/GLOBALSCRIPTS.SDAT"
+      }
+    ],
+    "library": {
+      "entry": "Global/SCRIPTS/buzzeightplayer.clu",
+      "source": "lua/buzzeightplayer.lua",
+      "global": "BuzzEightPlayer",
+      "hook": "install"
+    },
+    "wrap": [
+      {
+        "entry": "Global/SCRIPTS/NAVISLIDERMENU/MENUS/menubranch_home.clu"
+      },
+      {
+        "entry": "Global/SCRIPTS/questiontabsupport.clu"
+      },
+      {
+        "entry": "Global/SCRIPTS/quizsupportcode_pointstealer.clu"
+      },
+      {
+        "entry": "Global/SCRIPTS/quizsupportcode_passthebomb.clu"
+      },
+      {
+        "entry": "Global/SCRIPTS/quizsupportcode_piefight.clu"
+      },
+      {
+        "entry": "Global/SCRIPTS/quizsupportcode_host.clu"
+      },
+      {
+        "entry": "Global/SCRIPTS/quizsupportcode_cameraangles.clu"
+      },
+      {
+        "entry": "Global/SCRIPTS/quizsupportcode_eightplayercameras.clu"
+      }
+    ]
+  }
+}
