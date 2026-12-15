@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "id": "studio-cleanup",
+  "name": "Studio Cleanup (removed and changed features)",
+  "version": "1.2",
+  "type": "studio",
+  "description": "Question Studio only. Trims the ··· menu (OmniVoice, the media recovery/quality tools and Assign categories are hidden), removes OmniVoice and the Generate speech button from the question editor, shows Categories as a main view next to Questions, and makes the round setup step 1 of Build pack. Switch it off to get the released Studio back. The game is not changed."
+}

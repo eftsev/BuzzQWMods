@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "round-fix",
+  "name": "RoundFix",
+  "version": "1.1",
+  "description": "Question Studio: the round setup (Build pack, step 1, or ··· > Round plans) offers all 11 round types of the game, and each 2-4 and 5-8 player round gets its own settings: text, picture, music and video questions, and gradual answers. Game: a custom pack plays its own round list in your order, with those settings, instead of the fixed four-round Point Builder plan, and every round can be played by 2 or more players. Changes three of the game's own scripts when on; switch it off to put the originals back.",
+  "scripts": {
+    "suffix": "roundfix",
+    "archives": [
+      {
+        "path": "disc/PS3_GAME/USRDIR/GAME/GLOBALSCRIPTS.PAK"
+      },
+      {
+        "path": "dev_hdd0/game/{title}/USRDIR/Patched/GLOBALSCRIPTS.SDAT.dec",
+        "optional": true,
+        "needs": "dev_hdd0/game/{title}/USRDIR/Patched/GLOBALSCRIPTS.SDAT"
+      }
+    ],
+    "library": {
+      "entry": "Global/SCRIPTS/buzzroundfix.clu",
+      "source": "lua/buzzroundfix.lua",
+      "global": "BuzzRoundFix",
+      "hook": "install"
+    },
+    "wrap": [
+      {
+        "entry": "Global/SCRIPTS/NAVISLIDERMENU/menu_callbacks.clu"
+      },
+      {
+        "entry": "Global/SCRIPTS/roundthemenames.clu"
+      },
+      {
+        "entry": "Global/SCRIPTS/answerbarsupport.clu"
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "id": "refined-media",
+  "name": "Refined Media + Import/Export",
+  "version": "1.0",
+  "type": "studio",
+  "description": "Question Studio only. Narration: Import… and Export… (saved as a WAV any audio editor opens). Music: Add/Change music, Export… and remove, like pictures and video. ··· > Narration and music clips: export every clip to a folder with a CSV list, edit or re-record them anywhere, import them back by question id (undoable). Switch it off to get the released Studio back. The game is not changed."
+}

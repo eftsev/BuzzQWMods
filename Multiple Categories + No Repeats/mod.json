@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "multi-category",
+  "name": "Multiple Categories + No Repeats",
+  "version": "1.0",
+  "description": "Question Studio: put one question in several categories (\"Also in\" under Subcategory); the pack holds a copy in each. Game: a question is asked at most once per match, even when two of its categories are both played. Changes two of the game's own scripts when on; switch it off to put the originals back.",
+  "scripts": {
+    "suffix": "norepeat",
+    "archives": [
+      {"path": "disc/PS3_GAME/USRDIR/GAME/GLOBALSCRIPTS.PAK"},
+      {"path": "dev_hdd0/game/{title}/USRDIR/Patched/GLOBALSCRIPTS.SDAT.dec", "optional": true,
+       "needs": "dev_hdd0/game/{title}/USRDIR/Patched/GLOBALSCRIPTS.SDAT"}
+    ],
+    "library": {"entry": "Global/SCRIPTS/buzznorepeat.clu", "source": "lua/buzznorepeat.lua",
+                "global": "BuzzNoRepeat", "hook": "install"},
+    "wrap": [
+      {"entry": "Global/SCRIPTS/quizsupportcode_rounds.clu"},
+      {"entry": "Global/SCRIPTS/quizsupportcode_startend.clu"}
+    ]
+  }
+}
