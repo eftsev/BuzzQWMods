@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "id": "big-packs",
+  "name": "Big Packs (up to 499 categories)",
+  "version": "1.0",
+  "type": "studio",
+  "description": "Question Studio only. A pack may have up to 499 categories (main + sub) instead of 99, so the game's whole question set (about 306 categories) can be imported and re-built as one custom pack with your own rounds. The pack takes category numbers from the 500-999 range, so use category base 500 (or automatic numbering). Projects with more than 99 categories only open while this mod is on. The game is not changed."
+}

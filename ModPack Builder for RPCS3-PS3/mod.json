@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "modpack-builder",
+  "name": "ModPack Builder for RPCS3/PS3",
+  "version": "0.4",
+  "type": "studio",
+  "description": "Question Studio only. ··· > ModPack Builder for RPCS3/PS3: choose the game mods you want and build one installable PKG for RPCS3 or a modded PS3 (custom firmware or HEN). New voice packs and changes to the game's program (e.g. the 8P Pie Fight Fix) go inside the PKG too. A Python script in this folder (needs Python 3); the game is not changed.",
+  "studioTool": {
+    "menu": "ModPack Builder for RPCS3/PS3…",
+    "script": "modpack_builder.py",
+    "title": "ModPack Builder for RPCS3/PS3",
+    "intro": "Makes an installable PKG of the game mods you choose, to play them on RPCS3 or on a modded PS3 (custom firmware or HEN). The PKG replaces files of Buzz! Quiz World's official update, so install that update first. Mods are packed as the Mod Manager built them; the Recomp itself is not changed.",
+    "list": true,
+    "listHeading": "Mods in the pack",
+    "empty": "No game mods were found in the addons folder. Add a mod with the Mod Manager first (Studio-only mods can't be packed: they don't change the game).",
+    "save": {
+      "caption": "Save the PKG",
+      "filter": "PS3 package (*.pkg)",
+      "suggest": "Buzz ModPack.pkg"
+    },
+    "button": "Build PKG…"
+  }
+}

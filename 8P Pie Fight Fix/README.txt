@@ -54,3 +54,12 @@ FILES
                                    developer
   docs\ringdiag.patch              the diagnostic code that found it (source diff of
                                    cellGcmSys.c, rsx_commands.c and port\main.cpp, v0.3.27)
+
+RPCS3 / PS3
+  mod.json's "ps3" section describes the same change as an EBOOT patch (be32 at 0x269D20:
+  3C000006 -> 3C00000C, "lis r0,6" -> "lis r0,0xC"). Question Studio's "ModPack Builder for
+  RPCS3/PS3" (0.4 or later) patches the game's EBOOT with it and puts it inside the mod-pack PKG
+  as USRDIR/EBOOT.BIN (a debug SELF), so installing the PKG is all RPCS3 needs. The patched
+  program has a new PPU hash, so other RPCS3 patches made for the original hash stop applying.
+  Not confirmed on RPCS3 yet. A real PS3 only runs debug SELFs on firmware that allows them, and
+  has much less memory than the Recomp: check that the game still starts and draws correctly.

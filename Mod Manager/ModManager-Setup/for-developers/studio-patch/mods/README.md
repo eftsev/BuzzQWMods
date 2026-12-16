@@ -16,12 +16,15 @@ off, Studio behaves as released, and all original tests still pass unchanged.
 | `refined-media` | narration Import/Export, music Add/Change/Export/Remove, folder export/import of clips | `Refined Media + Import-Export/CHANGELOG.md` |
 | `round-fix` | all 11 round types in the round setup, settings per round (question kinds, gradual answers) written to the pack as `Generated/RoundFix` (`BuildRequest::roundSettings`); the game part is the RoundFix script mod | `RoundFix/CHANGELOG.md` |
 | `eight-player-rounds` | Pass the Bomb in the 5 to 8 player round setup (the game part is the 8-Player Rounds script mod) | `8-Player Rounds/CHANGELOG.md` |
+| (tool mods) | **Tools from mods** (`src/studio_tools.*`): a mod whose `mod.json` has `"studioTool"` gets a `···` menu entry while it is on; Studio opens a window (text, optional checklist from the script, Save as…) and runs the mod's own Python script, showing its progress (JSON lines on stdout). The mod's code stays in its folder: no new Studio per tool mod. First user: `modpack-builder` (ModPack Builder for RPCS3/PS3, `modpack_builder.py`). Separate patch, applied after this one: `studio-tools-v0.3.27.patch` | `ModPack Builder for RPCS3-PS3/README.txt` |
+| `pack-pkg` | **PKG option for Build pack**: "Save PKG (RPCS3/PS3)" as a third destination (`BuildRequest::savePkg`, `src/ps3_pkg_export.*`: game key from the EBOOT, free-license EDAT, debug PKG), and Import opens such PKGs. Two patches: `studio-question-pack-keys-v0.3.27.patch` (import; first written for the removed `question-pack-pkg` exporter mod) after the tools patch, and `studio-pack-pkg-v0.3.27.patch` after the big-packs patch | `PKG Option for Build Pack (RPCS3-PS3)/README.txt` |
+| `big-packs` | up to 499 categories per pack (500–999) instead of 99: import, project load, Categories window, merge, Build pack (`studio::maxPackCategories()`). Separate patch, applied after the question-pack-keys patch: `studio-big-packs-v0.3.27.patch` | `Big Packs/README.txt` |
 | `host-voice` | BuzzToolkit host voice (by HandyLemons): generation with takes, `[pause]`, per-question pronunciation, training | `HostVoice + Training (by HandyLemons)/CHANGELOG.md` |
 
 Tests:
 - `BUZZ_STUDIO_MODS=<id,id>` stands in for addons.json;
 - `ui_test` has 11 new mod tests;
-- `builder_test` has 3;
+- `builder_test` has 6;
 - `controller_test` has 3;
 - `document_test` has 4.
 

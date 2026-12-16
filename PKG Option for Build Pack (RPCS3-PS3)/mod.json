@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "id": "pack-pkg",
+  "name": "PKG Option for Build Pack (RPCS3/PS3)",
+  "version": "1.0",
+  "type": "studio",
+  "description": "Question Studio only. Adds \"Save PKG (RPCS3/PS3)\" to Build pack, next to \"Save .edat copy\" and \"Install in game\": the pack is also saved as a PKG you install in RPCS3 (File > Install Packages/Raps/Edats) or on a modded PS3. No .rap file is needed. Studio can also import these PKGs again. The game is not changed."
+}

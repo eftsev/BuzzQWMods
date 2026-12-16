@@ -1,0 +1,880 @@
+diff --git a/studio/CMakeLists.txt b/studio/CMakeLists.txt
+index 4c020f5..1cb4645 100644
+--- a/studio/CMakeLists.txt
++++ b/studio/CMakeLists.txt
+@@ -14,7 +14,7 @@ set(ZLIB_INSTALL OFF CACHE BOOL "" FORCE)
+ add_subdirectory(../third_party/zlib zlib EXCLUDE_FROM_ALL)
+ add_library(studio_core STATIC src/document.cpp src/document.h src/mod_features.cpp src/mod_features.h src/buzz_import.cpp src/buzz_import.h src/languages.cpp src/languages.h
+     src/disc_image.cpp src/disc_image.h src/pack_format.cpp src/legacy_import.cpp src/legacy_import.h
+-    src/ps4_pkg.cpp src/ps4_pkg.h src/kip_import.cpp src/kip_import.h src/ps3_source.cpp src/ps3_source.h
++    src/ps4_pkg.cpp src/ps4_pkg.h src/kip_import.cpp src/kip_import.h src/ps3_source.cpp src/ps3_source.h src/ps3_pkg_export.cpp src/ps3_pkg_export.h
+     src/project_media.cpp src/project_media.h src/media_tools.cpp src/media_tools.h
+     src/ps2_media.h src/ps2_media.cpp src/psp_media.h src/psp_media.cpp src/source_movie.h src/source_movie.cpp)
+ target_link_libraries(studio_core PUBLIC Qt6::Core PRIVATE Qt6::Gui ZLIB::ZLIBSTATIC)
+diff --git a/studio/src/mod_features.h b/studio/src/mod_features.h
+index 50465ef..ba2c851 100644
+--- a/studio/src/mod_features.h
++++ b/studio/src/mod_features.h
+@@ -12,8 +12,8 @@
+ //   round-fix        All 11 round types in the round setup (the game mod plays them).
+ //   (tool mods)      mod.json "studioTool": a script in the mod's folder, run from the ··· menu
+ //                    (studio_tools.h), e.g. modpack-builder.
+-//   question-pack-pkg  Import also opens question packs locked with the game's own key (the
+-//                    Question Pack PKG Exporter's PKGs), using the key its script cached.
++//   pack-pkg         Build pack can also save a PKG for RPCS3/PS3 (ps3_pkg_export.h), and Import opens
++//                    such PKGs again (packs locked with the game's own key).
+ //   big-packs        One pack may have up to 499 categories (500–999) instead of 99, e.g. the
+ //                    game's whole question set re-built as one custom pack.
+ //   eight-player-rounds  Pass the Bomb in the 5-8 player round setup (the game mod adapts
+@@ -36,8 +36,9 @@ inline constexpr char modHostVoice[] = "host-voice";
+ inline constexpr char modRoundFix[] = "round-fix";
+ // 8-Player Rounds: every round can be played by 5 to 8 players (needs RoundFix for the rest of the list).
+ inline constexpr char modEightPlayerRounds[] = "eight-player-rounds";
+-// Question Pack PKG Exporter: importing its PKGs (free-license EDATs under the game's klicensee).
+-inline constexpr char modQuestionPackPkg[] = "question-pack-pkg";
++// PKG option for Build pack: "Save PKG (RPCS3/PS3)", and importing such PKGs (free-license EDATs under the
++// game's klicensee).
++inline constexpr char modPackPkg[] = "pack-pkg";
+ 
+ // Big Packs: a pack may use up to 499 categories (all of 500–999) instead of a 100-number block.
+ inline constexpr char modBigPacks[] = "big-packs";
+diff --git a/studio/src/ps3_source.cpp b/studio/src/ps3_source.cpp
+index 1b606aa..85c0f6c 100644
+--- a/studio/src/ps3_source.cpp
++++ b/studio/src/ps3_source.cpp
+@@ -1,4 +1,5 @@
+ #include "ps3_source.h"
++#include "ps3_pkg_export.h"
+ #include "mod_features.h"
+ #include "disc_image.h"
+ #include "pack_format.h"
+@@ -322,26 +323,12 @@ QStringList findLicenses(const QString &contentId, const QStringList &folders) {
+     return paths;
+ }
+ 
+-// Question Pack PKG Exporter (mod): its packs are free-license EDATs under the game's own klicensee, the key
+-// the official update's EDATs use. Its script finds that key in the prepared game's EBOOT and caches it in
+-// %LOCALAPPDATA%/BuzzModPackBuilder/cache.json ("klicensee": {content ID: hex}); try those keys too.
++// PKG option for Build pack (mod): its packs are free-license EDATs under the game's own klicensee, the key
++// the official update's EDATs use (found in the game's EBOOT and remembered, ps3_pkg_export.h). Try those too.
+ QList<QByteArray> cachedGameKeys() {
+-    QList<QByteArray> keys;
+-    if (!studio::modOn(studio::modQuestionPackPkg))
+-        return keys;
+-    auto base = qEnvironmentVariable("LOCALAPPDATA");
+-    if (base.isEmpty())
+-        base = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
+-    QFile file(QDir(base).filePath("BuzzModPackBuilder/cache.json"));
+-    if (!file.open(QIODevice::ReadOnly) || file.size() > 1024 * 1024)
+-        return keys;
+-    const auto klics = QJsonDocument::fromJson(file.readAll()).object().value("klicensee").toObject();
+-    for (auto it = klics.begin(); it != klics.end(); ++it) {
+-        const auto key = QByteArray::fromHex(it.value().toString().toLatin1());
+-        if (key.size() == 16 && !keys.contains(key))
+-            keys << key;
+-    }
+-    return keys;
++    if (!studio::modOn(studio::modPackPkg))
++        return {};
++    return rememberedGameKeys();
+ }
+ 
+ QByteArray embeddedKey(const Npd &npd) {
+diff --git a/studio/src/pack_builder.h b/studio/src/pack_builder.h
+index 8186364..1e52df4 100644
+--- a/studio/src/pack_builder.h
++++ b/studio/src/pack_builder.h
+@@ -19,9 +19,11 @@ struct BuildRequest {
+     bool alsoInCopies = false;
+     // Mod round-fix: each multiplayer round's settings as AddGamePlanRounds' 4th argument.
+     bool roundSettings = false;
++    // Mod pack-pkg: also save the pack as a PKG for RPCS3/PS3 (in the output folder, next to the .edat copy).
++    bool savePkg = false;
+ };
+ struct BuildResult {
+-    QString error, path, installedPath, backupPath, language, sha256;
++    QString error, path, installedPath, backupPath, language, sha256, pkgPath;
+     int number = 0, questions = 0, skipped = 0, rounds = 0, categories = 0, pictures = 0, movies = 0;
+     int categoryBase = 0;
+     bool cancelled = false;
+diff --git a/studio/src/pack_builder.cpp b/studio/src/pack_builder.cpp
+index eb858bc..d61fd5e 100644
+--- a/studio/src/pack_builder.cpp
++++ b/studio/src/pack_builder.cpp
+@@ -1,5 +1,6 @@
+ #include "pack_builder.h"
+ #include "mod_features.h"
++#include "ps3_pkg_export.h"
+ #include "media_tools.h"
+ #include "buzz_import.h"
+ #include "languages.h"
+@@ -608,6 +609,7 @@ QVariantMap BuildResult::map() const {
+     return {{"error", error},
+             {"path", path},
+             {"installedPath", installedPath},
++            {"pkgPath", pkgPath},
+             {"backupPath", backupPath},
+             {"language", language},
+             {"sha256", sha256},
+@@ -687,12 +689,19 @@ BuildResult buildPack(const BuildRequest &request, const Progress &progress,
+             (!request.automaticNumber && (request.categoryBase < 500 || request.categoryBase > 999)))
+             fail(QCoreApplication::translate("PackBuilder",
+                                              "Numer własnej paczki: 101–9999; baza kategorii: 500–999."));
+-        if (!request.saveCopy && !request.install)
++        if (!request.saveCopy && !request.install && !request.savePkg)
+             fail(QCoreApplication::translate("PackBuilder", "Wybierz zapis kopii lub instalację paczki."));
+-        if (request.saveCopy && (request.outputDirectory.isEmpty() || request.templatePath.isEmpty()))
++        if ((request.saveCopy || request.savePkg) &&
++            (request.outputDirectory.isEmpty() || request.templatePath.isEmpty()))
+             fail(QCoreApplication::translate("PackBuilder", "Wybierz szablon gry i katalog wyjściowy."));
+         if (!request.saveCopy && request.runtimeRoot.isEmpty())
+             fail(QCoreApplication::translate("PackBuilder", "Wybierz katalog runtime zawierający dev_hdd0."));
++        ps3::GameKey pkgKey;
++        if (request.savePkg) // first, so a missing game or update stops the build at once
++            pkgKey = ps3::gameKey(request.runtimeRoot, request.titleId, [&](int percent) {
++                report(1, QCoreApplication::translate("PackPkg", "Finding the game's key for the PKG (once)… %1%")
++                              .arg(percent));
++            }, cancel);
+         Archive archive(request.templatePath);
+         const auto code = languageCode(request.document.language);
+         if (code.isEmpty())
+@@ -839,7 +848,7 @@ BuildResult buildPack(const BuildRequest &request, const Progress &progress,
+         requireQuestions(questions);
+ 
+         QString outputRoot;
+-        if (request.saveCopy) {
++        if (request.saveCopy || request.savePkg) {
+             if (!QDir().mkpath(request.outputDirectory))
+                 fail(QCoreApplication::translate("PackBuilder", "Nie można utworzyć katalogu wyjściowego."));
+             outputRoot = QDir::fromNativeSeparators(QFileInfo(request.outputDirectory).canonicalFilePath());
+@@ -853,7 +862,7 @@ BuildResult buildPack(const BuildRequest &request, const Progress &progress,
+                     "PackBuilder",
+                     "Buduj poza katalogami danych gry. Do instalacji użyj instalatora z kopią zapasową."));
+         }
+-        const QDir stagingRoot(request.saveCopy ? outputRoot : QDir::tempPath());
++        const QDir stagingRoot(request.saveCopy || request.savePkg ? outputRoot : QDir::tempPath());
+         QTemporaryDir temporary(stagingRoot.filePath(".studio-build-XXXXXX"));
+         if (!temporary.isValid())
+             fail(QCoreApplication::translate("PackBuilder", "Nie można utworzyć katalogu roboczego paczki."));
+@@ -1228,6 +1237,21 @@ BuildResult buildPack(const BuildRequest &request, const Progress &progress,
+             result.path = path;
+             result.categoryBase = categoryBase;
+         }
++        if (request.savePkg) {
++            report(92, QCoreApplication::translate("PackPkg", "Writing the PKG for RPCS3/PS3…"));
++            const auto folder = checkedPath(outputRoot, QDir(outputRoot).filePath(
++                request.namedOutput ? namedDirectory(dir, request.document.title) : dir));
++            if (!QDir().mkpath(folder))
++                fail(QCoreApplication::translate("PackBuilder", "Nie można utworzyć katalogu paczki."));
++            QFile built(candidate);
++            if (!built.open(QIODevice::ReadOnly))
++                fail(built.errorString());
++            checkCancelled(cancel);
++            result.pkgPath = ps3::writePackPkg(
++                checkedPath(outputRoot, QDir(folder).filePath(QFileInfo(fileName).completeBaseName() + ".pkg")),
++                request.titleId, request.number, dir, fileName, built.readAll(), pkgKey);
++            result.categoryBase = categoryBase;
++        }
+         result.questions = int(questions.size() - copyOf.size());
+         result.rounds = usedRoots.size();
+         result.categories = remap.size();
+@@ -1378,7 +1402,8 @@ QVariantMap suggestBuildSettings(const QString &language) {
+                                                                      .filePath("BuzzPacks"))},
+                         {"runtimeRoot", settings.value("build/runtimeRoot", QString())},
+                         {"titleId", settings.value("build/titleId", "BCES00647")},
+-                        {"ffmpeg", settings.value("build/ffmpeg", defaultFfmpeg())}};
++                        {"ffmpeg", settings.value("build/ffmpeg", defaultFfmpeg())},
++                        {"savePkg", settings.value("build/savePkg", false)}};
+     // Forget remembered paths that no longer exist (moved or deleted copies).
+     if (!QFileInfo(options["templatePath"].toString()).isFile())
+         options["templatePath"] = QString();
+diff --git a/studio/src/controller.cpp b/studio/src/controller.cpp
+index ae6aea1..c4b1a3d 100644
+--- a/studio/src/controller.cpp
++++ b/studio/src/controller.cpp
+@@ -256,7 +256,8 @@ void StudioController::startPackJob(
+             rememberBuildSlots(result.number, result.categoryBase);
+         buildCancel_.reset();
+         lastBuild_ = result.map();
+-        const auto file = result.path.isEmpty() ? result.installedPath : result.path;
++        const auto file = !result.path.isEmpty() ? result.path
++                          : !result.installedPath.isEmpty() ? result.installedPath : result.pkgPath;
+         lastBuild_["fileUrl"] = file.isEmpty() ? QString() : QUrl::fromLocalFile(file).toString();
+         emit busyChanged();
+         emit buildProgressChanged();
+@@ -298,6 +299,7 @@ void StudioController::buildPack(const QVariantMap &options, bool install) {
+     request.replaceInstalled = options.value("replaceInstalled", true).toBool();
+     request.alsoInCopies = studio::modOn(studio::modMultiCategory);
+     request.roundSettings = studio::modOn(studio::modRoundFix);
++    request.savePkg = studio::modOn(studio::modPackPkg) && options.value("savePkg").toBool();
+     const auto name = options["packName"].toString().trimmed();
+     if (!name.isEmpty()) {
+         setPackTitle(name);
+@@ -307,7 +309,7 @@ void StudioController::buildPack(const QVariantMap &options, bool install) {
+         rememberBuildSlots(request.number, request.categoryBase);
+     request.document = model_.document;
+     QSettings settings;
+-    for (const auto &key : {"templatePath", "outputDirectory", "runtimeRoot", "titleId", "ffmpeg"})
++    for (const auto &key : {"templatePath", "outputDirectory", "runtimeRoot", "titleId", "ffmpeg", "savePkg"})
+         if (options.contains(key))
+             settings.setValue("build/" + QString::fromLatin1(key), options.value(key));
+     if (!request.automaticNumber) {
+diff --git a/studio/src/main_window.cpp b/studio/src/main_window.cpp
+index 225f91c..77a2cc2 100644
+--- a/studio/src/main_window.cpp
++++ b/studio/src/main_window.cpp
+@@ -3829,14 +3829,37 @@ void MainWindow::openBuild() {
+     installInGame->setChecked(values["install"].toBool());
+     destinations->addWidget(saveCopy);
+     destinations->addWidget(installInGame);
++    // Mod pack-pkg: a PKG for RPCS3/PS3 as a third destination. It goes in the packs folder (next to the
++    // .edat copy) and needs the game (runtime) for its key, so those rows follow it too.
++    QCheckBox *savePkg = nullptr, *outputGate = saveCopy, *runtimeGate = installInGame;
++    if (studio::modOn(studio::modPackPkg)) {
++        savePkg = new QCheckBox(QCoreApplication::translate("PackPkg", "Save PKG (RPCS3/PS3)"));
++        savePkg->setObjectName("buildSavePkg");
++        savePkg->setToolTip(QCoreApplication::translate(
++            "PackPkg", "Also saves the pack as an installable PKG for RPCS3 or a modded PS3, in the packs folder. "
++                       "It is locked with the game's own key, so no .rap file is needed."));
++        savePkg->setChecked(values.value("savePkg").toBool());
++        destinations->addWidget(savePkg);
++        outputGate = new QCheckBox(dialog);
++        runtimeGate = new QCheckBox(dialog);
++        outputGate->hide();
++        runtimeGate->hide();
++        const auto follow = [=] {
++            outputGate->setChecked(saveCopy->isChecked() || savePkg->isChecked());
++            runtimeGate->setChecked(installInGame->isChecked() || savePkg->isChecked());
++        };
++        for (auto *box : {saveCopy, installInGame, savePkg})
++            connect(box, &QCheckBox::toggled, dialog, follow);
++        follow();
++    }
+     destinations->addStretch();
+     col->addLayout(destinations);
+ 
+     auto *output = pathRow(col, P("Katalog zapisanych paczek"), "buildOutputPath",
+-                           browseFolder(P("Wybierz katalog gotowych paczek")), saveCopy);
++                           browseFolder(P("Wybierz katalog gotowych paczek")), outputGate);
+     output->setText(values["outputDirectory"].toString());
+     auto *runtime = pathRow(col, P("Środowisko gry (runtime)"), "buildRuntimePath",
+-                            browseFolder(P("Wybierz środowisko gry (runtime)")), installInGame);
++                            browseFolder(P("Wybierz środowisko gry (runtime)")), runtimeGate);
+     runtime->setText(values["runtimeRoot"].toString());
+     auto *installWarning = label({}, "buildInstallWarning");
+     installWarning->setWordWrap(true);
+@@ -3906,8 +3929,9 @@ void MainWindow::openBuild() {
+     build->setDefault(true);
+     col->addLayout(buttons);
+     auto validate = [=] {
+-        const bool saving = saveCopy->isChecked();
+-        const bool installing = installInGame->isChecked();
++        const bool pkg = savePkg && savePkg->isChecked();
++        const bool saving = saveCopy->isChecked() || pkg;
++        const bool installing = installInGame->isChecked() || pkg;
+         const bool ready = number->value() >= 101 && !name->text().trimmed().isEmpty() &&
+                            !templatePath->text().trimmed().isEmpty() &&
+                            studio.totalCount() > 0 && (saving || installing) &&
+@@ -3961,6 +3985,8 @@ void MainWindow::openBuild() {
+     };
+     connect(saveCopy, &QCheckBox::toggled, dialog, updateDestinations);
+     connect(installInGame, &QCheckBox::toggled, dialog, updateDestinations);
++    if (savePkg)
++        connect(savePkg, &QCheckBox::toggled, dialog, updateDestinations);
+     updateNumberMode();
+     updateDestinations();
+     const auto readOptions = [=] {
+@@ -3970,7 +3996,8 @@ void MainWindow::openBuild() {
+                            {"runtimeRoot", runtime->text()},      {"titleId", title->currentText()},
+                            {"ffmpeg", ffmpeg->text()},             {"skipInvalid", true},
+                            {"automaticNumber", automatic->isChecked()},
+-                           {"saveCopy", saveCopy->isChecked()}, {"install", installInGame->isChecked()}};
++                           {"saveCopy", saveCopy->isChecked()}, {"install", installInGame->isChecked()},
++                           {"savePkg", savePkg && savePkg->isChecked()}};
+     };
+     auto *checker = new QFutureWatcher<studio::BuildReadiness>(dialog);
+     connect(checker, &QFutureWatcher<studio::BuildReadiness>::finished, dialog, [=] {
+@@ -4269,7 +4296,8 @@ void MainWindow::showPackResult(const QVariantMap &result) {
+     auto *dialog = new QDialog(this);
+     dialog->setObjectName("packResultDialog");
+     const bool installed = !result["installedPath"].toString().isEmpty();
+-    const bool saved = !result["path"].toString().isEmpty();
++    const bool pkgSaved = !result["pkgPath"].toString().isEmpty();
++    const bool saved = !result["path"].toString().isEmpty() || pkgSaved;
+     dialog->setWindowTitle(installed ? P("Paczka zainstalowana")
+                                    : saved ? P("Paczka zbudowana") : P("Paczka nie została zbudowana"));
+     dialog->setMinimumWidth(640);
+@@ -4320,8 +4348,12 @@ void MainWindow::showPackResult(const QVariantMap &result) {
+     }
+     if (saved || installed) {
+         QStringList destinations;
+-        if (saved)
++        if (!result["path"].toString().isEmpty())
+             destinations << P("Zapisana paczka") + "\n" + QDir::toNativeSeparators(result["path"].toString());
++        if (pkgSaved)
++            destinations << QCoreApplication::translate("PackPkg",
++                                                        "PKG for RPCS3/PS3 (RPCS3: File > Install Packages/Raps/Edats)") +
++                                "\n" + QDir::toNativeSeparators(result["pkgPath"].toString());
+         if (installed)
+             destinations << P("Paczka w grze") + "\n" + QDir::toNativeSeparators(result["installedPath"].toString());
+         if (!result["backupPath"].toString().isEmpty())
+@@ -4352,7 +4384,7 @@ void MainWindow::showPackResult(const QVariantMap &result) {
+         });
+         buttons->addWidget(manage);
+     }
+-    if (saved && !installed) {
++    if (!result["path"].toString().isEmpty() && !installed) {
+         auto *install = button(P("Zainstaluj…"));
+         connect(install, &QPushButton::clicked, dialog, [this, dialog, url] {
+             dialog->accept();
+diff --git a/studio/tests/builder_test.cpp b/studio/tests/builder_test.cpp
+index 4938fe3..d79e630 100644
+--- a/studio/tests/builder_test.cpp
++++ b/studio/tests/builder_test.cpp
+@@ -1011,7 +1011,7 @@ class BuilderTest final : public QObject {
+         QVERIFY(!noPacks.ok());
+         QVERIFY(noPacks.license.isEmpty());
+ 
+-        // Question Pack PKG Exporter (mod): a free-license pack under the game's own klicensee opens only while
++        // PKG option (mod pack-pkg): a free-license pack under the game's own klicensee opens only while
+         // the mod is on, with the key its script cached in %LOCALAPPDATA%/BuzzModPackBuilder/cache.json.
+         {
+             const auto gameKey = QByteArray::fromHex("00112233445566778899aabbccddeef0");
+@@ -1031,7 +1031,7 @@ class BuilderTest final : public QObject {
+                           R"({"klicensee": {"EP9000-BCES00647_00-BQWINTERNPATCH02": "00112233445566778899aabbccddeef0"}})"));
+             qputenv("BUZZ_STUDIO_MODS", "");
+             QVERIFY(!studio::loadDocument(exported, "en").ok());
+-            qputenv("BUZZ_STUDIO_MODS", "question-pack-pkg");
++            qputenv("BUZZ_STUDIO_MODS", "pack-pkg");
+             sameQuestions(studio::loadDocument(exported, "en"));
+             QVERIFY(write(appData.filePath("BuzzModPackBuilder/cache.json"), R"({"klicensee": {}})"));
+             QVERIFY(!studio::loadDocument(exported, "en").ok());
+@@ -1548,6 +1548,65 @@ class BuilderTest final : public QObject {
+         QCOMPARE(req.document.categories.size(), 2);
+         QCOMPARE(req.document.questions.last().subjectId, subject);
+     }
++    // PKG option for Build pack (mod pack-pkg): the pack also as a PKG for RPCS3/PS3, a free-license EDAT under
++    // the game's own klicensee (found in its EBOOT, laid out like its update's EDATs), which Studio imports again.
++    void buildsAPkgForRpcs3() {
++        QTemporaryDir temp;
++        QVERIFY(temp.isValid());
++        const auto oldAppData = qgetenv("LOCALAPPDATA"), oldMods = qgetenv("BUZZ_STUDIO_MODS");
++        qputenv("LOCALAPPDATA", QFile::encodeName(temp.filePath("appdata"))); // no ModPack Builder cache
++        QSettings().remove("ps3GameKeys");
++        const auto gameKey = QByteArray::fromHex("a1b2c3d4e5f60718293a4b5c6d7e8f90");
++        const auto runtime = temp.filePath("runtime");
++        const auto patched = runtime + "/dev_hdd0/game/BCES00647/USRDIR/Patched";
++        auto req = request(temp.filePath("out"));
++        req.runtimeRoot = runtime;
++        req.number = 103;
++        req.categoryBase = 700;
++        req.savePkg = true;
++        // No game update yet: stops at once, with a clear reason.
++        const auto noGame = studio::buildPack(req);
++        QVERIFY(!noGame.ok());
++        QVERIFY2(noGame.error.contains("update"), qPrintable(noGame.error));
++
++        QVERIFY(QDir().mkpath(patched));
++        QByteArray eboot(0x4000, '\x5c');
++        eboot.replace(0x2468, 16, gameKey); // 8-aligned, as in the real EBOOT
++        QVERIFY(write(runtime + "/EBOOT.elf", eboot));
++        QVERIFY(write(patched + "/GLOBAL.EDAT",
++                      npd(QByteArray(3000, 'u'), gameKey, 3, "EP9000-BCES00647_00-BQWINTERNPATCH02", 0x3c)));
++        const auto built = studio::buildPack(req);
++        QVERIFY2(built.ok(), qPrintable(built.error));
++        QVERIFY(built.pkgPath.endsWith("PACK0103.pkg"));
++        QVERIFY(QFileInfo(built.pkgPath).size() > 0x200);
++        QCOMPARE(QSettings().value("ps3GameKeys/EP9000-BCES00647_00-BQWINTERNPATCH02").toByteArray(), gameKey.toHex());
++
++        const auto plain = studio::loadDocument(built.path, "en");
++        QVERIFY2(plain.ok(), qPrintable(plain.error));
++        qputenv("BUZZ_STUDIO_MODS", "");
++        QVERIFY(!studio::loadDocument(built.pkgPath, "en").ok());
++        qputenv("BUZZ_STUDIO_MODS", "pack-pkg");
++        const auto fromPkg = studio::loadDocument(built.pkgPath, "en");
++        QVERIFY2(fromPkg.ok(), qPrintable(fromPkg.error));
++        QCOMPARE(fromPkg.document.questions.size(), plain.document.questions.size());
++        QCOMPARE(fromPkg.document.questions[0].text, plain.document.questions[0].text);
++
++        // Only the PKG (no .edat copy): the build still works and writes just the PKG.
++        req.saveCopy = false;
++        req.number = 104;
++        req.categoryBase = 800;
++        const auto pkgOnly = studio::buildPack(req);
++        QVERIFY2(pkgOnly.ok(), qPrintable(pkgOnly.error));
++        QVERIFY(pkgOnly.path.isEmpty());
++        QVERIFY(QFileInfo::exists(pkgOnly.pkgPath));
++
++        QSettings().remove("ps3GameKeys");
++        qputenv("LOCALAPPDATA", oldAppData);
++        if (oldMods.isNull())
++            qunsetenv("BUZZ_STUDIO_MODS");
++        else
++            qputenv("BUZZ_STUDIO_MODS", oldMods);
++    }
+     // Big Packs (mod): a pack may use up to 499 categories (500-999) instead of 99, e.g. the game's whole question set.
+     void bigPacksAllowMoreThan99Categories() {
+         QTemporaryDir temp;
+diff --git a/studio/src/ps3_pkg_export.h b/studio/src/ps3_pkg_export.h
+new file mode 100644
+index 0000000..c2192d3
+--- /dev/null
++++ b/studio/src/ps3_pkg_export.h
+@@ -0,0 +1,51 @@
++#pragma once
++// Mod "pack-pkg" (PKG option for Build pack): a built question pack as an installable PS3 package, for
++// RPCS3 or a modded PS3 (custom firmware or HEN).
++//
++// The Recomp reads packs as plain archives; RPCS3 and a PS3 open them through the game's DRM check. So the
++// pack is encrypted as a free-license EDAT under the game's own klicensee (the key the official update's
++// EDATs use, kept in the game's EBOOT: found once and remembered) and put in a debug-type PKG that installs
++// to dev_hdd0/game/<title>/USRDIR/PACKnnnn/. No .rap is needed. Formats: psdevwiki and the runtime's
++// ps3recomp/libs/filesystem/edat.c; RPCS3 installs debug packages without signatures.
++#include <QByteArray>
++#include <QString>
++#include <QVector>
++#include <atomic>
++#include <functional>
++
++namespace studio::ps3 {
++
++// What an EDAT for this game needs: its klicensee and the update EDATs' layout (header bytes 0..0x10,
++// 0x70..0x80, flags, block size).
++struct GameKey {
++    QByteArray klic, layout;
++    bool valid() const { return klic.size() == 16 && layout.size() == 0x100; }
++};
++
++// The game's key from <runtimeRoot>/dev_hdd0/game/<titleId>/USRDIR/Patched/*.EDAT and <runtimeRoot>/EBOOT.elf.
++// Remembered (QSettings "ps3GameKeys/<content ID>") after the first search. Throws std::runtime_error.
++GameKey gameKey(const QString &runtimeRoot, const QString &titleId,
++                const std::function<void(int percent)> &progress = {}, std::atomic_bool *cancel = nullptr);
++
++// Game keys found so far (used by the importer to open these packs again).
++QList<QByteArray> rememberedGameKeys();
++
++// `plain` (the pack archive) as a free-license EDAT named `fileName`, checked by decrypting it again.
++QByteArray makeFreeEdat(const QByteArray &plain, const QString &fileName, const QByteArray &contentId,
++                        const GameKey &key);
++// Decrypts an NPD file with `key` (every block's hash checked). Throws on a wrong key or damage.
++QByteArray decryptNpd(const QByteArray &data, const QByteArray &key);
++
++struct PkgItem {
++    QString name;    // e.g. "USRDIR/PACK0110/GRCPACK0110.edat"
++    QByteArray data; // empty with folder = true
++    bool folder = false;
++};
++// A debug-type PS3 package (SHA-1 keystream from the header's QA digest). Written through a temporary file.
++void writeDebugPkg(const QString &path, const QByteArray &contentId, const QVector<PkgItem> &items);
++
++// One built pack: <dir>/<fileName> in a package with its own content ID. Returns the PKG's path.
++QString writePackPkg(const QString &pkgPath, const QString &titleId, int number, const QString &dir,
++                     const QString &fileName, const QByteArray &plainPack, const GameKey &key);
++
++} // namespace studio::ps3
+diff --git a/studio/src/ps3_pkg_export.cpp b/studio/src/ps3_pkg_export.cpp
+new file mode 100644
+index 0000000..a18fe61
+--- /dev/null
++++ b/studio/src/ps3_pkg_export.cpp
+@@ -0,0 +1,400 @@
++#include "ps3_pkg_export.h"
++#include "ps3_source.h"
++#include "ps4_pkg.h"
++#include <QCoreApplication>
++#include <QCryptographicHash>
++#include <QDateTime>
++#include <QDir>
++#include <QFile>
++#include <QFileInfo>
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QMessageAuthenticationCode>
++#include <QSaveFile>
++#include <QSet>
++#include <QSettings>
++#include <QtEndian>
++#include <stdexcept>
++
++namespace studio::ps3 {
++namespace {
++QString tr(const char *text) { return QCoreApplication::translate("PackPkg", text); }
++[[noreturn]] void fail(const QString &message) { throw std::runtime_error(message.toStdString()); }
++
++// Published platform constants (not title or buyer specific), as in ps3_source.cpp.
++const QByteArray omacKey2 = QByteArray::fromHex("6ba52976efda16ef3c339fb2971e256b");
++const QByteArray omacKey3 = QByteArray::fromHex("9b515feacf75064981aa604d91a54e97");
++const QByteArray edatKey0 = QByteArray::fromHex("be959ca8308defa2e5e180c63712a9ae");
++const QByteArray edatKey1 = QByteArray::fromHex("4ca9c14b01c95309969bec68aa0bc081");
++const QByteArray edataTag("EDATA 3.1.0.W\0\0\0", 16);
++constexpr quint32 flagEncryptedKey = 0x8, flag10 = 0x10, flag20 = 0x20, flagCompressed = 0x1,
++                  flagDebug = 0x80000000u, flagSdat = 0x01000000u;
++
++quint32 be32(const QByteArray &b, int at) { return qFromBigEndian<quint32>(b.constData() + at); }
++quint64 be64(const QByteArray &b, int at) { return qFromBigEndian<quint64>(b.constData() + at); }
++QByteArray put32(quint32 v) {
++    QByteArray b(4, '\0');
++    qToBigEndian(v, b.data());
++    return b;
++}
++QByteArray put64(quint64 v) {
++    QByteArray b(8, '\0');
++    qToBigEndian(v, b.data());
++    return b;
++}
++QByteArray xorBytes(QByteArray a, const QByteArray &b) {
++    for (int i = 0; i < a.size() && i < b.size(); ++i)
++        a[i] = char(a[i] ^ b[i]);
++    return a;
++}
++QByteArray ecb(const QByteArray &key, const QByteArray &data, bool encrypt = true) {
++    return ps4::aesEcb(data, key, encrypt);
++}
++
++struct Npd {
++    QByteArray header;
++    quint32 version = 0, flags = 0, blockSize = 0;
++    quint64 size = 0;
++    int metaSize = 0x10;
++    quint64 blocks = 0;
++    explicit Npd(const QByteArray &data) {
++        if (data.size() < 0x100 || !data.startsWith(QByteArray("NPD\0", 4)))
++            fail(tr("Not an EDAT file."));
++        header = data.left(0x100);
++        version = be32(header, 4);
++        flags = be32(header, 0x80);
++        blockSize = be32(header, 0x84);
++        size = be64(header, 0x88);
++        if (flags & (flagCompressed | flagDebug) || !blockSize || blockSize % 16 || blockSize > 16u << 20)
++            fail(tr("Unsupported EDAT layout."));
++        metaSize = (flags & flag20) ? 0x20 : 0x10;
++        blocks = (size + blockSize - 1) / blockSize;
++    }
++    QByteArray erk() const { return version == 4 ? edatKey1 : edatKey0; }
++    QByteArray iv() const { return version <= 1 ? QByteArray(16, '\0') : header.mid(0x40, 16); }
++    qint64 blockLength(quint64 i) const {
++        return (i + 1 < blocks || size % blockSize == 0) ? blockSize : qint64(size % blockSize);
++    }
++    // Block cipher key and hash key.
++    QPair<QByteArray, QByteArray> keys(const QByteArray &key, quint64 i) const {
++        const auto seed = (version > 1 ? header.mid(0x60, 12) : QByteArray(12, '\0')) + put32(quint32(i));
++        const auto block = ecb(key, seed);
++        const auto hashSeed = (flags & flag10) ? ecb(key, block) : block;
++        if (flags & flagEncryptedKey)
++            return {ecb(erk(), block, false), ecb(erk(), hashSeed, false)};
++        return {block, hashSeed};
++    }
++    QByteArray mac(const QByteArray &hashKey, const QByteArray &data) const {
++        if (!(flags & flag10))
++            return aesCmac(hashKey, data);
++        return QMessageAuthenticationCode::hash(data, (flags & flag20) ? hashKey + QByteArray(4, '\0') : hashKey,
++                                                QCryptographicHash::Sha1);
++    }
++    QByteArray headerKey(const QByteArray &key) const {
++        return (flags & flagEncryptedKey) ? ecb(erk(), key, false) : key;
++    }
++};
++
++QByteArray encryptNpd(QByteArray header, const QByteArray &plain, const QByteArray &key) {
++    header.replace(0x88, 8, put64(quint64(plain.size())));
++    const Npd n(header);
++    QByteArray metas, body;
++    QVector<QByteArray> data;
++    for (quint64 i = 0; i < n.blocks; ++i) {
++        auto chunk = plain.mid(qint64(i * n.blockSize), n.blockSize);
++        while (chunk.size() % 16)
++            chunk += '\0';
++        const auto [cipherKey, hashKey] = n.keys(key, i);
++        const auto encrypted = ps4::aesCbc(chunk, cipherKey, n.iv(), true);
++        const auto mac = n.mac(hashKey, encrypted);
++        QByteArray meta;
++        if (n.metaSize == 0x20) {
++            // Stored hash = xor of the halves; the second half starts with the rest of the 20-byte HMAC.
++            const auto second = mac.mid(16, 4) + QByteArray(12, '\0');
++            meta = xorBytes(mac.left(16), second) + second;
++        } else {
++            meta = mac.left(16);
++        }
++        metas += meta;
++        if (n.flags & flag20)
++            body += meta + encrypted;
++        else
++            data << encrypted;
++    }
++    if (!(n.flags & flag20)) {
++        body = metas;
++        for (const auto &d : data)
++            body += d;
++    }
++    const auto headerKey = n.headerKey(key);
++    header.replace(0x90, 16, aesCmac(headerKey, metas));
++    header.replace(0xA0, 16, aesCmac(headerKey, header.left(0xA0)));
++    return header + body;
++}
++
++// The klicensee whose CMAC over the header gives its dev hash. CMAC of exactly 6 blocks: CBC with the last
++// block xor K1.
++bool keyMatches(const QByteArray &candidate, const QByteArray &header) {
++    const auto k = xorBytes(candidate, omacKey2);
++    const auto l = ecb(k, QByteArray(16, '\0'));
++    QByteArray k1(16, '\0');
++    for (int i = 0; i < 16; ++i)
++        k1[i] = char((quint8(l[i]) << 1) | (i < 15 ? quint8(l[i + 1]) >> 7 : 0));
++    if (quint8(l[0]) & 0x80)
++        k1[15] = char(k1[15] ^ 0x87);
++    const auto message = header.left(0x50) + xorBytes(header.mid(0x50, 16), k1);
++    return ps4::aesCbc(message, k, QByteArray(16, '\0'), true).right(16) == header.mid(0x60, 16);
++}
++
++QString settingsKey(const QString &contentId) { return "ps3GameKeys/" + contentId; }
++
++// The ModPack Builder's cache, if it found the key already.
++QList<QByteArray> builderCache() {
++    QList<QByteArray> keys;
++    auto base = qEnvironmentVariable("LOCALAPPDATA");
++    QFile file(QDir(base).filePath("BuzzModPackBuilder/cache.json"));
++    if (base.isEmpty() || !file.open(QIODevice::ReadOnly) || file.size() > 1024 * 1024)
++        return keys;
++    const auto klics = QJsonDocument::fromJson(file.readAll()).object().value("klicensee").toObject();
++    for (auto it = klics.begin(); it != klics.end(); ++it) {
++        const auto key = QByteArray::fromHex(it.value().toString().toLatin1());
++        if (key.size() == 16)
++            keys << key;
++    }
++    return keys;
++}
++} // namespace
++
++QList<QByteArray> rememberedGameKeys() {
++    QList<QByteArray> keys;
++    QSettings settings;
++    settings.beginGroup("ps3GameKeys");
++    for (const auto &id : settings.childKeys()) {
++        const auto key = QByteArray::fromHex(settings.value(id).toByteArray());
++        if (key.size() == 16 && !keys.contains(key))
++            keys << key;
++    }
++    settings.endGroup();
++    for (const auto &key : builderCache())
++        if (!keys.contains(key))
++            keys << key;
++    return keys;
++}
++
++GameKey gameKey(const QString &runtimeRoot, const QString &titleId, const std::function<void(int)> &progress,
++                std::atomic_bool *cancel) {
++    if (runtimeRoot.isEmpty())
++        fail(tr("A PKG needs the game: choose the game environment (runtime) in Build pack."));
++    const QDir patched(QDir(runtimeRoot).filePath("dev_hdd0/game/" + titleId + "/USRDIR/Patched"));
++    QByteArray layout;
++    for (const auto &info : patched.entryInfoList({"*.EDAT", "*.edat"}, QDir::Files, QDir::Name)) {
++        QFile file(info.absoluteFilePath());
++        if (!file.open(QIODevice::ReadOnly))
++            continue;
++        const auto header = file.read(0x100);
++        if (header.size() == 0x100 && header.startsWith(QByteArray("NPD\0", 4)) && (be32(header, 8) & 3) == 3 &&
++            !(be32(header, 0x80) & flagSdat)) {
++            layout = header;
++            break;
++        }
++    }
++    if (layout.isEmpty())
++        fail(tr("A PKG needs the game's update (its EDAT files give the key and layout), and %1 has none. "
++                "Prepare the game with its update in BuzzSetup.")
++                 .arg(QDir::toNativeSeparators(patched.path())));
++    const Npd npd(layout); // checks the layout is one we can write
++    GameKey result;
++    result.layout = layout;
++    const auto contentId = QString::fromLatin1(layout.mid(0x10, 0x30)).remove(QChar(0));
++    for (const auto &key : rememberedGameKeys())
++        if (keyMatches(key, layout)) {
++            result.klic = key;
++            QSettings().setValue(settingsKey(contentId), key.toHex());
++            return result;
++        }
++    QFile eboot(QDir(runtimeRoot).filePath("EBOOT.elf"));
++    if (!eboot.open(QIODevice::ReadOnly))
++        fail(tr("A PKG needs the game's EBOOT.elf in %1.").arg(QDir::toNativeSeparators(runtimeRoot)));
++    const auto elf = eboot.readAll();
++    // The PT_LOAD segments of the (big-endian ELF64) EBOOT; the key is in its data.
++    QVector<QPair<qint64, qint64>> spans;
++    if (elf.size() > 0x40 && elf.startsWith("\x7f" "ELF")) {
++        const auto phoff = qint64(be64(elf, 0x20));
++        const int phentsize = qFromBigEndian<quint16>(elf.constData() + 0x36);
++        const int phnum = qFromBigEndian<quint16>(elf.constData() + 0x38);
++        for (int i = 0; i < phnum; ++i) {
++            const auto at = phoff + qint64(i) * phentsize;
++            if (at + 0x38 > elf.size())
++                break;
++            const auto offset = qint64(be64(elf, int(at + 8))), size = qint64(be64(elf, int(at + 0x20)));
++            if (be32(elf, int(at)) == 1 && size >= 16 && offset >= 0 && offset + size <= elf.size())
++                spans << qMakePair(offset, offset + size);
++        }
++    }
++    if (spans.isEmpty())
++        spans << qMakePair(qint64(0), qint64(elf.size()));
++    qint64 total = 0;
++    for (const auto &[from, to] : spans)
++        total += to - from;
++    QSet<QByteArray> tried;
++    qint64 done = 0;
++    int lastPercent = -1;
++    for (const int phase : {0, 4}) { // 8-aligned first (the usual place), then the rest
++        for (const auto &[from, to] : spans) {
++            for (qint64 at = from + phase; at + 16 <= to; at += 8, done += 4) {
++                if ((done & 0xffff) == 0) {
++                    if (cancel && cancel->load())
++                        fail(tr("Cancelled."));
++                    const int percent = int(done * 100 / std::max<qint64>(1, total));
++                    if (progress && percent != lastPercent)
++                        progress(lastPercent = percent);
++                }
++                const auto candidate = elf.mid(at, 16);
++                if (tried.contains(candidate))
++                    continue;
++                tried.insert(candidate);
++                if (keyMatches(candidate, layout)) {
++                    result.klic = candidate;
++                    QSettings().setValue(settingsKey(contentId), candidate.toHex());
++                    return result;
++                }
++            }
++        }
++    }
++    fail(tr("The key of the game's update (%1) was not found in its EBOOT.elf. Prepare the game again with "
++            "BuzzSetup, with its update.")
++             .arg(contentId));
++}
++
++QByteArray decryptNpd(const QByteArray &data, const QByteArray &key) {
++    const Npd n(data);
++    QByteArray out;
++    const bool leads = n.flags & flag20;
++    for (quint64 i = 0; i < n.blocks; ++i) {
++        const qint64 metaAt = leads ? 0x100 + qint64(i) * (n.metaSize + n.blockSize) : 0x100 + qint64(i) * n.metaSize;
++        const qint64 dataAt = leads ? metaAt + n.metaSize
++                                    : 0x100 + qint64(n.blocks) * n.metaSize + qint64(i) * n.blockSize;
++        const auto length = n.blockLength(i), padded = (length + 15) & ~qint64(15);
++        const auto meta = data.mid(metaAt, n.metaSize), encrypted = data.mid(dataAt, padded);
++        if (meta.size() != n.metaSize || encrypted.size() != padded)
++            fail(tr("The EDAT file is cut short."));
++        const auto [cipherKey, hashKey] = n.keys(key, i);
++        const auto expected = n.metaSize == 0x20 ? xorBytes(meta.left(16), meta.mid(16, 16)) : meta.left(16);
++        if (n.mac(hashKey, encrypted).left(16) != expected)
++            fail(tr("The EDAT file is damaged or the key is wrong (block %1).").arg(i));
++        out += ps4::aesCbc(encrypted, cipherKey, n.iv(), false).left(length);
++    }
++    return out;
++}
++
++QByteArray makeFreeEdat(const QByteArray &plain, const QString &fileName, const QByteArray &contentId,
++                        const GameKey &key) {
++    if (!key.valid())
++        fail(tr("No game key for the PKG."));
++    const auto name = fileName.toUtf8();
++    QByteArray header(0x100, '\0');
++    header.replace(0, 0x10, key.layout.left(0x10)); // "NPD\0", version, license (3 = free), type
++    header.replace(0x10, 0x30, contentId.leftJustified(0x30, '\0', true));
++    header.replace(0x40, 16, QCryptographicHash::hash("digest" + contentId + name, QCryptographicHash::Sha1).left(16));
++    header.replace(0x50, 16, aesCmac(omacKey3, header.mid(0x10, 0x30) + name));
++    header.replace(0x60, 16, aesCmac(xorBytes(key.klic, omacKey2), header.left(0x60)));
++    header.replace(0x70, 16, key.layout.mid(0x70, 16));
++    header.replace(0x80, 8, key.layout.mid(0x80, 8)); // flags, block size
++    const auto data = encryptNpd(header, plain, key.klic) + edataTag;
++    // Check it the way the game (and RPCS3) will: hashes, then every block.
++    if (aesCmac(xorBytes(key.klic, omacKey2), data.left(0x60)) != data.mid(0x60, 16) ||
++        aesCmac(omacKey3, data.mid(0x10, 0x30) + name) != data.mid(0x50, 16) || decryptNpd(data, key.klic) != plain)
++        fail(tr("The encrypted pack did not verify."));
++    return data;
++}
++
++void writeDebugPkg(const QString &path, const QByteArray &contentId, const QVector<PkgItem> &items) {
++    const qint64 tableSize = 32 * items.size();
++    QByteArray names;
++    QVector<qint64> nameAt, dataAt;
++    for (const auto &item : items) {
++        const auto name = item.name.toUtf8();
++        nameAt << tableSize + names.size();
++        names += name + QByteArray((16 - name.size() % 16) % 16, '\0');
++    }
++    qint64 cursor = tableSize + names.size();
++    QCryptographicHash qaHash(QCryptographicHash::Sha1);
++    qaHash.addData(contentId);
++    for (const auto &item : items) {
++        dataAt << cursor;
++        cursor += (item.data.size() + 15) & ~qint64(15);
++        qaHash.addData(item.name.toUtf8() + put64(quint64(item.data.size())));
++    }
++    const qint64 dataSize = cursor;
++    QByteArray table;
++    for (int i = 0; i < items.size(); ++i) {
++        const quint32 kind = 0x80000000u | (items[i].folder ? 4u : 3u); // 3 file, 4 folder; overwrite
++        table += put32(quint32(nameAt[i])) + put32(quint32(items[i].name.toUtf8().size())) +
++                 put64(items[i].folder ? 0 : quint64(dataAt[i])) + put64(quint64(items[i].data.size())) +
++                 put32(kind) + put32(0);
++    }
++    qaHash.addData(QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toUtf8());
++    const auto qa = qaHash.result().left(16);
++
++    const qint64 metaOffset = 0xC0, dataOffset = 0x140, trailer = 0x60;
++    const qint64 total = dataOffset + dataSize + trailer;
++    const auto meta = put32(1) + put32(4) + put32(3) + put32(2) + put32(4) + put32(4) + put32(4) + put32(8) +
++                      put64(quint64(total));
++    QByteArray header(0xC0, '\0');
++    header.replace(0, 4, QByteArray("\x7fPKG", 4));
++    header.replace(4, 4, QByteArray("\x00\x00\x00\x01", 4)); // debug revision, PS3 type
++    header.replace(8, 32, put32(quint32(metaOffset)) + put32(3) + put32(quint32(meta.size())) +
++                              put32(quint32(items.size())) + put64(quint64(total)) + put64(quint64(dataOffset)));
++    header.replace(0x28, 8, put64(quint64(dataSize)));
++    header.replace(0x30, contentId.size(), contentId);
++    header.replace(0x60, 16, qa);
++    header.replace(0x80, 16, QCryptographicHash::hash(header.left(0x80), QCryptographicHash::Sha1).left(16));
++
++    QCryptographicHash base(QCryptographicHash::Sha1);
++    const auto seed = qa.left(8).repeated(2) + qa.mid(8).repeated(2) + QByteArray(24, '\0');
++    quint64 block = 0;
++    const auto encrypt = [&](QByteArray chunk) {
++        while (chunk.size() % 16)
++            chunk += '\0';
++        for (qint64 i = 0; i < chunk.size(); i += 16, ++block) {
++            const auto stream = QCryptographicHash::hash(seed + put64(block), QCryptographicHash::Sha1);
++            for (int j = 0; j < 16; ++j)
++                chunk[i + j] = char(chunk[i + j] ^ stream[j]);
++        }
++        return chunk;
++    };
++    QSaveFile out(path);
++    if (!out.open(QIODevice::WriteOnly))
++        fail(out.errorString());
++    QCryptographicHash fileHash(QCryptographicHash::Sha1);
++    const auto put = [&](const QByteArray &bytes) {
++        if (out.write(bytes) != bytes.size())
++            fail(out.errorString());
++        fileHash.addData(bytes);
++    };
++    put(header);
++    put(meta);
++    put(QByteArray(dataOffset - metaOffset - meta.size(), '\0'));
++    put(encrypt(table + names));
++    for (const auto &item : items)
++        if (!item.folder)
++            put(encrypt(item.data));
++    if (out.write(fileHash.result() + QByteArray(trailer - 20, '\0')) != trailer)
++        fail(out.errorString());
++    if (!out.commit())
++        fail(out.errorString());
++}
++
++QString writePackPkg(const QString &pkgPath, const QString &titleId, int number, const QString &dir,
++                     const QString &fileName, const QByteArray &plainPack, const GameKey &key) {
++    const auto digits = QString("%1").arg(number, 4, 10, QLatin1Char('0')).right(4).toLatin1();
++    const auto title = titleId.toLatin1();
++    const auto edat = makeFreeEdat(plainPack, fileName, "EP9000-" + title + "_00-BUZZQPACK" + digits + "000", key);
++    writeDebugPkg(pkgPath, "EP9000-" + title + "_00-BUZZQPACK" + digits + "PKG",
++                  {{"USRDIR", {}, true},
++                   {"USRDIR/" + dir, {}, true},
++                   {"USRDIR/" + dir + "/" + fileName, edat, false}});
++    return pkgPath;
++}
++
++} // namespace studio::ps3

@@ -16,5 +16,16 @@
       "original": "64e6a856a20506ec69d03b0387c1ef4ee3c797904bb821aa2b3c195386b5ed83",
       "sha256": "2f75c652369ebe5ba84fcb94862b37ebe7245a36e8fded5a8d996311e305a447"
     }
-  ]
+  ],
+  "ps3": {
+    "notes": "8-player Pie Fight freezes when the game's SPU command buffers (8 x 384 KB, sized for 4 players) overflow. Doubles them to 768 KB: the EBOOT instruction at 0x269D20 'lis r0,6' becomes 'lis r0,0xC' (config+0x14 in the config defaults function 0x269D10).",
+    "patches": [
+      {
+        "type": "be32",
+        "address": "0x269D20",
+        "original": "0x3C000006",
+        "value": "0x3C00000C"
+      }
+    ]
+  }
 }
