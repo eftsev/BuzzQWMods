@@ -7,6 +7,19 @@ only in a 5 to 8 player game. With the mod off, Studio and the game's scripts ar
 **Needs RoundFix on.** RoundFix makes a pack play its own round list, and that list is how these rounds reach a 5 to 8
 player game. The Mod Manager has no way to require another mod, so this is in the README.
 
+## 0.14 (2026-12-17)
+
+### Changed: Pie Fight points by place, and 5 bombs in Pass the Bomb (5 to 8 players only)
+
+| round | change (5 to 8 players only) |
+|---|---|
+| Pie Fight points | The game's award (engine scoring `PieFightPointsBased`) is given in the round's last question. `TidyUpAtEndOfPieFight` shows it (`UI_AvatarInterface.ShowScoresGainedSequential`). Right before that, the award is replaced with `BuzzEightPlayer.piePoints` by finishing place: **1000, 800, 600, 500, 400, 300, 200, 0**. The players still in come first (most lives first), then the knocked-out players, the last one out first. Players out on the same throw, or with the same lives left, share the better place. Knock-outs (no lives left, or left the game) are noted after each `DoPieFightInterface`. The totals at the round's start are noted in `AllocatePies`, which `piefightroundstart.clu` calls once. |
+| Pie Fight points, how | `SetContestantIterationScore` adds its value to the total at once and keeps it as the question's score (EBOOT `0x420f8`, as for Point Stealer). So, per player, one call takes back the game's award for the whole round (total now minus total at the start), and a second call gives the new award. The total ends up as the start total plus the new award, and the score panels show the new award. The answered state is set from the new award (players with 0 show no gain), as `TidyUpAtEndOfPieFightIfSomebodyWon` does from the game's. The same applies when the questions run out (`TidyUpAtEndOfPieFightIfNobodyWon`). |
+| Pass the Bomb bombs | `passthebombroundstart.clu` sets `NumberOfBombsInRound = 3` and `BombsPlayed = 0`, then loads `passthebombround.clu`. That script's wrapper calls `install()`, which raises the count to `BuzzEightPlayer.bombs` = **5** while it is still 3 with no bomb played and the round is `PassTheBomb`. The round's own checks use the variable: Buzz's "last bomb" line before the last one, the round's end after the last explosion, and the end music. The round still ends early if its questions run out (`AddRoundType` gives Pass the Bomb at most 30), so a pack needs enough questions for 5 bombs. |
+
+Two more scripts are wrapped for this: `piefightround.clu` (it defines `TidyUpAtEndOfPieFight`) and
+`passthebombround.clu`. After updating, switch the mod off and on again in the Mod manager. Not yet play-tested.
+
 ## 0.13 (2026-12-16)
 
 ### Pass the Bomb animations with 5 to 8 players

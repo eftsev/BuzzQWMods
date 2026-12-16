@@ -2,8 +2,8 @@
   "format": 1,
   "id": "eight-player-rounds",
   "name": "8-Player Rounds",
-  "version": "0.13",
-  "description": "Needs RoundFix on. Pass the Bomb, Pie Fight, Point Stealer and Eliminator can be played by 5 to 8 players: Question Studio offers all 11 round types for 5 to 8 players; Quiz Pack Game asks 2 to 4 or 5 to 8 players, as the Classic game does; and the game adapts what those four rounds only had for 4 players (question screen, Point Stealer's victim choice, points, steal and camera, Pie Fight's throw, Eliminator's host, goo reveal and fall shots, Pass the Bomb's camera). Changes eight of the game's own scripts when on; switch it off to put the originals back.",
+  "version": "0.14",
+  "description": "Needs RoundFix on. Pass the Bomb, Pie Fight, Point Stealer and Eliminator can be played by 5 to 8 players: Question Studio offers all 11 round types for 5 to 8 players; Quiz Pack Game asks 2 to 4 or 5 to 8 players, as the Classic game does; and the game adapts what those four rounds only had for 4 players (question screen, Point Stealer's victim choice, points, steal and camera, Pie Fight's throw, Eliminator's host, goo reveal and fall shots, Pass the Bomb's camera). With 5 to 8 players Pie Fight gives 1000/800/600/500/400/300/200/0 points by place and Pass the Bomb has 5 bombs. Changes ten of the game's own scripts when on; switch it off to put the originals back.",
   "scripts": {
     "suffix": "8prounds",
     "archives": [
@@ -46,6 +46,12 @@
       },
       {
         "entry": "Global/SCRIPTS/quizsupportcode_eightplayercameras.clu"
+      },
+      {
+        "entry": "Global/SCRIPTS/piefightround.clu"
+      },
+      {
+        "entry": "Global/SCRIPTS/passthebombround.clu"
       }
     ]
   }

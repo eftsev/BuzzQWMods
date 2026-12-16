@@ -12,9 +12,10 @@ A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World 
    - *Game + Question Studio Mods*
      - [Character Roster Expansion (v1.0)](#character-roster-expansion-v10)
      - [RoundFix (v1.1)](#roundfix-v11)
-     - [8-Player Rounds (v0.13)](#8-player-rounds-v013)
+     - [8-Player Rounds (v0.14)](#8-player-rounds-v014)
      - [8P Pie Fight Fix (v1.0)](#8p-pie-fight-fix-v10)
      - [Multiple Categories + No Repeats (v1.0)](#multiple-categories--no-repeats-v10)
+     - [No Answer = Wrong Answer (v1.0)](#no-answer--wrong-answer-v10)
    - *Question Studio-Only Mods*
      - [Studio Cleanup (v1.2)](#studio-cleanup-v12)
      - [HostVoice + Training by HandyLemons (v1.0)](#hostvoice--training-by-handylemons-v10)
@@ -124,7 +125,7 @@ Fixes custom pack round selection and adds per-round gameplay options:
 
 ---
 
-### 8-Player Rounds (v0.13)
+### 8-Player Rounds (v0.14)
 *Type: Script + Studio Mod · Affects: Question Studio & Game · **Requires RoundFix On***
 
 #### What It Does
@@ -134,11 +135,12 @@ Enables **Pass the Bomb**, **Pie Fight**, **Point Stealer**, and **Eliminator** 
 - **Game (5–8 players only):**
   - **Quiz Pack Game menu:** Choosing a pack asks **2 to 4 players** or **5 to 8 players** (instead of always launching a 2–4 player game).
   - **Point Stealer** *(complete)*: Uses the 8-player question layout, adapts victim selection to riser lights (other players with >0 points light up white one at a time; press the red buzzer when your target's light is on; stealer stands on green and the chosen victim flashes red), awards/deducts 300 points (never below 0), displays localized *Win 300* / *Lose 300* tabs, plays post-steal host commentary, and re-sorts score panels.
-  - **Pie Fight:** Throw camera shows the targeted player being hit instead of firing toward the 4-player seats.
+  - **Pie Fight:** Throw camera shows the targeted player being hit instead of firing toward the 4-player seats. Points by finishing place: **1000 / 800 / 600 / 500 / 400 / 300 / 200 / 0** (new in v0.14; players out on the same pie share the better place).
   - **Eliminator** *(ready)*: Places Buzz in his normal spot, fixes the missing goo-reveal camera, and alternates between 3 wide 8-player fall shots.
-  - **Pass the Bomb:** Plays with 8-player seat camera shots, and the bomb holder's animations stay in step with the bomb (fixed in v0.13).
+  - **Pass the Bomb:** Plays with 8-player seat camera shots, and the bomb holder's animations stay in step with the bomb (fixed in v0.13). **5 bombs** instead of 3 (new in v0.14; give the round enough questions, it ends early when they run out, at most 30).
 
-#### Known Issues (v0.13)
+#### Known Issues (v0.14)
+- **Pie Fight points and 5 bombs** (v0.14) are not play-tested yet. When updating from v0.13, switch the mod **Off and On** again (v0.14 wraps two more scripts).
 - **Pie Fight:** With 8 players it freezes the game (around the 11th pie) **unless [8P Pie Fight Fix](#8p-pie-fight-fix-v10) is On**. The cause is a buffer size in the game itself, not this mod's scripts.
 - **Rounds skipped:** Rounds after the first were sometimes skipped in a test pack, most likely because the pack ran out of questions. Give your pack enough questions (some rounds ask up to 30). Not confirmed yet.
 
@@ -147,7 +149,7 @@ Enables **Pass the Bomb**, **Pie Fight**, **Point Stealer**, and **Eliminator** 
 2. Switch **both** **RoundFix** and **8-Player Rounds** **On** (and **8P Pie Fight Fix** if you play Pie Fight with 5–8 players).
 3. Configure your 5–8 player rounds in Question Studio, then **build and reinstall your pack**.
 
-*(Wraps `menubranch_home.clu`, `questiontabsupport.clu`, `quizsupportcode_pointstealer.clu`, `quizsupportcode_passthebomb.clu`, `quizsupportcode_piefight.clu`, `quizsupportcode_host.clu`, `quizsupportcode_cameraangles.clu`, and `quizsupportcode_eightplayercameras.clu` while On.)*
+*(Wraps `menubranch_home.clu`, `questiontabsupport.clu`, `quizsupportcode_pointstealer.clu`, `quizsupportcode_passthebomb.clu`, `quizsupportcode_piefight.clu`, `quizsupportcode_host.clu`, `quizsupportcode_cameraangles.clu`, `quizsupportcode_eightplayercameras.clu`, `piefightround.clu`, and `passthebombround.clu` while On.)*
 
 ---
 
@@ -185,6 +187,28 @@ The 8 buffers are doubled to **768 KB** each (6 MB instead of 3 MB): one 4-byte 
 2. Tag questions with extra categories using **Also in** in Question Studio, then **rebuild and reinstall your pack**.
 
 *(Wraps `quizsupportcode_rounds.clu` and `quizsupportcode_startend.clu` while On.)*
+
+---
+
+### No Answer = Wrong Answer (v1.0)
+*Type: Script Mod · Affects: Game · Optional*
+
+#### What It Does
+Changes **Over the Edge** (the game's *Eliminator* round) so that nobody can sit out a question, for 2 to 8 players, however many are left:
+
+| this question | result |
+|---|---|
+| Someone answers right first | Everyone else loses a life (the game's own rule, unchanged) |
+| Someone answers wrong first | Only that player loses a life (the game's own rule, unchanged) |
+| Nobody answers at all | **Every player still in loses a life** and plays the wrong-answer sequence (red riser, one step closer to the edge) |
+| Nobody answers, a player is on their last life | That player **keeps it and doesn't fall**: the next question plays, so the round always has a winner |
+
+The 1-player Over the Edge Challenge is unchanged. *Not play-tested yet.*
+
+#### How to Use
+1. Copy `No Answer = Wrong Answer\` into `BuzzPrepare\addons\` and switch it **On**. Switch it **Off** to play the game's own rules.
+
+*(Wraps `eliminatorround.clu` while On.)*
 
 ---
 

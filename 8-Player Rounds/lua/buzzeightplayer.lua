@@ -42,6 +42,9 @@
 --    p<N>PackGame8p game (every pack registers p<N>PackGame1p/4p/8p) and GAMEPLAN_PACK_8P;
 --    RoundFix then plays the pack's own 5-8 player round list.
 --    (Hook: Menu.Home.GetPackList, after NAVISLIDERMENU/MENUS/menubranch_home.clu.)
+-- 7. Pie Fight points by finishing place (M.piePoints: 1000, 800, 600, 500, 400, 300, 200, 0).
+--    (Hooks: AllocatePies, DoPieFightInterface, TidyUpAtEndOfPieFight; after piefightround.clu.)
+-- 8. Pass the Bomb: M.bombs (5) bombs instead of 3. (After passthebombround.clu.)
 --
 -- A Lua error ends the game, so every global is type-checked; when something is missing the
 -- game is left unchanged. Nothing changes in 1-4 player games.
@@ -778,6 +781,152 @@ local function installCameras()
     end
 end
 
+-- 7. Pie Fight points with 5-8 players: by finishing place, M.piePoints[place].
+--    The game's own award (scoring strategy PieFightPointsBased, in the engine) is given in the
+--    round's last question; the round then shows it in TidyUpAtEndOfPieFight
+--    (UI_AvatarInterface.ShowScoresGainedSequential) and keeps it at CloseIteration. With 5-8
+--    players the award is replaced just before it is shown:
+--      places: the players still in (most lives first), then the players knocked out, the last one
+--      out first. Players knocked out by the same pie (or with the same lives left when the
+--      questions run out) share the better place.
+--      points: SetContestantIterationScore adds its value to the player's total at once and keeps
+--      it as the question's score (EBOOT 0x420f8, see M.stealPoints). So the game's award for the
+--      whole round (total now minus total when the round started, AllocatePies) is taken back
+--      with one call and the new award given with a second: the total is then the start total
+--      plus the new award, and the question's score (what the panels show) is the new award.
+--    Knock-outs are noted after each throw (DoPieFightInterface): a player with no lives left
+--    (or who left the game) is out at that throw.
+M.piePoints = {1000, 800, 600, 500, 400, 300, 200, 0}
+local function lives(c)
+    if type(GetContestantNumberOfLives) ~= 'function' then return 0 end
+    return tonumber(GetContestantNumberOfLives(c)) or 0
+end
+local function players()
+    if type(GetNumberOfContestantsCurrentlyPlayingIncludingLeftPlayers) ~= 'function' then return 0 end
+    return tonumber(GetNumberOfContestantsCurrentlyPlayingIncludingLeftPlayers()) or 0
+end
+local function hasLeft(c)
+    return type(HasContestantLeftGame) == 'function' and HasContestantLeftGame(c) and true or false
+end
+function M.pieStart()
+    local start = {}
+    if type(GetContestantTotalPointsForGame) == 'function' then
+        for c = 1, players() do start[c] = num(GetContestantTotalPointsForGame(c)) end
+    end
+    M.pie = {start = start, out = {}, throws = 0}
+end
+function M.pieTrack()
+    local pie = M.pie
+    if not pie then return end
+    pie.throws = pie.throws + 1
+    for c = 1, players() do
+        if not pie.out[c] and (lives(c) <= 0 or hasLeft(c)) then pie.out[c] = pie.throws end
+    end
+end
+-- Finishing places: contestant -> place (1 = winner).
+function M.piePlaces()
+    local pie = M.pie or {out = {}}
+    local n, key = players(), {}
+    for c = 1, n do
+        if pie.out[c] or lives(c) <= 0 or hasLeft(c) then
+            key[c] = pie.out[c] or (pie.throws + 1) -- out at the end: after everyone knocked out before
+        else
+            key[c] = 1000 + lives(c)
+        end
+    end
+    local places = {}
+    for c = 1, n do
+        local place = 1
+        for d = 1, n do
+            if key[d] > key[c] then place = place + 1 end
+        end
+        places[c] = place
+    end
+    return places
+end
+function M.pieAward()
+    local set, total = SetContestantIterationScore, GetContestantTotalPointsForGame
+    if type(set) ~= 'function' or type(total) ~= 'function' then return end
+    M.pieTrack()
+    local places, start = M.piePlaces(), (M.pie and M.pie.start) or {}
+    for c = 1, players() do
+        local want = M.piePoints[places[c]] or 0
+        local given
+        if start[c] ~= nil then
+            given = num(total(c)) - start[c]
+        elseif type(GetContestantIterationScore) == 'function' then
+            given = num(GetContestantIterationScore(c))
+        else
+            given = 0
+        end
+        if given ~= 0 or want ~= 0 then
+            set(c, -given)
+            set(c, want)
+        end
+        if want ~= 0 and type(SetContestantAnswered) == 'function' then
+            SetContestantAnswered(c)
+        elseif want == 0 and type(ClearContestantAnsweredState) == 'function' then
+            ClearContestantAnsweredState(c)
+        end
+    end
+    if type(CalculatePositions) == 'function' then CalculatePositions() end
+end
+local function installPieFight()
+    if type(AllocatePies) == 'function' and AllocatePies ~= M.allocatePies then
+        local allocate = AllocatePies
+        M.allocatePies = function(...)
+            M.pieStart() -- called once, at the start of the round (piefightroundstart.clu)
+            return allocate(...)
+        end
+        AllocatePies = M.allocatePies
+    end
+    if type(DoPieFightInterface) == 'function' and DoPieFightInterface ~= M.pieInterface then
+        local interface = DoPieFightInterface
+        M.pieInterface = function(...)
+            local a, b, c = interface(...)
+            M.pieTrack()
+            return a, b, c
+        end
+        DoPieFightInterface = M.pieInterface
+    end
+    if type(TidyUpAtEndOfPieFight) == 'function' and TidyUpAtEndOfPieFight ~= M.pieTidyUp then
+        local tidyUp = TidyUpAtEndOfPieFight
+        M.pieTidyUp = function(...)
+            local ui = UI_AvatarInterface
+            if not eight() or type(ui) ~= 'table' or type(ui.ShowScoresGainedSequential) ~= 'function' then
+                M.pie = nil
+                return tidyUp(...)
+            end
+            local show = ui.ShowScoresGainedSequential
+            local awarded = false
+            local myShow = function(...)
+                if not awarded then awarded = true; M.pieAward() end
+                return show(...)
+            end
+            ui.ShowScoresGainedSequential = myShow
+            tidyUp(...)
+            if ui.ShowScoresGainedSequential == myShow then ui.ShowScoresGainedSequential = show end
+            M.pie = nil
+        end
+        TidyUpAtEndOfPieFight = M.pieTidyUp
+    end
+end
+
+-- 8. Pass the Bomb with 5-8 players: M.bombs bombs instead of the game's 3. The round's start
+--    (passthebombroundstart.clu) sets NumberOfBombsInRound = 3 and BombsPlayed = 0 just before the
+--    round's own script (passthebombround.clu) is loaded; that script's wrapper then calls
+--    install(), which raises it. The round ends after NumberOfBombsInRound explosions (or when the
+--    round's questions run out), and Buzz's "last bomb" line plays before the last one.
+M.bombs = 5
+local function installBombCount()
+    if not eight() or NumberOfBombsInRound ~= 3 or BombsPlayed ~= 0 then return end
+    if type(GetCurrentRoundName) == 'function' then
+        local round = GetCurrentRoundName()
+        if type(round) == 'string' and string.lower(round) ~= 'passthebomb' then return end
+    end
+    NumberOfBombsInRound = M.bombs
+end
+
 -- 6. Pack entries ask for 2-4 or 5-8 players.
 function M.packItem(item)
     local home = type(Menu) == 'table' and Menu.Home
@@ -815,4 +964,6 @@ function M.install()
     installEliminator()
     installQuestionTabs()
     installPointStealer()
+    installPieFight()
+    installBombCount()
 end
