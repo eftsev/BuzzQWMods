@@ -126,8 +126,8 @@ Enables **Pass the Bomb**, **Pie Fight**, **Point Stealer**, and **Eliminator** 
   - **Pass the Bomb:** Plays with 8-player seat camera shots.
 
 #### Known Open Issues (v0.12)
-- **Pass the Bomb:** Character bomb-holding animations are wrong for almost all characters in 5–8 player mode.
-- **Pie Fight:** Has frozen twice on pie impact with some characters (suspected SPU graphics hang with oversized models from *Character Roster Expansion*, unconfirmed).
+- **Pass the Bomb:** Character bomb-holding animations are wrong for almost all characters in 5–8 player mode. --This is fixed on the latest version
+- **Pie Fight:** This round is not yet stable and freezes the game. It is not recommended to play it on am 8P game.
 
 #### How to Use
 1. Copy `8-Player Rounds\` into `BuzzPrepare\addons\`.
