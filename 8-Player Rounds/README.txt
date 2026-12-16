@@ -1,4 +1,4 @@
-8-PLAYER ROUNDS 0.12
+8-PLAYER ROUNDS 0.13
 ===================
 For Buzz! Quiz World Recomp v0.3.27 with Buzz Mod Manager 0.3.1. NEEDS THE ROUNDFIX MOD ON.
 
@@ -40,19 +40,22 @@ While it is on:
                       The goo reveal shows the goo (the game's 8-player reveal camera is missing from
                       the stage, so the audience stayed on screen). Each fall gets one of three wide
                       shots made for the 8-player stage, never the same shot twice in a row.
-      Pass the Bomb   the round plays, but the characters' bomb animations are wrong for almost every
-                      character with 5 to 8 players. Being looked at (last on the list).
+      Pass the Bomb   the bomb holder no longer plays a mood animation after answering (the 4-player
+                      game doesn't either): it took the body out of step with the bomb, so the bomb
+                      floated or clipped. The bomb camera shows the holder's seat with the game's
+                      8-player seat shot.
     Games with 1 to 4 players are not changed.
     Build and install your pack again after changing its rounds.
 
-Status (0.12):
+Status (0.13):
+  Pass the Bomb   bomb animations fixed (approved in play test).
   Point Stealer   complete (approved after the tenth play test).
   Eliminator      ready (approved).
 Known open problems:
-  - Pie Fight froze twice, the moment a pie landed on some characters. The log shows the graphics workload
-    hanging (SPU), not a script error. Suspected cause: some characters from the Character Roster Expansion
-    mod have model pieces larger than any in the original game. Not confirmed yet.
-  - Pass the Bomb: wrong bomb animations (see above).
+  - Pie Fight with 8 players freezes (about the 11th pie) WITHOUT the "8P Pie Fight Fix" mod.
+    Cause: the game's SPU command buffers (8 x 384 KB, sized for 4 players) overflow with 8
+    characters, pies and cream. Not caused by this mod's scripts. FIXED by addons\8P Pie Fight Fix
+    1.0 (doubles the buffers; full 8-player round confirmed 16 Dec 2026). Switch both on.
   - Rounds after the first were sometimes skipped in a test pack. Likely the pack ran out of questions
     (Pass the Bomb, Pie Fight, Final Countdown, Eliminator and Boiling Point ask up to 30 each); give the
     pack enough questions. Not confirmed yet.

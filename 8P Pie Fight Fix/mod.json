@@ -1,0 +1,20 @@
+{
+  "id": "8p-pie-fight-fix",
+  "name": "8P Pie Fight Fix",
+  "version": "1.0",
+  "description": "Fixes 8-player Pie Fight freezing: the game's SPU command buffers (8 x 384 KB, sized for 4 players) overflow with 8 characters, pies and cream. Doubles them to 8 x 768 KB. Replaces game\\BuzzQuizWorldRecomp.exe and game\\game-build.json (runtime v0.3.27 only); switching it off puts the originals back. See README.txt.",
+  "gameFiles": [
+    {
+      "name": "BuzzQuizWorldRecomp.exe",
+      "from": "BuzzQuizWorldRecomp.exe",
+      "original": "e0252cf056f8a29e8a8fd1fc18d6d67c6fc0ef60ee3bbf35d5e15a257bafe4af",
+      "sha256": "e26fd8e1dfa771ee051e599d253bbe41c0f7c559b740d57576e6fc35a77136e6"
+    },
+    {
+      "name": "game-build.json",
+      "from": "game-build.json",
+      "original": "64e6a856a20506ec69d03b0387c1ef4ee3c797904bb821aa2b3c195386b5ed83",
+      "sha256": "2f75c652369ebe5ba84fcb94862b37ebe7245a36e8fded5a8d996311e305a447"
+    }
+  ]
+}

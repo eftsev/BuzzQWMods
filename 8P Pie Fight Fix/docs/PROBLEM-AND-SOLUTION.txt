@@ -1,0 +1,88 @@
+8-PLAYER PIE FIGHT FREEZE: PROBLEM, INVESTIGATION AND SOLUTION
+Buzz! Quiz World (BCES00647), runtime v0.3.27 (rev 5935311), December 2026
+
+1. SYMPTOM
+  With the 8-Player Rounds mod, Pie Fight with 8 players froze in every play test: picture
+  and sound stop, the game never recovers. Usually around the 11th pie, sometimes earlier
+  (on a 1st pie, after 2 or 4 eliminations, with different characters). Pass the Bomb and the
+  other rounds with 8 players were fine. With 4 players Pie Fight never froze.
+
+  The runtime's own stall report (BUZZ_BOOT_TRACE=1) showed the game's main thread waiting
+  in a usleep(30) loop in EBOOT 0x2884DC, the SPU jobs waiting for that thread, and the RSX
+  command reader idle at get == put: everyone waiting on everyone else.
+
+2. WHAT THE GAME DOES
+  The game draws 3D through Edge (SPU geometry jobs). Two command areas matter:
+  - The Edge PushBuffer ring: 8 segments of 0x18000 bytes at IO 0x200000-0x2BFFFF. The PPU
+    writes the frame's commands there; for each draw it writes a JUMP into an SPU output
+    buffer, and the SPU job ends its output with a JUMP back to the ring.
+  - The SpuManaged PushBuffers: 8 buffers of 0x60000 bytes (384 KB), at IO 0x300000 upward,
+    where the SPU jobs write their commands.
+  Both sizes are set at start-up in the config defaults (EBOOT function 0x269D10):
+  config+8 = 8 (segments), config+0xC = 0x18000 (ring segment), config+0x14 = 0x60000 (SPU buffer).
+
+  Each ring object (e.g. at 0x76ACC440) hands out tickets. Closing a segment writes
+  NV4097 0x1D6C (semaphore offset = label slot) and 0x1D74 (release value = ticket + 7) to the
+  segment's label. Before reusing a segment, 0x2884DC waits until its label equals the current
+  ticket. The labels of one ring are therefore released in strict order: when slot N gets value
+  V, slot N-1 must already hold V-1. Three such label rings were seen: 0x640 and 0x6C0 with 8
+  slots, 0x740 with 24 slots.
+
+3. WHAT WAS RULED OUT
+  - 8-Player Rounds' scripts (Lua): the freeze is below the script level and appears at
+    different moments of the round.
+  - "A player pieing themselves out": the user saw it freeze on an ordinary first pie.
+  - A larger Edge ring (0x18000 -> 0x30000 segments, "Runtime Fix - Edge PushBuffer"): froze
+    even earlier. Wrong buffer.
+  - GCM_SEMA_ACQUIRE=1: no change (it only produced 2 s timeouts at boot on label 0x400).
+
+4. THE DIAGNOSTIC RUNTIME
+  The runtime v0.3.27 was rebuilt from its own source with BuzzPrepare (same 54 runtime
+  defaults, same job profiles), plus diagnostic code switched on by BUZZ_RINGDIAG=1
+  (docs\ringdiag.patch). It records ring label releases, jumps/calls/returns of the command
+  reader, the size of every SPU buffer the reader walks, and reports:
+  - "largest buffer so far": the longest walk from a ring JUMP to the JUMP back;
+  - "return mismatch": a return from an SPU buffer that doesn't land just after the JUMP that
+    entered it;
+  - "MISSING release": a label released while the slot before it doesn't hold value - 1,
+    followed by the last 256 reader passes, 2048 jumps and 128 releases.
+
+5. THE EVIDENCE (play test 16 Dec 2026 18:33, 8-player Pie Fight, froze)
+  The SPU buffers fill up as the round goes on ("largest buffer so far", size of 0x60000):
+    0x3F144, 0x44324, 0x48A34, 0x54594, 0x5BBD4, 0x5CD54, 0x5CD94, 0x5EAE4, 0x5EBC4 (98.7%)
+  Then:
+    [JMP] 00290270 -> 004E0000              ring jumps into the SPU buffer at 0x4E0000
+    [JMP] 0055F180 -> 00290294              the reader leaves at 0x55F180, not inside 0x4E0000-0x53FFFF
+    return mismatch: ring 00290270 -> buffer 004E0000, left buffer at 0055F180 -> 00290294
+      (expected 00290274), walked 0x7F184 bytes
+    MISSING release: label 0x720 got 00030CC6 but 0x710 holds 00030CBD (expected 00030CC5)
+  Reading: the job output in buffer 0x4E0000 was larger than 0x60000. Its last part, with its
+  JUMP back to 0x290274, did not fit, so the reader ran 0x7F184 bytes (509 KB) on into the next
+  buffer (0x540000) and took that buffer's JUMP back, to 0x290294: 0x20 bytes too far. The
+  skipped 0x20 bytes held the 0x1D6C/0x1D74 release of label 0x710 (value 0x30CC5).
+  At the freeze dump the reader was idle (get = put = 0x290564), every label of that ring held
+  its newest value except one, one lap (8 tickets) behind, and the game waited on exactly that
+  label. Every label write the reader saw was applied correctly; the release was never read.
+
+  An earlier log (16 Dec 16:56, GCM_RECDBG) shows the same thing: ring 0x260270 -> SPU buffer
+  0x3C0000, walked 0x7F3C0 bytes, back through 0x43F3C0 -> 0x260294.
+  In a 4-player Pie Fight the buffers stay well below 0x60000.
+
+6. CONCLUSION
+  The freeze is a capacity limit of the game: its SPU command buffers (8 x 384 KB) are sized
+  for 4 players and overflow with 8 characters, pies and cream. The runtime handles the
+  overflow just as the console would (it follows the commands it finds); it is not a runtime bug.
+
+7. THE SOLUTION
+  Double the SPU buffers: config+0x14 = 0xC0000 (768 KB), 8 x 768 KB = 6 MB.
+  In the runtime exe this is one immediate value (file offset 0x040C7126,
+  48 C7 06 00 00 06 00 -> 48 C7 06 00 00 0C 00). Shipped as the Mod Manager mod
+  "8P Pie Fight Fix" (gameFiles: the patched exe and its game-build.json).
+  Result: 16 Dec 2026, a full 8-player Pie Fight round played to the end, no freeze.
+
+  Suggestions for the runtime's developer:
+  - make the SpuManaged PushBuffer size a runtime option or game patch, so mods that add
+    players can raise it without replacing the exe;
+  - optionally warn in the log when an SPU job's output reaches the end of its buffer (the
+    reader leaving the buffer it entered), since this is silent today and ends in a deadlock
+    that looks like a runtime hang.

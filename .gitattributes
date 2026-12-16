@@ -1,1 +1,5 @@
 *.bmm filter=lfs diff=lfs merge=lfs -text
+
+# exact bytes: their sha256 is checked by the Mod Manager
+game-build.json -text
+*.exe binary

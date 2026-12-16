@@ -6,13 +6,14 @@ A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World 
 
 ## Contents
 
-1. [Buzz Mod Manager (v0.3.1)](#1-buzz-mod-manager-v031)
+1. [Buzz Mod Manager (v0.3.2)](#1-buzz-mod-manager-v032)
 2. [Quick Start](#2-quick-start)
 3. [Included Mods](#3-included-mods)
    - *Game + Question Studio Mods*
      - [Character Roster Expansion (v1.0)](#character-roster-expansion-v10)
      - [RoundFix (v1.1)](#roundfix-v11)
-     - [8-Player Rounds (v0.12)](#8-player-rounds-v012)
+     - [8-Player Rounds (v0.13)](#8-player-rounds-v013)
+     - [8P Pie Fight Fix (v1.0)](#8p-pie-fight-fix-v10)
      - [Multiple Categories + No Repeats (v1.0)](#multiple-categories--no-repeats-v10)
    - *Question Studio-Only Mods*
      - [Studio Cleanup (v1.2)](#studio-cleanup-v12)
@@ -22,7 +23,7 @@ A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World 
 
 ---
 
-## 1. Buzz Mod Manager (v0.3.1)
+## 1. Buzz Mod Manager (v0.3.2)
 
 **Buzz Mod Manager** (`BuzzModManager.exe`) installs into your `BuzzPrepare` folder and lets you configure, build, and toggle mods on or off without permanently modifying your base files.
 
@@ -30,10 +31,11 @@ A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World 
 
 - **Adds `BuzzModManager.exe` and an `addons\` folder** to your `BuzzPrepare` directory (reusing the Qt 6.8.3 DLLs already present in `BuzzPrepare`).
 - **Integrates into Question Studio:** When your `BuzzQuestionStudio.exe` matches the v0.3.27 release (checked by SHA-256), the installer adds **"Mod manager…"** to Question Studio's `···` menu and enables Studio-side mod features when those mods are switched on. Your original executable is backed up as `BuzzQuestionStudio.exe.before-modmanager`. *(If your Studio is a different build, it is left untouched and you can run `BuzzModManager.exe` directly.)*
-- **Manages three types of mods:**
+- **Manages four types of mods:**
   1. **Question Studio mods** (`Studio Cleanup`, `HostVoice + Training`, `Refined Media + Import/Export`): Never modify game files. Switching them on/off updates `addons\addons.json`, and Question Studio refreshes its UI as soon as its window becomes active again.
   2. **Script mods** (`RoundFix`, `8-Player Rounds`, `Multiple Categories + No Repeats`): Wrap specific Lua scripts inside `GLOBALSCRIPTS.PAK` and `Patched\GLOBALSCRIPTS.SDAT.dec` while keeping the original bytecode and saving archive endings in each mod's `original\` folder. Multiple script mods can wrap the same script cleanly, and turning a mod off restores the original files byte-for-byte.
   3. **Recipe mods** (`Character Roster Expansion`): Build mod assets from your own PS3 game copies (extracted JB folder or decrypted `.iso`), then patch them into `game\runtime\` when switched **On** and restore the originals when switched **Off**.
+  4. **Game-file mods** (`8P Pie Fight Fix`, new in v0.3.2): Replace whole files of the `game\` folder (only `BuzzQuizWorldRecomp.exe` and `game-build.json`). Each file is checked by SHA-256 before and after: the mod refuses to switch on if your game isn't the exact release it was made for, the originals are backed up in the mod's `original\` folder, and switching **Off** puts them back.
 
 ### How to Install
 
@@ -111,7 +113,7 @@ Fixes custom pack round selection and adds per-round gameplay options:
 
 ---
 
-### 8-Player Rounds (v0.12)
+### 8-Player Rounds (v0.13)
 *Type: Script + Studio Mod · Affects: Question Studio & Game · **Requires RoundFix On***
 
 #### What It Does
@@ -123,18 +125,37 @@ Enables **Pass the Bomb**, **Pie Fight**, **Point Stealer**, and **Eliminator** 
   - **Point Stealer** *(complete)*: Uses the 8-player question layout, adapts victim selection to riser lights (other players with >0 points light up white one at a time; press the red buzzer when your target's light is on; stealer stands on green and the chosen victim flashes red), awards/deducts 300 points (never below 0), displays localized *Win 300* / *Lose 300* tabs, plays post-steal host commentary, and re-sorts score panels.
   - **Pie Fight:** Throw camera shows the targeted player being hit instead of firing toward the 4-player seats.
   - **Eliminator** *(ready)*: Places Buzz in his normal spot, fixes the missing goo-reveal camera, and alternates between 3 wide 8-player fall shots.
-  - **Pass the Bomb:** Plays with 8-player seat camera shots.
+  - **Pass the Bomb:** Plays with 8-player seat camera shots, and the bomb holder's animations stay in step with the bomb (fixed in v0.13).
 
-#### Known Open Issues (v0.12)
-- **Pass the Bomb:** Character bomb-holding animations are wrong for almost all characters in 5–8 player mode. --This is fixed on the latest version
-- **Pie Fight:** This round is not yet stable and freezes the game. It is not recommended to play it on am 8P game.
+#### Known Issues (v0.13)
+- **Pie Fight:** With 8 players it freezes the game (around the 11th pie) **unless [8P Pie Fight Fix](#8p-pie-fight-fix-v10) is On**. The cause is a buffer size in the game itself, not this mod's scripts.
+- **Rounds skipped:** Rounds after the first were sometimes skipped in a test pack, most likely because the pack ran out of questions. Give your pack enough questions (some rounds ask up to 30). Not confirmed yet.
 
 #### How to Use
 1. Copy `8-Player Rounds\` into `BuzzPrepare\addons\`.
-2. Switch **both** **RoundFix** and **8-Player Rounds** **On**.
+2. Switch **both** **RoundFix** and **8-Player Rounds** **On** (and **8P Pie Fight Fix** if you play Pie Fight with 5–8 players).
 3. Configure your 5–8 player rounds in Question Studio, then **build and reinstall your pack**.
 
 *(Wraps `menubranch_home.clu`, `questiontabsupport.clu`, `quizsupportcode_pointstealer.clu`, `quizsupportcode_passthebomb.clu`, `quizsupportcode_piefight.clu`, `quizsupportcode_host.clu`, `quizsupportcode_cameraangles.clu`, and `quizsupportcode_eightplayercameras.clu` while On.)*
+
+---
+
+### 8P Pie Fight Fix (v1.0)
+*Type: Game-file Mod · Affects: Game · **Needs Mod Manager v0.3.2 and Buzz! Quiz World Recomp v0.3.27***
+
+#### What It Does
+Fixes **Pie Fight freezing with 8 players**. Confirmed: a full 8-player Pie Fight round now plays to the end.
+
+#### The Problem
+The game builds its 3D drawing commands with SPU jobs and puts each frame's output into one of 8 buffers of **384 KB**, a size chosen for Pie Fight's normal 4 players. With 8 characters, their pies and the cream on them, the output grows during the round until one frame no longer fits. The graphics chip then runs past the end of that buffer, returns through the next buffer's jump to a point 32 bytes too far, and skips one "this block is finished" signal. The game waits for that signal forever: the freeze. It is a limit of the game's own start-up settings, not a bug in 8-Player Rounds or in the recomp runtime.
+
+#### The Solution
+The 8 buffers are doubled to **768 KB** each (6 MB instead of 3 MB): one 4-byte value in `BuzzQuizWorldRecomp.exe` (file offset `0x040C7126`, `0x60000` → `0xC0000`). The largest frame seen used 379 KB, so there is about twice the headroom. The full investigation, with the log evidence and the diagnostic code that found it, is in `docs\PROBLEM-AND-SOLUTION.txt` and `docs\ringdiag.patch`.
+
+#### How to Use
+1. Copy `8P Pie Fight Fix\` into `BuzzPrepare\addons\` (Mod Manager **v0.3.2** or later is needed).
+2. With the game closed, switch it **On**. It replaces `game\BuzzQuizWorldRecomp.exe` and `game\game-build.json` with the patched copies (originals backed up).
+3. Switch **Off** to restore the original runtime. If the recomp runtime is updated, the mod refuses to switch on until it is remade for the new version.
 
 ---
 
