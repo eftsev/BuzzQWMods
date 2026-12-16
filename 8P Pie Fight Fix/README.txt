@@ -1,11 +1,13 @@
-8P PIE FIGHT FIX 1.0 (2026-12-16)
+8P PIE FIGHT FIX 1.1 (2026-12-17)
+
+1.1: remade for runtime v0.3.29 (same one-byte change, new offset). 1.0 was for v0.3.27.
 
 Fixes 8-player Pie Fight freezing (it froze in every 8-player play test, usually around the
 11th pie). Confirmed: with this mod on, a full 8-player Pie Fight round was played to the end
 for the first time (play test 16 Dec 2026, 18:38-18:59, no freeze).
 
 Needs:  Buzz Mod Manager 0.3.2 or later (it uses "gameFiles": whole game files are swapped)
-        Runtime v0.3.27 (rev 5935311), the exe with sha256 e0252cf0...bafe4af
+        Runtime v0.3.29 (rev e992c9c), the exe with sha256 f2af387d...4d973ce
 Goes with: 8-Player Rounds (any version with Pie Fight for 8 players). Harmless without it.
 
 INSTALL / UNINSTALL
@@ -32,13 +34,14 @@ THE SOLUTION (short)
   in the runtime exe. The worst frame seen used 379 KB, so there is about double headroom.
 
 THE CHANGE
-  exe file offset 0x040C7126:
+  exe file offset 0x040EB756 (v0.3.29; it was 0x040C7126 in v0.3.27):
     before  48 C7 06 00 00 06 00   mov qword [rsi], 0x60000   (384 KB)
     after   48 C7 06 00 00 0C 00   mov qword [rsi], 0xC0000   (768 KB)
   It is the compiled form of the game's EBOOT instruction at 0x269D20 ("lis r0,6"), which
   stores the SpuManaged PushBuffer size at config+0x14 in the config defaults function 0x269D10.
-  exe sha256 before: e0252cf056f8a29e8a8fd1fc18d6d67c6fc0ef60ee3bbf35d5e15a257bafe4af
-  exe sha256 after:  e26fd8e1dfa771ee051e599d253bbe41c0f7c559b740d57576e6fc35a77136e6
+  exe sha256 before: f2af387d86a1a043480462e5bfce25ecfaf493fc8577fb07d96a3daa84d973ce
+  exe sha256 after:  8c283ad491afb6688325a4fac33b5bfbad46c157c2aba3b4aedd6731ca3edd1a
+  (v0.3.27: e0252cf0...bafe4af -> e26fd8e1...77136e6)
   game-build.json: the installed record with exe_sha256 set to the new hash (the launcher
   checks it). Nothing else in it changes.
 

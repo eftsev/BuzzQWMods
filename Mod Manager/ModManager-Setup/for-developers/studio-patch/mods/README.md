@@ -1,6 +1,6 @@
 # Question Studio: the Studio parts of the mods
 
-`studio-mods-v0.3.27.patch` applies to Studio v0.3.27 (revision 5935311) *after* the "Mod manager…" entry
+`studio-mods-v0.3.27.patch` applies to Studio v0.3.27 (revision 5935311); the `*-v0.3.29.patch` files are the same changes rebased onto Studio v0.3.29 (revision e992c9c), applied in the same order (`git am`) *after* the "Mod manager…" entry
 (`../apply_studio_patch.py`). Apply it from the repository root:
 
     git apply --ignore-whitespace studio-patch/mods/studio-mods-v0.3.27.patch

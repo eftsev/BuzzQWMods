@@ -1,7 +1,7 @@
 {
     "animation_job_profile": true,
     "elf_sha256": "9303ccce9bc223ca6da2eb837256ef08be6f1f460dcc6d5191889de7a4eee241",
-    "exe_sha256": "e26fd8e1dfa771ee051e599d253bbe41c0f7c559b740d57576e6fc35a77136e6",
+    "exe_sha256": "8c283ad491afb6688325a4fac33b5bfbad46c157c2aba3b4aedd6731ca3edd1a",
     "family": "quizworld-102-verified",
     "geometry_job_profile": false,
     "native_jobs": false,
@@ -62,7 +62,7 @@
         "SPURS_POOL_SEQUENCE": "1",
         "SPU_INTERP_UNLIFTED": "1"
     },
-    "source_release": "v0.3.27",
-    "source_revision": "5935311ddf41d80cc6c5f8533e7f6fc05be3ce78",
+    "source_release": "v0.3.29",
+    "source_revision": "e992c9c64c8a5ed9520f7ba3ff241fe996d86f36",
     "standalone": true
 }
