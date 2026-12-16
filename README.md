@@ -1,6 +1,6 @@
 # Buzz! Quiz World Recomp — Mod Manager & Mods
 
-A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World Recomp v0.3.27**.
+A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World Recomp v0.3.29** (v0.3.27 is still supported by the Mod Manager and every mod except the latest 8P Pie Fight Fix).
 
 ---
 
@@ -35,19 +35,21 @@ A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World 
 ### What It Does
 
 - **Adds `BuzzModManager.exe` and an `addons\` folder** to your `BuzzPrepare` directory (reusing the Qt 6.8.3 DLLs already present in `BuzzPrepare`).
-- **Integrates into Question Studio:** When your `BuzzQuestionStudio.exe` matches the v0.3.27 release (checked by SHA-256), the installer adds **"Mod manager…"** to Question Studio's `···` menu and enables Studio-side mod features when those mods are switched on. Your original executable is backed up as `BuzzQuestionStudio.exe.before-modmanager`. *(If your Studio is a different build, it is left untouched and you can run `BuzzModManager.exe` directly.)*
+- **Integrates into Question Studio:** When your `BuzzQuestionStudio.exe` matches the v0.3.29 or v0.3.27 release (checked by SHA-256), the installer adds **"Mod manager…"** to Question Studio's `···` menu and enables Studio-side mod features when those mods are switched on. Your original executable is backed up as `BuzzQuestionStudio.exe.before-modmanager`. *(If your Studio is a different build, it is left untouched and you can run `BuzzModManager.exe` directly.)*
 - **Manages four types of mods:**
   1. **Question Studio mods** (`Studio Cleanup`, `HostVoice + Training`, `Refined Media + Import/Export`): Never modify game files. Switching them on/off updates `addons\addons.json`, and Question Studio refreshes its UI as soon as its window becomes active again.
   2. **Script mods** (`RoundFix`, `8-Player Rounds`, `Multiple Categories + No Repeats`): Wrap specific Lua scripts inside `GLOBALSCRIPTS.PAK` and `Patched\GLOBALSCRIPTS.SDAT.dec` while keeping the original bytecode and saving archive endings in each mod's `original\` folder. Multiple script mods can wrap the same script cleanly, and turning a mod off restores the original files byte-for-byte.
   3. **Recipe mods** (`Character Roster Expansion`): Build mod assets from your own PS3 game copies (extracted JB folder or decrypted `.iso`), then patch them into `game\runtime\` when switched **On** and restore the originals when switched **Off**.
   4. **Game-file mods** (`8P Pie Fight Fix`, new in v0.3.2): Replace whole files of the `game\` folder (only `BuzzQuizWorldRecomp.exe` and `game-build.json`). Each file is checked by SHA-256 before and after: the mod refuses to switch on if your game isn't the exact release it was made for, the originals are backed up in the mod's `original\` folder, and switching **Off** puts them back.
 
-### Question Studio build (updated 2026-12-16)
-The Question Studio that comes with the Mod Manager (`ModManager-Setup\studio\...\BuzzQuestionStudio.exe`) adds:
+### Question Studio build (updated 2026-12-17)
+The Mod Manager now ships a modded Question Studio for **v0.3.29** as well as for v0.3.27 (one per original Studio, in `ModManager-Setup\studio\<SHA-256 of the original>\`). The v0.3.29 build has every Studio mod feature of the v0.3.27 one, rebased onto v0.3.29's Studio (multilingual quizzes, shared media), and passes all of Studio's own and the mods' tests. **Updating from v0.3.27:** BuzzSetup replaces Question Studio with the plain v0.3.29 one; run `Install-ModManager.bat` again to get the modded one back (your mods and their settings are kept).
+
+The Question Studio that comes with the Mod Manager adds:
 - **Tools from mods:** a mod whose `mod.json` has a `"studioTool"` section gets its own entry in Studio's `···` menu while it is on. Studio runs the mod's own Python script from the mod's folder (used by **ModPack Builder for RPCS3/PS3**), so no new Studio is needed per tool.
 - The Studio parts of **Big Packs** and **PKG Option for Build Pack**.
 
-Run `Install-ModManager.bat` again to update Question Studio (your mods are kept). Each change is a separate patch in `for-developers\studio-patch\mods\`.
+Run `Install-ModManager.bat` again to update Question Studio (your mods are kept). Each change is a separate patch in `for-developers\studio-patch\mods\` (`*-v0.3.27.patch` and `*-v0.3.29.patch`).
 
 ### How to Install
 
@@ -153,8 +155,8 @@ Enables **Pass the Bomb**, **Pie Fight**, **Point Stealer**, and **Eliminator** 
 
 ---
 
-### 8P Pie Fight Fix (v1.0)
-*Type: Game-file Mod · Affects: Game · **Needs Mod Manager v0.3.2 and Buzz! Quiz World Recomp v0.3.27***
+### 8P Pie Fight Fix (v1.1)
+*Type: Game-file Mod · Affects: Game · **Needs Mod Manager v0.3.2 and Buzz! Quiz World Recomp v0.3.29** (v1.0, in this repository's history, is for v0.3.27)*
 
 #### What It Does
 Fixes **Pie Fight freezing with 8 players**. Confirmed: a full 8-player Pie Fight round now plays to the end.
@@ -163,15 +165,16 @@ Fixes **Pie Fight freezing with 8 players**. Confirmed: a full 8-player Pie Figh
 The game builds its 3D drawing commands with SPU jobs and puts each frame's output into one of 8 buffers of **384 KB**, a size chosen for Pie Fight's normal 4 players. With 8 characters, their pies and the cream on them, the output grows during the round until one frame no longer fits. The graphics chip then runs past the end of that buffer, returns through the next buffer's jump to a point 32 bytes too far, and skips one "this block is finished" signal. The game waits for that signal forever: the freeze. It is a limit of the game's own start-up settings, not a bug in 8-Player Rounds or in the recomp runtime.
 
 #### The Solution
-The 8 buffers are doubled to **768 KB** each (6 MB instead of 3 MB): one 4-byte value in `BuzzQuizWorldRecomp.exe` (file offset `0x040C7126`, `0x60000` → `0xC0000`). The largest frame seen used 379 KB, so there is about twice the headroom. The full investigation, with the log evidence and the diagnostic code that found it, is in `docs\PROBLEM-AND-SOLUTION.txt` and `docs\ringdiag.patch`.
+The 8 buffers are doubled to **768 KB** each (6 MB instead of 3 MB): one 4-byte value in `BuzzQuizWorldRecomp.exe` (file offset `0x040EB756` in v0.3.29, `0x040C7126` in v0.3.27; `0x60000` → `0xC0000`). The largest frame seen used 379 KB, so there is about twice the headroom. The full investigation, with the log evidence and the diagnostic code that found it, is in `docs\PROBLEM-AND-SOLUTION.txt` and `docs\ringdiag.patch`.
 
 #### How to Use
 1. Copy `8P Pie Fight Fix\` into `BuzzPrepare\addons\` (Mod Manager **v0.3.2** or later is needed).
 2. With the game closed, switch it **On**. It replaces `game\BuzzQuizWorldRecomp.exe` and `game\game-build.json` with the patched copies (originals backed up).
 3. Switch **Off** to restore the original runtime. If the recomp runtime is updated, the mod refuses to switch on until it is remade for the new version.
+4. **Updating the runtime while it is on:** BuzzSetup replaces the patched exe. Switch the mod **Off** (the Mod Manager sees the new exe and leaves it as it is) and, with the version of the mod made for the new runtime, **On** again.
 
 #### RPCS3 / PS3
-`mod.json` also describes the change as an EBOOT patch (`lis r0,6` → `lis r0,0xC` at `0x269D20`, the instruction the exe's value comes from). **ModPack Builder for RPCS3/PS3** puts the patched program inside its PKG as `USRDIR/EBOOT.BIN`, so no separate patch file is needed. *Not confirmed on RPCS3 yet.* The patched program has a new PPU hash, so other RPCS3 patches made for the original hash stop applying.
+`mod.json` also describes the change as an EBOOT patch (`lis r0,6` → `lis r0,0xC` at `0x269D20`, the instruction the exe's value comes from). **ModPack Builder for RPCS3/PS3** puts the patched program inside its PKG as `USRDIR/EBOOT.BIN`, so no separate patch file is needed. The game's EBOOT is the same in v0.3.27 and v0.3.29, so this patch didn't change. *Not confirmed on RPCS3 yet.* The patched program has a new PPU hash, so other RPCS3 patches made for the original hash stop applying.
 
 ---
 

@@ -1,0 +1,209 @@
+From 21a139a0f34081d18900ba5f1d52ffa1a13ed398 Mon Sep 17 00:00:00 2001
+From: eftsev <eftsev@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 00:45:33 +0200
+Subject: [PATCH] studio-big-packs
+
+---
+ studio/src/controller.cpp     |  2 +-
+ studio/src/document.cpp       |  9 ++++----
+ studio/src/main_window.cpp    |  8 +++----
+ studio/src/mod_features.cpp   |  6 +++++
+ studio/src/mod_features.h     |  9 ++++++++
+ studio/src/pack_builder.cpp   |  3 ++-
+ studio/tests/builder_test.cpp | 43 +++++++++++++++++++++++++++++++++++
+ 7 files changed, 70 insertions(+), 10 deletions(-)
+
+diff --git a/studio/src/controller.cpp b/studio/src/controller.cpp
+index 45a1ab8..2092880 100644
+--- a/studio/src/controller.cpp
++++ b/studio/src/controller.cpp
+@@ -1111,7 +1111,7 @@ void StudioController::setPackCategories(const QVariantList &list) {
+             subjects.insert(c.id);
+         categories << c;
+     }
+-    if (categories.size() > 99 || categories == model_.document.categories)
++    if (categories.size() > studio::maxPackCategories() || categories == model_.document.categories)
+         return;
+     const auto before = model_.document;
+     auto after = before;
+diff --git a/studio/src/document.cpp b/studio/src/document.cpp
+index 78a13d3..198af10 100644
+--- a/studio/src/document.cpp
++++ b/studio/src/document.cpp
+@@ -583,9 +583,10 @@ QMap<int, int> mergeCustomCategories(Document &into, const QVector<CustomCategor
+                         same->names[it.key()] = it.value();
+                 continue;
+             }
+-            if (into.categories.size() >= 99)
++            if (into.categories.size() >= studio::maxPackCategories())
+                 throw std::runtime_error(
+-                    QCoreApplication::translate("Document", "Projekt może mieć najwyżej 99 kategorii własnych.")
++                    studio::withCategoryLimit(QCoreApplication::translate(
++                                                  "Document", "Projekt może mieć najwyżej 99 kategorii własnych."))
+                         .toStdString());
+             const int id = nextCustomCategoryId(into);
+             remap[c.id] = id;
+@@ -716,7 +717,7 @@ int retainGameCategories(Document &document, qsizetype firstQuestion, const QStr
+         const auto subjectName = validName(path.first());
+         const auto childName = validName(path.size() > 1 ? path.mid(1).join(" / ") : path.first());
+         if (subjectName.isEmpty() || childName.isEmpty() ||
+-            (!refreshOnly && (document.categories.size() + needed > 99 || nextId + needed > 100000))) {
++            (!refreshOnly && (document.categories.size() + needed > studio::maxPackCategories() || nextId + needed > 100000))) {
+             if (!refreshOnly)
+                 ++unmapped;
+             continue;
+@@ -758,7 +759,7 @@ static QVector<CustomCategory> readCustomCategories(const QJsonValue &value) {
+     };
+     if (value.isUndefined() || value.isNull())
+         return {};
+-    if (!value.isArray() || value.toArray().size() > 99)
++    if (!value.isArray() || value.toArray().size() > studio::maxPackCategories())
+         invalid();
+     QVector<CustomCategory> out;
+     QSet<int> subjects, ids;
+diff --git a/studio/src/main_window.cpp b/studio/src/main_window.cpp
+index f6acd7a..cca7942 100644
+--- a/studio/src/main_window.cpp
++++ b/studio/src/main_window.cpp
+@@ -2911,8 +2911,8 @@ void MainWindow::openPackCategories() {
+                 subsList << QVariantMap{{"id", sub->data(0, Qt::UserRole)}, {"parent", id}, {"names", names(sub)}};
+             }
+         }
+-        if (subjectsList.size() + subsList.size() > 99)
+-            return showError(T("Paczka może mieć najwyżej 99 kategorii własnych."));
++        if (subjectsList.size() + subsList.size() > studio::maxPackCategories())
++            return showError(studio::withCategoryLimit(T("Paczka może mieć najwyżej 99 kategorii własnych.")));
+         studio.setPackCategories(subjectsList + subsList);
+         dialog->accept();
+     });
+@@ -3067,8 +3067,8 @@ QWidget *MainWindow::buildCategoriesPage() {
+                 subsList << QVariantMap{{"id", sub->data(0, Qt::UserRole)}, {"parent", id}, {"names", names(sub)}};
+             }
+         }
+-        if (subjectsList.size() + subsList.size() > 99)
+-            return showError(T("Paczka może mieć najwyżej 99 kategorii własnych.")), false;
++        if (subjectsList.size() + subsList.size() > studio::maxPackCategories())
++            return showError(studio::withCategoryLimit(T("Paczka może mieć najwyżej 99 kategorii własnych."))), false;
+         studio.setPackCategories(subjectsList + subsList);
+         *dirty = false;
+         return true;
+diff --git a/studio/src/mod_features.cpp b/studio/src/mod_features.cpp
+index 4132cf5..147354a 100644
+--- a/studio/src/mod_features.cpp
++++ b/studio/src/mod_features.cpp
+@@ -12,6 +12,12 @@
+ 
+ namespace studio {
+ 
++int maxPackCategories() { return modOn(modBigPacks) ? 499 : 99; }
++
++QString withCategoryLimit(QString message) {
++    return message.replace(QStringLiteral("99"), QString::number(maxPackCategories()));
++}
++
+ bool modOn(const char *id) {
+     const QString wanted = QString::fromLatin1(id);
+     const auto forced = qEnvironmentVariable("BUZZ_STUDIO_MODS");
+diff --git a/studio/src/mod_features.h b/studio/src/mod_features.h
+index 75e60ef..50465ef 100644
+--- a/studio/src/mod_features.h
++++ b/studio/src/mod_features.h
+@@ -14,6 +14,8 @@
+ //                    (studio_tools.h), e.g. modpack-builder.
+ //   question-pack-pkg  Import also opens question packs locked with the game's own key (the
+ //                    Question Pack PKG Exporter's PKGs), using the key its script cached.
++//   big-packs        One pack may have up to 499 categories (500–999) instead of 99, e.g. the
++//                    game's whole question set re-built as one custom pack.
+ //   eight-player-rounds  Pass the Bomb in the 5-8 player round setup (the game mod adapts
+ //                    Pass the Bomb, Pie Fight, Point Stealer and Eliminator to 8 seats).
+ //
+@@ -37,6 +39,13 @@ inline constexpr char modEightPlayerRounds[] = "eight-player-rounds";
+ // Question Pack PKG Exporter: importing its PKGs (free-license EDATs under the game's klicensee).
+ inline constexpr char modQuestionPackPkg[] = "question-pack-pkg";
+ 
++// Big Packs: a pack may use up to 499 categories (all of 500–999) instead of a 100-number block.
++inline constexpr char modBigPacks[] = "big-packs";
++// Most categories (main + sub) one pack may have: 99, or 499 while Big Packs is on.
++int maxPackCategories();
++// A "...99..." limit message (already translated) with the current limit in it.
++QString withCategoryLimit(QString message);
++
+ // Re-reads addons.json when it changes, so a mod switched in the Mod Manager shows at once.
+ bool modOn(const char *id);
+ 
+diff --git a/studio/src/pack_builder.cpp b/studio/src/pack_builder.cpp
+index 5fc635e..d905b83 100644
+--- a/studio/src/pack_builder.cpp
++++ b/studio/src/pack_builder.cpp
+@@ -1,4 +1,5 @@
+ #include "pack_builder.h"
++#include "mod_features.h"
+ #include "media_tools.h"
+ #include "buzz_import.h"
+ #include "languages.h"
+@@ -1055,7 +1056,7 @@ BuildResult buildPack(const BuildRequest &request, const Progress &progress,
+             categoryOrder << list;
+         }
+         const int count = categoryOrder.size();
+-        if (count > 99)
++        if (count > studio::maxPackCategories())
+             fail(QCoreApplication::translate("PackBuilder",
+                                              "Kategorie paczki nie mieszczą się w rejestrze 1–999."));
+         const int categoryBase = request.automaticNumber
+diff --git a/studio/tests/builder_test.cpp b/studio/tests/builder_test.cpp
+index 96c8d75..0442593 100644
+--- a/studio/tests/builder_test.cpp
++++ b/studio/tests/builder_test.cpp
+@@ -1590,6 +1590,49 @@ class BuilderTest final : public QObject {
+         QCOMPARE(req.document.categories.size(), 2);
+         QCOMPARE(req.document.questions.last().subjectId, subject);
+     }
++    // Big Packs (mod): a pack may use up to 499 categories (500-999) instead of 99, e.g. the game's whole question set.
++    void bigPacksAllowMoreThan99Categories() {
++        QTemporaryDir temp;
++        QVERIFY(temp.isValid());
++        const auto oldMods = qgetenv("BUZZ_STUDIO_MODS");
++        const auto run = [&](const QByteArray &mods) {
++            qputenv("BUZZ_STUDIO_MODS", mods);
++            auto req = request(temp.path());
++            const auto model = req.document.questions.first();
++            req.document.questions.clear();
++            for (int s = 0; s < 10; ++s)
++                for (int c = 0; c < 14; ++c) { // 10 subjects + 140 subcategories = 150 categories
++                    auto q = model;
++                    q.id = QString("q%1_%2").arg(s).arg(c);
++                    q.text = QString("Question %1 %2?").arg(s).arg(c);
++                    q.source = "Knowledge Is Power";
++                    q.subjectId = q.categoryId = 0;
++                    q.extra["source_category_path"] =
++                        QJsonArray{QString("Subject %1").arg(QChar('A' + s)), QString("Topic %1").arg(c)};
++                    req.document.questions << q;
++                }
++            QStringList warnings;
++            studio::retainGameCategories(req.document, 0, "en", warnings);
++            return req;
++        };
++        auto off = run("");
++        QVERIFY(off.document.categories.size() <= 99);
++        auto on = run("big-packs");
++        QCOMPARE(on.document.categories.size(), 150);
++        on.categoryBase = 500;
++        const auto built = studio::buildPack(on);
++        QVERIFY2(built.ok(), qPrintable(built.error));
++        const auto saved = studio::parseJson(studio::serialize(on.document));
++        QVERIFY2(saved.ok(), qPrintable(saved.error));
++        on.categoryBase = 900; // 900 + 150 runs past 999
++        QVERIFY(!studio::buildPack(on).ok());
++        qputenv("BUZZ_STUDIO_MODS", "");
++        QVERIFY(!studio::parseJson(studio::serialize(on.document)).ok()); // mod off: such a project is refused
++        if (oldMods.isNull())
++            qunsetenv("BUZZ_STUDIO_MODS");
++        else
++            qputenv("BUZZ_STUDIO_MODS", oldMods);
++    }
+     void mergingProjectsReusesCategoriesWithTheSameNames() {
+         studio::Document into;
+         into.categories = {{10001, 0, QJsonObject{{"pl", "Święta"}}}, {10002, 10001, QJsonObject{{"pl", "Kolędy"}}}};
+-- 
+2.55.0.windows.5
+

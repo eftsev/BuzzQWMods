@@ -30,7 +30,9 @@ set "HASH="
 for /f "skip=1 delims=" %%H in ('certutil -hashfile "%TARGET%\BuzzQuestionStudio.exe" SHA256') do if not defined HASH set "HASH=%%H"
 set "HASH=%HASH: =%"
 if not exist "%SETUP%\studio\%HASH%\BuzzQuestionStudio.exe" goto :studio_unknown
-if not exist "%TARGET%\BuzzQuestionStudio.exe.before-modmanager" copy /y "%TARGET%\BuzzQuestionStudio.exe" "%TARGET%\BuzzQuestionStudio.exe.before-modmanager" >nul
+rem This Studio has no menu entry, so it is an original release (e.g. after a BuzzSetup update): back it up,
+rem replacing an older original kept by an earlier install.
+copy /y "%TARGET%\BuzzQuestionStudio.exe" "%TARGET%\BuzzQuestionStudio.exe.before-modmanager" >nul
 copy /y "%SETUP%\studio\%HASH%\BuzzQuestionStudio.exe" "%TARGET%\BuzzQuestionStudio.exe" >nul
 if errorlevel 1 goto :inuse_studio
 echo [OK] Question Studio: "Mod manager..." added to the ... menu

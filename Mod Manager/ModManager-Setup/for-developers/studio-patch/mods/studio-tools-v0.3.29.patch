@@ -1,0 +1,557 @@
+From 46793242455c2ccf044af57a3447aeab8cbbfc4e Mon Sep 17 00:00:00 2001
+From: eftsev <eftsev@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 00:45:33 +0200
+Subject: [PATCH] studio-tools
+
+---
+ studio/CMakeLists.txt       |   3 +-
+ studio/src/main_window.cpp  |   4 +-
+ studio/src/mod_features.h   |   2 +
+ studio/src/studio_tools.cpp | 381 ++++++++++++++++++++++++++++++++++++
+ studio/src/studio_tools.h   |  43 ++++
+ studio/tests/ui_test.cpp    |  35 ++++
+ 6 files changed, 466 insertions(+), 2 deletions(-)
+ create mode 100644 studio/src/studio_tools.cpp
+ create mode 100644 studio/src/studio_tools.h
+
+diff --git a/studio/CMakeLists.txt b/studio/CMakeLists.txt
+index 3bf04c4..2324c0e 100644
+--- a/studio/CMakeLists.txt
++++ b/studio/CMakeLists.txt
+@@ -50,7 +50,8 @@ if(WIN32)
+ endif()
+ set(studio_ui src/main_window.cpp src/main_window.h src/import_wizard.cpp src/import_wizard.h
+     src/media_preview.cpp src/media_preview.h src/media_upscale_dialog.cpp src/media_upscale_dialog.h
+-    src/host_voice_dialog.cpp src/host_voice_dialog.h src/pronounce_dialog.cpp src/pronounce_dialog.h)
++    src/host_voice_dialog.cpp src/host_voice_dialog.h src/pronounce_dialog.cpp src/pronounce_dialog.h
++    src/studio_tools.cpp src/studio_tools.h)
+ if(WIN32)
+     set(studio_icon studio.rc)
+ endif()
+diff --git a/studio/src/main_window.cpp b/studio/src/main_window.cpp
+index 3e954fb..f6acd7a 100644
+--- a/studio/src/main_window.cpp
++++ b/studio/src/main_window.cpp
+@@ -7,6 +7,7 @@
+ #include "media_tools.h"
+ #include "media_upscale_dialog.h"
+ #include "mod_features.h"
++#include "studio_tools.h"
+ #include "host_voice_dialog.h"
+ #include "omnivoice.h"
+ #include "pronounce_dialog.h"
+@@ -827,7 +828,8 @@ QWidget *MainWindow::buildHeader() {
+         if (!QProcess::startDetached(program, {QStringLiteral("--project"), folder}, folder))
+             QMessageBox::warning(this, T("Menedżer modów"), T("Nie można uruchomić menedżera modów."));
+     })->setObjectName("openModManager");
+-    menu->addSeparator();
++    // Tools that mods bring as scripts (mod.json "studioTool"), listed while their mod is on.
++    studio::tools::installMenu(menu, menu->addSeparator(), this);
+     menu->addAction(T("Zapisz jako…"), this, [this] { saveAs(); });
+     menu->addAction(T("Eksportuj projekt z mediami (.buzzproject)…"), this, [this] {
+         commitEdits();
+diff --git a/studio/src/mod_features.h b/studio/src/mod_features.h
+index b701f27..37fa885 100644
+--- a/studio/src/mod_features.h
++++ b/studio/src/mod_features.h
+@@ -10,6 +10,8 @@
+ //   refined-media    Narration/music clip buttons and folder import/export of clips.
+ //   host-voice       BuzzToolkit host voice (narration, takes, pauses, pronunciation, training).
+ //   round-fix        All 11 round types in the round setup (the game mod plays them).
++//   (tool mods)      mod.json "studioTool": a script in the mod's folder, run from the ··· menu
++//                    (studio_tools.h), e.g. modpack-builder.
+ //   eight-player-rounds  Pass the Bomb in the 5-8 player round setup (the game mod adapts
+ //                    Pass the Bomb, Pie Fight, Point Stealer and Eliminator to 8 seats).
+ //
+diff --git a/studio/src/studio_tools.cpp b/studio/src/studio_tools.cpp
+new file mode 100644
+index 0000000..17d0bcd
+--- /dev/null
++++ b/studio/src/studio_tools.cpp
+@@ -0,0 +1,381 @@
++#include "studio_tools.h"
++#include "mod_features.h"
++#include <QAction>
++#include <QApplication>
++#include <QCheckBox>
++#include <QCoreApplication>
++#include <QDesktopServices>
++#include <QDialog>
++#include <QDir>
++#include <QFileDialog>
++#include <QFileInfo>
++#include <QHBoxLayout>
++#include <QJsonArray>
++#include <QJsonDocument>
++#include <QLabel>
++#include <QMenu>
++#include <QMessageBox>
++#include <QPointer>
++#include <QProcess>
++#include <QProgressBar>
++#include <QPushButton>
++#include <QScrollArea>
++#include <QSettings>
++#include <QStandardPaths>
++#include <QUrl>
++#include <QVBoxLayout>
++
++namespace studio::tools {
++namespace {
++QString tr(const char *text) { return QCoreApplication::translate("StudioTools", text); }
++QString studioRoot() { return QCoreApplication::applicationDirPath(); }
++
++// Whether `command` runs Python 3 (the Microsoft Store's python.exe placeholder doesn't).
++bool isPython3(const QStringList &command) {
++    if (command.isEmpty())
++        return false;
++    QProcess p;
++    p.start(command.first(), command.mid(1) + QStringList{"-c", "import sys; print(sys.version_info[0])"});
++    if (!p.waitForFinished(8000)) {
++        p.kill();
++        p.waitForFinished(1000);
++        return false;
++    }
++    return p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0 &&
++           p.readAllStandardOutput().trimmed() == "3";
++}
++
++QStringList askForPython(QWidget *parent) {
++    QMessageBox::information(parent, tr("Python needed"),
++                             tr("This tool is a Python script, and no Python 3 was found on this PC. Install Python 3 "
++                                "from python.org (or choose an existing python.exe, e.g. BuzzToolkit's) in the next "
++                                "window."));
++    const auto file = QFileDialog::getOpenFileName(parent, tr("Choose python.exe"), {},
++#ifdef Q_OS_WIN
++                                                   tr("Python (python.exe)")
++#else
++                                                   {}
++#endif
++    );
++    if (file.isEmpty())
++        return {};
++    if (!isPython3({file})) {
++        QMessageBox::warning(parent, tr("Python needed"), tr("%1 is not Python 3.").arg(QDir::toNativeSeparators(file)));
++        return {};
++    }
++    QSettings().setValue("studioTools/python", file);
++    return {file};
++}
++
++struct Item {
++    QString id, label, note;
++    bool checked = false;
++};
++
++class ToolDialog final : public QDialog {
++  public:
++    ToolDialog(const Tool &tool, QStringList python, QWidget *parent)
++        : QDialog(parent), tool_(tool), python_(std::move(python)) {
++        const auto &s = tool_.spec;
++        setObjectName("studioTool_" + tool_.modId);
++        setWindowTitle(s.value("title").toString(tool_.modName));
++        resize(620, s.value("list").toBool() ? 520 : 260);
++        auto *layout = new QVBoxLayout(this);
++        if (const auto intro = s.value("intro").toString(); !intro.isEmpty()) {
++            auto *label = new QLabel(intro);
++            label->setWordWrap(true);
++            layout->addWidget(label);
++        }
++        if (s.value("list").toBool()) {
++            if (const auto heading = s.value("listHeading").toString(); !heading.isEmpty())
++                layout->addWidget(new QLabel(QStringLiteral("<b>%1</b>").arg(heading.toHtmlEscaped())));
++            auto *scroll = new QScrollArea;
++            scroll->setWidgetResizable(true);
++            auto *list = new QWidget;
++            auto *rows = new QVBoxLayout(list);
++            QString error;
++            const auto items = loadItems(error);
++            for (const auto &item : items) {
++                auto *box = new QCheckBox(item.label);
++                box->setObjectName("toolItem_" + item.id);
++                box->setChecked(item.checked);
++                box->setProperty("itemId", item.id);
++                rows->addWidget(box);
++                if (!item.note.isEmpty()) {
++                    auto *note = new QLabel(item.note);
++                    note->setWordWrap(true);
++                    note->setIndent(24);
++                    note->setStyleSheet(QStringLiteral("color: palette(mid);"));
++                    rows->addWidget(note);
++                }
++                boxes_ << box;
++                connect(box, &QCheckBox::toggled, this, [this] { updateButton(); });
++            }
++            if (items.isEmpty()) {
++                auto *none = new QLabel(!error.isEmpty() ? error : s.value("empty").toString(tr("Nothing to choose.")));
++                none->setWordWrap(true);
++                rows->addWidget(none);
++            }
++            rows->addStretch();
++            scroll->setWidget(list);
++            layout->addWidget(scroll, 1);
++        } else {
++            layout->addStretch();
++        }
++        progress_ = new QProgressBar;
++        progress_->setRange(0, 100);
++        progress_->setVisible(false);
++        layout->addWidget(progress_);
++        status_ = new QLabel;
++        status_->setWordWrap(true);
++        status_->setVisible(false);
++        layout->addWidget(status_);
++        auto *buttons = new QHBoxLayout;
++        buttons->addStretch();
++        run_ = new QPushButton(s.value("button").toString(tr("Run")));
++        run_->setObjectName("studioToolRun");
++        run_->setDefault(true);
++        close_ = new QPushButton(tr("Close"));
++        buttons->addWidget(run_);
++        buttons->addWidget(close_);
++        layout->addLayout(buttons);
++        connect(run_, &QPushButton::clicked, this, [this] { start(); });
++        connect(close_, &QPushButton::clicked, this, &QDialog::reject);
++        updateButton();
++    }
++
++    void reject() override {
++        if (process_ && process_->state() != QProcess::NotRunning)
++            return; // the tool can't be stopped half-way
++        QDialog::reject();
++    }
++
++  private:
++    QString script() const { return QDir(tool_.folder).filePath(tool_.spec.value("script").toString()); }
++    QStringList baseArgs() const {
++        return python_.mid(1) + QStringList{"-I", "-X", "utf8", script()};
++    }
++
++    QVector<Item> loadItems(QString &error) {
++        QApplication::setOverrideCursor(Qt::WaitCursor);
++        QProcess p;
++        p.start(python_.first(), baseArgs() + QStringList{"--list", "--root", studioRoot()});
++        const bool finished = p.waitForFinished(120000);
++        QApplication::restoreOverrideCursor();
++        QVector<Item> out;
++        if (!finished) {
++            p.kill();
++            error = tr("The tool didn't answer.");
++            return out;
++        }
++        const auto doc = QJsonDocument::fromJson(p.readAllStandardOutput().trimmed().split('\n').last()).object();
++        if (doc.contains("error") || !doc.contains("items")) {
++            error = doc.value("error").toString(tr("The tool failed: %1")
++                                                   .arg(QString::fromLocal8Bit(p.readAllStandardError()).trimmed()));
++            return out;
++        }
++        for (const auto &v : doc.value("items").toArray()) {
++            const auto o = v.toObject();
++            out << Item{o.value("id").toString(), o.value("label").toString(), o.value("note").toString(),
++                        o.value("checked").toBool()};
++        }
++        return out;
++    }
++
++    QStringList chosen() const {
++        QStringList ids;
++        for (auto *box : boxes_)
++            if (box->isChecked())
++                ids << box->property("itemId").toString();
++        return ids;
++    }
++    bool running() const { return process_ && process_->state() != QProcess::NotRunning; }
++    void updateButton() {
++        run_->setEnabled(!running() && (!tool_.spec.value("list").toBool() || !chosen().isEmpty()));
++    }
++
++    void start() {
++        QStringList args = baseArgs() + QStringList{"--run", "--root", studioRoot()};
++        const auto save = tool_.spec.value("save").toObject();
++        if (!save.isEmpty()) {
++            QSettings settings;
++            const QString key = "studioTools/" + tool_.modId + "/lastOutput";
++            QString suggested = settings.value(key).toString();
++            if (suggested.isEmpty())
++                suggested = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
++                                .filePath(save.value("suggest").toString());
++            QString path = QFileDialog::getSaveFileName(this, save.value("caption").toString(tr("Save as")), suggested,
++                                                        save.value("filter").toString());
++            if (path.isEmpty())
++                return;
++            const auto suffix = QFileInfo(save.value("suggest").toString()).suffix();
++            if (!suffix.isEmpty() && QFileInfo(path).suffix().compare(suffix, Qt::CaseInsensitive) != 0)
++                path += '.' + suffix;
++            settings.setValue(key, path);
++            args << "--output" << QDir::toNativeSeparators(path);
++        }
++        if (tool_.spec.value("list").toBool())
++            args << "--items" << chosen().join(',');
++        for (auto *box : boxes_)
++            box->setEnabled(false);
++        close_->setEnabled(false);
++        progress_->setValue(0);
++        progress_->setVisible(true);
++        status_->setText(tr("Working…"));
++        status_->setVisible(true);
++        done_ = {};
++        error_.clear();
++        buffer_.clear();
++        process_ = new QProcess(this);
++        connect(process_, &QProcess::readyReadStandardOutput, this, [this] { readOutput(); });
++        connect(process_, &QProcess::finished, this, [this] { finished(); });
++        connect(process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError e) {
++            if (e == QProcess::FailedToStart)
++                finished();
++        });
++        process_->start(python_.first(), args);
++        updateButton();
++    }
++
++    void readOutput() {
++        buffer_ += process_->readAllStandardOutput();
++        for (qsizetype nl; (nl = buffer_.indexOf('\n')) >= 0;) {
++            const auto line = buffer_.left(nl).trimmed();
++            buffer_.remove(0, nl + 1);
++            const auto o = QJsonDocument::fromJson(line).object();
++            if (o.contains("progress")) {
++                progress_->setValue(o.value("progress").toInt());
++                status_->setText(o.value("text").toString());
++            } else if (o.contains("error")) {
++                error_ = o.value("error").toString();
++            } else if (o.value("done").toBool()) {
++                done_ = o;
++            }
++        }
++    }
++
++    void finished() {
++        if (!process_ || finishing_)
++            return;
++        finishing_ = true;
++        readOutput();
++        const auto stderrText = QString::fromLocal8Bit(process_->readAllStandardError()).trimmed();
++        const bool started = process_->error() != QProcess::FailedToStart;
++        process_->deleteLater();
++        process_ = nullptr;
++        finishing_ = false;
++        for (auto *box : boxes_)
++            box->setEnabled(true);
++        close_->setEnabled(true);
++        progress_->setVisible(false);
++        updateButton();
++        if (done_.isEmpty()) {
++            status_->setText(tr("The tool stopped without finishing."));
++            QString message = error_;
++            if (message.isEmpty())
++                message = started ? tr("The tool stopped unexpectedly.\n\n%1").arg(stderrText.right(2000))
++                                  : tr("Python could not be started.");
++            QMessageBox::warning(this, windowTitle(), message);
++            return;
++        }
++        status_->setText(tr("Done."));
++        QMessageBox box(QMessageBox::Information, windowTitle(), done_.value("message").toString(tr("Done.")),
++                        QMessageBox::Ok, this);
++        const QString folder = done_.value("folder").toString();
++        QAbstractButton *open = folder.isEmpty() ? nullptr : box.addButton(tr("Open folder"), QMessageBox::ActionRole);
++        box.exec();
++        if (open && box.clickedButton() == open)
++            QDesktopServices::openUrl(QUrl::fromLocalFile(folder));
++    }
++
++    Tool tool_;
++    QStringList python_;
++    QList<QCheckBox *> boxes_;
++    QProgressBar *progress_ = nullptr;
++    QLabel *status_ = nullptr;
++    QPushButton *run_ = nullptr, *close_ = nullptr;
++    QPointer<QProcess> process_;
++    QByteArray buffer_;
++    QJsonObject done_;
++    QString error_;
++    bool finishing_ = false;
++};
++
++void openTool(const Tool &tool, QWidget *parent) {
++    if (!QFileInfo::exists(QDir(tool.folder).filePath(tool.spec.value("script").toString()))) {
++        QMessageBox::warning(parent, tool.modName,
++                             tr("The tool's script is missing from %1. Copy the mod's folder again.")
++                                 .arg(QDir::toNativeSeparators(tool.folder)));
++        return;
++    }
++    QApplication::setOverrideCursor(Qt::WaitCursor);
++    QStringList python = pythonCommand();
++    QApplication::restoreOverrideCursor();
++    if (python.isEmpty())
++        python = askForPython(parent);
++    if (python.isEmpty())
++        return;
++    ToolDialog dialog(tool, python, parent);
++    dialog.exec();
++}
++} // namespace
++
++QVector<Tool> findTools(const QString &root) {
++    QVector<Tool> out;
++    const QDir addons(QDir(root).filePath("addons"));
++    for (const auto &folder : addons.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
++        QFile f(addons.filePath(folder + "/mod.json"));
++        if (!f.open(QIODevice::ReadOnly))
++            continue;
++        const auto json = QJsonDocument::fromJson(f.readAll()).object();
++        const auto spec = json.value("studioTool").toObject();
++        const auto id = json.value("id").toString();
++        if (id.isEmpty() || spec.value("menu").toString().isEmpty() || spec.value("script").toString().isEmpty())
++            continue;
++        out << Tool{id, json.value("name").toString(id), addons.filePath(folder), spec};
++    }
++    return out;
++}
++
++QStringList pythonCommand() {
++    static QStringList cached;
++    if (!cached.isEmpty() && isPython3(cached))
++        return cached;
++    QList<QStringList> candidates;
++    QSettings settings;
++    for (const auto *key : {"studioTools/python", "hostVoice/python"})
++        if (const auto p = settings.value(key).toString(); !p.isEmpty())
++            candidates << QStringList{p};
++#ifdef Q_OS_WIN
++    if (const auto py = QStandardPaths::findExecutable("py"); !py.isEmpty())
++        candidates << QStringList{py, "-3"};
++#endif
++    for (const auto *name : {"python", "python3"})
++        if (const auto p = QStandardPaths::findExecutable(name); !p.isEmpty())
++            candidates << QStringList{p};
++    for (const auto &c : candidates)
++        if (isPython3(c))
++            return cached = c;
++    return {};
++}
++
++void installMenu(QMenu *menu, QAction *before, QWidget *parent) {
++    auto *added = new QList<QPointer<QAction>>;
++    QObject::connect(menu, &QObject::destroyed, menu, [added] { delete added; });
++    QObject::connect(menu, &QMenu::aboutToShow, menu, [menu, before, parent, added] {
++        for (const auto &a : *added)
++            delete a.data();
++        added->clear();
++        for (const auto &tool : findTools(studioRoot())) {
++            if (!studio::modOn(tool.modId.toUtf8().constData()))
++                continue;
++            auto *action = new QAction(tool.spec.value("menu").toString(), menu);
++            action->setObjectName("studioTool_" + tool.modId);
++            QObject::connect(action, &QAction::triggered, parent, [tool, parent] { openTool(tool, parent); });
++            menu->insertAction(before, action);
++            added->append(action);
++        }
++    });
++}
++
++} // namespace studio::tools
+diff --git a/studio/src/studio_tools.h b/studio/src/studio_tools.h
+new file mode 100644
+index 0000000..146e6d7
+--- /dev/null
++++ b/studio/src/studio_tools.h
+@@ -0,0 +1,43 @@
++#pragma once
++// Tools from mods: a Studio mod can bring its own tool as a script in its folder, without a new Studio.
++// Its mod.json describes it:
++//
++//   "studioTool": {
++//     "menu":    "ModPack Builder for RPCS3/PS3…",   ··· menu entry (shown while the mod is on)
++//     "script":  "modpack_builder.py",               Python script in the mod's folder
++//     "title":   "…", "intro": "…",                  window title and text
++//     "list":    true, "listHeading": "…", "empty": "…",   checklist from the script (--list)
++//     "save":    {"caption": "…", "filter": "… (*.pkg)", "suggest": "Name.pkg"},   Save-as before running
++//     "button":  "Build PKG…"
++//   }
++//
++// Protocol (stdout, one JSON object per line):
++//   <script> --list --root <Studio folder>   ->  {"items": [{"id", "label", "checked", "note"}, …]}
++//   <script> --run --root <Studio folder> [--output <file>] [--items id,id]
++//       ->  {"progress": 0-100, "text": "…"} …, then {"done": true, "message": "…", "folder": "…"} or {"error": "…"}
++// Python: the one chosen for tools before, HostVoice's, the py launcher, or python on PATH.
++#include <QJsonObject>
++#include <QString>
++#include <QStringList>
++#include <QVector>
++
++class QAction;
++class QMenu;
++class QWidget;
++
++namespace studio::tools {
++
++struct Tool {
++    QString modId, modName, folder;
++    QJsonObject spec; // mod.json "studioTool"
++};
++
++// The tools of the mods in <root>/addons (on or not).
++QVector<Tool> findTools(const QString &root);
++// Python 3 for tools, or empty. Never asks.
++QStringList pythonCommand();
++
++// Adds the tools of the mods that are on to `menu` before `before`, refreshed each time it opens.
++void installMenu(QMenu *menu, QAction *before, QWidget *parent);
++
++} // namespace studio::tools
+diff --git a/studio/tests/ui_test.cpp b/studio/tests/ui_test.cpp
+index 6421fa2..7ee54d5 100644
+--- a/studio/tests/ui_test.cpp
++++ b/studio/tests/ui_test.cpp
+@@ -3,6 +3,7 @@
+ #include "localization.h"
+ #include "mod_features.h"
+ #include "main_window.h"
++#include "studio_tools.h"
+ #include "omnivoice.h"
+ #include "pack_codec.h"
+ #include "pack_media.h"
+@@ -1331,6 +1332,40 @@ class UiTest final : public QObject {
+         showMenuOf(window);
+         QVERIFY(clips->menuAction()->isVisible());
+     }
++    void toolModAddsItsMenuEntryOnlyWhileOn() {
++        // A mod with "studioTool" in its mod.json shows its script's menu entry while it is on.
++        const QDir root(QCoreApplication::applicationDirPath());
++        const QString folder = root.filePath("addons/Test Tool");
++        QVERIFY(QDir().mkpath(folder));
++        QFile json(folder + "/mod.json");
++        QVERIFY(json.open(QIODevice::WriteOnly));
++        json.write(R"({"id": "test-tool", "name": "Test Tool", "type": "studio",
++                       "studioTool": {"menu": "Test tool…", "script": "tool.py", "list": true}})");
++        json.close();
++        struct Cleanup {
++            QString folder;
++            ~Cleanup() { QDir(folder).removeRecursively(); }
++        } cleanup{folder};
++        const auto tools = studio::tools::findTools(root.path());
++        QVERIFY(std::any_of(tools.begin(), tools.end(), [](const auto &t) {
++            return t.modId == "test-tool" && t.spec.value("script").toString() == "tool.py";
++        }));
++        Localization localization(nullptr, "en");
++        StudioController controller;
++        controller.newProject(true, "pl");
++        MainWindow window(controller, localization);
++        window.show();
++        showMenuOf(window);
++        QVERIFY(!window.findChild<QAction *>("studioTool_test-tool"));
++        {
++            const auto on = modsOn("test-tool");
++            showMenuOf(window);
++            auto *entry = window.findChild<QAction *>("studioTool_test-tool");
++            QVERIFY(entry && entry->text() == "Test tool…");
++        }
++        showMenuOf(window);
++        QVERIFY(!window.findChild<QAction *>("studioTool_test-tool"));
++    }
+     void cleanupModHidesGenerateSpeech() {
+         Localization localization(nullptr, "en");
+         StudioController controller;
+-- 
+2.55.0.windows.5
+

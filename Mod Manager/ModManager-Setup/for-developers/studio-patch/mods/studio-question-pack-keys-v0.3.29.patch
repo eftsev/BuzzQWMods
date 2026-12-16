@@ -1,0 +1,151 @@
+From d0427e59b0dcf797d1a73af48e1ac70674eff48c Mon Sep 17 00:00:00 2001
+From: eftsev <eftsev@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 00:45:33 +0200
+Subject: [PATCH] studio-question-pack-keys
+
+---
+ studio/src/mod_features.h     |  4 ++++
+ studio/src/ps3_source.cpp     | 29 ++++++++++++++++++++++++++
+ studio/tests/builder_test.cpp | 38 +++++++++++++++++++++++++++++++++++
+ 3 files changed, 71 insertions(+)
+
+diff --git a/studio/src/mod_features.h b/studio/src/mod_features.h
+index 37fa885..75e60ef 100644
+--- a/studio/src/mod_features.h
++++ b/studio/src/mod_features.h
+@@ -12,6 +12,8 @@
+ //   round-fix        All 11 round types in the round setup (the game mod plays them).
+ //   (tool mods)      mod.json "studioTool": a script in the mod's folder, run from the ··· menu
+ //                    (studio_tools.h), e.g. modpack-builder.
++//   question-pack-pkg  Import also opens question packs locked with the game's own key (the
++//                    Question Pack PKG Exporter's PKGs), using the key its script cached.
+ //   eight-player-rounds  Pass the Bomb in the 5-8 player round setup (the game mod adapts
+ //                    Pass the Bomb, Pie Fight, Point Stealer and Eliminator to 8 seats).
+ //
+@@ -32,6 +34,8 @@ inline constexpr char modHostVoice[] = "host-voice";
+ inline constexpr char modRoundFix[] = "round-fix";
+ // 8-Player Rounds: every round can be played by 5 to 8 players (needs RoundFix for the rest of the list).
+ inline constexpr char modEightPlayerRounds[] = "eight-player-rounds";
++// Question Pack PKG Exporter: importing its PKGs (free-license EDATs under the game's klicensee).
++inline constexpr char modQuestionPackPkg[] = "question-pack-pkg";
+ 
+ // Re-reads addons.json when it changes, so a mod switched in the Mod Manager shows at once.
+ bool modOn(const char *id);
+diff --git a/studio/src/ps3_source.cpp b/studio/src/ps3_source.cpp
+index 6e4cccb..1b606aa 100644
+--- a/studio/src/ps3_source.cpp
++++ b/studio/src/ps3_source.cpp
+@@ -1,4 +1,5 @@
+ #include "ps3_source.h"
++#include "mod_features.h"
+ #include "disc_image.h"
+ #include "pack_format.h"
+ #include "ps4_pkg.h"
+@@ -9,6 +10,9 @@
+ #include <QDirIterator>
+ #include <QFile>
+ #include <QFileInfo>
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QStandardPaths>
+ #include <QMessageAuthenticationCode>
+ #include <QRegularExpression>
+ #include <QSet>
+@@ -318,6 +322,28 @@ QStringList findLicenses(const QString &contentId, const QStringList &folders) {
+     return paths;
+ }
+ 
++// Question Pack PKG Exporter (mod): its packs are free-license EDATs under the game's own klicensee, the key
++// the official update's EDATs use. Its script finds that key in the prepared game's EBOOT and caches it in
++// %LOCALAPPDATA%/BuzzModPackBuilder/cache.json ("klicensee": {content ID: hex}); try those keys too.
++QList<QByteArray> cachedGameKeys() {
++    QList<QByteArray> keys;
++    if (!studio::modOn(studio::modQuestionPackPkg))
++        return keys;
++    auto base = qEnvironmentVariable("LOCALAPPDATA");
++    if (base.isEmpty())
++        base = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
++    QFile file(QDir(base).filePath("BuzzModPackBuilder/cache.json"));
++    if (!file.open(QIODevice::ReadOnly) || file.size() > 1024 * 1024)
++        return keys;
++    const auto klics = QJsonDocument::fromJson(file.readAll()).object().value("klicensee").toObject();
++    for (auto it = klics.begin(); it != klics.end(); ++it) {
++        const auto key = QByteArray::fromHex(it.value().toString().toLatin1());
++        if (key.size() == 16 && !keys.contains(key))
++            keys << key;
++    }
++    return keys;
++}
++
+ QByteArray embeddedKey(const Npd &npd) {
+     if (npd.flags & sdatFlag)
+         return xorBytes(npd.devHash(), sdatKey);
+@@ -326,6 +352,9 @@ QByteArray embeddedKey(const Npd &npd) {
+     for (const auto &klic : freeLicenses)
+         if (cmac(xorBytes(klic, omacKey2), npd.header.left(0x60)) == npd.devHash())
+             return klic;
++    for (const auto &klic : cachedGameKeys())
++        if (cmac(xorBytes(klic, omacKey2), npd.header.left(0x60)) == npd.devHash())
++            return klic;
+     fail(tr("Ten plik EDAT jest zabezpieczony kluczem gry, nie licencją. Takie pliki zawierają dane gry, "
+             "a nie paczki pytań."));
+ }
+diff --git a/studio/tests/builder_test.cpp b/studio/tests/builder_test.cpp
+index eb3fef3..96c8d75 100644
+--- a/studio/tests/builder_test.cpp
++++ b/studio/tests/builder_test.cpp
+@@ -810,6 +810,13 @@ class BuilderTest final : public QObject {
+         header += QByteArray(16, '\0');
+         header += be32(flags) + be32(blockSize) + be64(quint64(plain.size()));
+         header = header.leftJustified(0x100, '\0');
++        if (license == 3) { // free license: the dev hash is the file's key check (CMAC with klicensee ^ OMAC key 2)
++            auto mixed = key;
++            const auto omac2 = QByteArray::fromHex("6ba52976efda16ef3c339fb2971e256b");
++            for (int i = 0; i < 16; ++i)
++                mixed[i] = char(mixed[i] ^ omac2[i]);
++            header.replace(0x60, 16, studio::ps3::aesCmac(mixed, header.left(0x60)));
++        }
+         const auto digest = header.mid(0x40, 16), devHash = header.mid(0x60, 16);
+         const auto erk = QByteArray::fromHex("be959ca8308defa2e5e180c63712a9ae");
+         const int blocks = int((plain.size() + blockSize - 1) / blockSize);
+@@ -1046,6 +1053,37 @@ class BuilderTest final : public QObject {
+         QVERIFY(!noPacks.ok());
+         QVERIFY(noPacks.license.isEmpty());
+ 
++        // Question Pack PKG Exporter (mod): a free-license pack under the game's own klicensee opens only while
++        // the mod is on, with the key its script cached in %LOCALAPPDATA%/BuzzModPackBuilder/cache.json.
++        {
++            const auto gameKey = QByteArray::fromHex("00112233445566778899aabbccddeef0");
++            const QByteArray freeCid = "EP9000-BCES00647_00-BUZZQPACK0103000";
++            const auto exported = temp.filePath("exported/Buzz Question Packs.pkg");
++            QVERIFY(QDir().mkpath(QFileInfo(exported).absolutePath()));
++            QVERIFY(write(exported, ps3Package("EP9000-BCES00647_00-BUZZQPACKS000001",
++                                               {{"USRDIR", QByteArray()},
++                                                {"USRDIR/PACK0103", QByteArray()},
++                                                {"USRDIR/PACK0103/ENGPACK0103.edat",
++                                                 npd(plainPack, gameKey, 3, freeCid, 0x3c)}})));
++            QTemporaryDir appData;
++            const auto oldAppData = qgetenv("LOCALAPPDATA"), oldMods = qgetenv("BUZZ_STUDIO_MODS");
++            qputenv("LOCALAPPDATA", QFile::encodeName(appData.path()));
++            QVERIFY(QDir().mkpath(appData.filePath("BuzzModPackBuilder")));
++            QVERIFY(write(appData.filePath("BuzzModPackBuilder/cache.json"),
++                          R"({"klicensee": {"EP9000-BCES00647_00-BQWINTERNPATCH02": "00112233445566778899aabbccddeef0"}})"));
++            qputenv("BUZZ_STUDIO_MODS", "");
++            QVERIFY(!studio::loadDocument(exported, "en").ok());
++            qputenv("BUZZ_STUDIO_MODS", "question-pack-pkg");
++            sameQuestions(studio::loadDocument(exported, "en"));
++            QVERIFY(write(appData.filePath("BuzzModPackBuilder/cache.json"), R"({"klicensee": {}})"));
++            QVERIFY(!studio::loadDocument(exported, "en").ok());
++            qputenv("LOCALAPPDATA", oldAppData);
++            if (oldMods.isNull())
++                qunsetenv("BUZZ_STUDIO_MODS");
++            else
++                qputenv("BUZZ_STUDIO_MODS", oldMods);
++        }
++
+         // Decrypted PS3 disc image: every pack of the chosen language.
+         const auto iso = temp.filePath("ps3.iso");
+         QVERIFY(write(iso, isoImage({{"PS3_GAME/PARAM.SFO", paramSfo("Buzz! Disc")},
+-- 
+2.55.0.windows.5
+
