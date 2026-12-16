@@ -7,6 +7,37 @@ only in a 5 to 8 player game. With the mod off, Studio and the game's scripts ar
 **Needs RoundFix on.** RoundFix makes a pack play its own round list, and that list is how these rounds reach a 5 to 8
 player game. The Mod Manager has no way to require another mod, so this is in the README.
 
+## 0.13 (2026-12-16)
+
+### Pass the Bomb animations with 5 to 8 players
+
+Reported: the characters' bomb animations (holding, throwing, catching) were out of step with the bomb with 5 to 8
+players: gaps, clipping, wrong timing, for almost every character, native ones too (Knight), on every seat. The same
+characters are right in a 4-player game.
+
+Ruled out first (game files and EBOOT, the same in 4- and 8-player games): every character stands on
+`MODEL_SET_STAGERISER_<seat>` at `DUMMYNODE_CONTESTANT_POSITION` (engine `0x435d8`) and the bomb is put on the same
+node; 8-player seats 3-6 are the 4-player seats 1-4 (`DU.BZ9_FCRISER_8PLAYER_03..06` = `_4PLAYER_01..04` in
+`Mix_Set.emo`, no scale; 0.3's "15 degrees apart" was a misreading); the engine's bomb idle (`BombIdleAnimator`)
+finds the holder by seat among all 8 contestants. A test build that filmed seats 3-6 with the 4-player bomb camera
+didn't change the animations and was removed: the bomb camera stays the 8-player seat shot.
+
+### Cause (found in play test)
+
+With 5 to 8 players the bomb holder plays a mood animation after each answer (pleased when right, upset when
+wrong); in a 4-player game they don't. During the mood the body leaves its bomb animation while the bomb goes on with
+its own, so when the body comes back the two are out of step. After each answer the round calls
+`UI_AvatarInterface.ShowTicksOrCrosses(true, false)`; for the player who answered, `ShowTickOrCross` calls
+`ActivateContestantAnsweredCorrectlyBehaviour` / `ActivateContestantAnsweredIncorrectlyBehaviour`
+(`ui_avatarinterface.clu`). The scripts are the same in 4- and 8-player games, so it is the engine that leaves the
+mood out for the 4-player bomb holder.
+
+### Fixed
+
+| round | change (5 to 8 players only) |
+|---|---|
+| Pass the Bomb animations | While the bomb is on stage (`PassTheBomb.bombModelAdded`), `ActivateContestantAnsweredCorrectlyBehaviour` and `ActivateContestantAnsweredIncorrectlyBehaviour` do nothing for the bomb holder (the contestant on `PassTheBomb.currentBombSeatIndex`), as in a 4-player game. Tick or cross, audience, sounds and points are unchanged; other players and other rounds are unchanged. Approved in play test. |
+
 ## 0.12 (2026-12-15)
 
 ### Tenth play test (with 0.11)

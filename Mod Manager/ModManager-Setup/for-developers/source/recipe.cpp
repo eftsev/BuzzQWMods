@@ -185,6 +185,36 @@ void zipPut(const QString &path, const QVector<QPair<QString, QString>> &entries
 }
 
 QString appliedFile(const QString &addon) { return QDir(addon).filePath("applied.json"); }
+QString gameFolder(const QString &runtime) { return QDir::cleanPath(QDir(runtime).absoluteFilePath("..")); }
+QString gameBackup(const QString &addon, const QString &name) {
+    return QDir(QDir(addon).filePath("original/game")).filePath(name);
+}
+QString sha256File(const QString &path) {
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return {};
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    if (!hash.addData(&file))
+        return {};
+    return QString::fromLatin1(hash.result().toHex());
+}
+// Copies src over target through a temporary file next to target, then checks the copy.
+void putFile(const QString &src, const QString &target, const QString &sha) {
+    const QString temp = target + ".bmm-new";
+    QFile::remove(temp);
+    if (!QFile::copy(src, temp))
+        fail(QStringLiteral("Can't write next to %1 (is the disk full?).").arg(QDir::toNativeSeparators(target)));
+    if (sha256File(temp) != sha) {
+        QFile::remove(temp);
+        fail(QStringLiteral("Copying to %1 failed (the copy differs).").arg(QDir::toNativeSeparators(target)));
+    }
+    if (QFileInfo::exists(target) && !QFile::remove(target)) {
+        QFile::remove(temp);
+        fail(QStringLiteral("Can't replace %1: is the game still open?").arg(QDir::toNativeSeparators(target)));
+    }
+    if (!QFile::rename(temp, target))
+        fail(QStringLiteral("Can't put %1 in place.").arg(QDir::toNativeSeparators(target)));
+}
 QString backupFile(const QString &addon, const QString &archive) {
     return QDir(QDir(addon).filePath("original")).filePath(archive);
 }
@@ -685,6 +715,69 @@ void applyFiles(const AddonFiles &recipe, const QString &runtime, const QString 
     progress(100, QStringLiteral("On."));
 }
 
+QStringList gameFileNames() { return {"BuzzQuizWorldRecomp.exe", "game-build.json"}; }
+
+void applyGameFiles(const QVector<GameFile> &files, const QString &runtime, const QString &addon,
+                    const Progress &progress, const Log &log) {
+    if (gameRunning())
+        fail(QStringLiteral("Close Buzz! Quiz World first."));
+    if (isApplied(addon))
+        removeMod(runtime, addon, progress, log); // re-apply cleanly
+    const QString game = gameFolder(runtime);
+    // Check everything before changing anything.
+    for (const auto &f : files) {
+        if (!gameFileNames().contains(f.name))
+            fail(QStringLiteral("This mod wants to replace %1, which a mod may not replace.").arg(f.name));
+        const QString src = QDir(addon).filePath(f.from);
+        const QString target = QDir(game).filePath(f.name);
+        progress(0, QStringLiteral("Checking %1…").arg(f.name));
+        if (sha256File(src) != f.patched.toLower())
+            fail(QStringLiteral("The mod's %1 is missing or damaged. Download the mod again.").arg(f.from));
+        const QString now = sha256File(target);
+        if (now.isEmpty())
+            fail(QStringLiteral("%1 is missing from this game.").arg(QDir::toNativeSeparators(target)));
+        if (now == f.patched.toLower())
+            fail(QStringLiteral("game\\%1 is already this mod's version (copied in by hand?), so the original can't be "
+                                "backed up. Put the original back, then turn the mod on.").arg(f.name));
+        if (now != f.original.toLower())
+            fail(QStringLiteral("game\\%1 isn't the version this mod was made for (was the runtime updated?). "
+                                "This mod can't go on: it would put an old runtime back.").arg(f.name));
+    }
+    QJsonArray state;
+    const qint64 order = QDateTime::currentMSecsSinceEpoch();
+    auto save = [&] {
+        writeJsonFile(appliedFile(addon), QJsonObject{{"title", gameTitle(runtime)},
+                                                      {"applied", QDateTime::currentDateTime().toString(Qt::ISODate)},
+                                                      {"order", double(order)},
+                                                      {"archives", state}});
+    };
+    int n = 0;
+    try {
+        for (const auto &f : files) {
+            const QString target = QDir(game).filePath(f.name);
+            const QString backup = gameBackup(addon, f.name);
+            progress(int(100.0 * n++ / std::max<qsizetype>(1, files.size())), QStringLiteral("Replacing %1…").arg(f.name));
+            QDir().mkpath(QFileInfo(backup).absolutePath());
+            QFile::remove(backup);
+            if (!QFile::copy(target, backup) || sha256File(backup) != f.original.toLower())
+                fail(QStringLiteral("Can't back up %1 (is the disk full?).").arg(QDir::toNativeSeparators(target)));
+            state.append(QJsonObject{{"path", f.name}, {"game", true},
+                                     {"original", f.original.toLower()}, {"patched", f.patched.toLower()}});
+            save();
+            putFile(QDir(addon).filePath(f.from), target, f.patched.toLower());
+            log(QStringLiteral("game\\%1: replaced (original backed up).").arg(f.name));
+        }
+    } catch (...) {
+        log(QStringLiteral("Failed; putting the original files back."));
+        try {
+            removeMod(runtime, addon, [](int, const QString &) {}, log);
+        } catch (...) {
+        }
+        throw;
+    }
+    progress(100, QStringLiteral("On."));
+}
+
 void removeMod(const QString &runtime, const QString &addon, const Progress &progress, const Log &log) {
     const auto applied = readJsonFile(appliedFile(addon));
     if (applied.isEmpty())
@@ -699,6 +792,25 @@ void removeMod(const QString &runtime, const QString &addon, const Progress &pro
         const QString target = QDir(runtime).filePath(rel);
         progress(int(100.0 * n++ / std::max<qsizetype>(1, archives.size())),
                  QStringLiteral("Restoring %1…").arg(QFileInfo(rel).fileName()));
+        if (a.value("game").toBool()) { // a whole game file (applyGameFiles)
+            const QString game = QDir(gameFolder(runtime)).filePath(rel);
+            const QString backup = gameBackup(addon, rel);
+            const QString now = sha256File(game);
+            if (now == a.value("original").toString()) {
+                log(QStringLiteral("game\\%1: already the original.").arg(rel));
+            } else if (now == a.value("patched").toString() || now.isEmpty()) {
+                if (sha256File(backup) != a.value("original").toString())
+                    fail(QStringLiteral("The backup of game\\%1 is missing or damaged; prepare the game again with "
+                                        "BuzzSetup to get the original file back.").arg(rel));
+                putFile(backup, game, a.value("original").toString());
+                log(QStringLiteral("game\\%1: original restored.").arg(rel));
+            } else {
+                log(QStringLiteral("game\\%1 was replaced since this mod went on (a runtime update?): left as it is.")
+                        .arg(rel));
+            }
+            QFile::remove(backup);
+            continue;
+        }
         if (a.value("backup").toString() == "end") {
             const QString backup = backupFile(addon, rel) + ".end";
             QFile saved(backup);

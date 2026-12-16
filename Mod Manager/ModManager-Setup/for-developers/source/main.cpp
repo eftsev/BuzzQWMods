@@ -162,9 +162,12 @@ struct Mod {
     QJsonArray buildSteps, pkgSteps;
     QString recipe; // recipe.bmm of a recipe mod (empty for a step-built mod)
     QJsonObject scripts; // a script mod's "scripts" (recipe.h, buildScripts)
-    // Changes the game's files when on (recipe or script mod). The others only switch features in
-    // Question Studio, which reads addons/addons.json.
-    bool changesGame() const { return !recipe.isEmpty() || !scripts.isEmpty(); }
+    QVector<GameFile> gameFiles; // a game-file mod's "gameFiles" (recipe.h, applyGameFiles)
+    // Changes the game's archives when on (recipe or script mod). Mods that do come off newest first.
+    bool changesArchives() const { return !recipe.isEmpty() || !scripts.isEmpty(); }
+    // Changes the game's files when on (recipe, script or game-file mod). The others only switch
+    // features in Question Studio, which reads addons/addons.json.
+    bool changesGame() const { return changesArchives() || !gameFiles.isEmpty(); }
     // Needs the user's game copies chosen in Configure and a Save & Build.
     bool needsSetup() const { return !sources.isEmpty() || !buildSteps.isEmpty(); }
 
@@ -200,6 +203,11 @@ QVector<Mod> loadMods(const Project &project) {
         if (const QString r = o.value("recipe").toString(); !r.isEmpty())
             mod.recipe = QDir(mod.folder).filePath(r);
         mod.scripts = o.value("scripts").toObject();
+        for (const auto &value : o.value("gameFiles").toArray()) {
+            const auto f = value.toObject();
+            mod.gameFiles << GameFile{f.value("name").toString(), f.value("from").toString(f.value("name").toString()),
+                                      f.value("original").toString(), f.value("sha256").toString()};
+        }
         mods << mod;
     }
     return mods;
@@ -256,7 +264,7 @@ void clearLeftovers(const Project &project, const Mod &mod, const Progress &prog
                        "while it was on?): %1. Clearing them.").arg(found.join(", ")));
     QVector<Mod> on;
     for (const auto &other : loadMods(project))
-        if (other.changesGame() && isApplied(other.folder))
+        if (other.changesArchives() && isApplied(other.folder))
             on << other;
     std::sort(on.begin(), on.end(),
               [](const Mod &a, const Mod &b) { return appliedOrder(a.folder) > appliedOrder(b.folder); });
@@ -281,6 +289,8 @@ void turnOnMod(const Project &project, const Mod &mod, const Progress &progress,
         clearLeftovers(project, mod, progress, log);
         applyFiles(buildScripts(mod.scripts, mod.name, project.runtime(), mod.folder, modIsOn(project), log),
                    project.runtime(), mod.folder, progress, log);
+    } else if (!mod.gameFiles.isEmpty()) {
+        applyGameFiles(mod.gameFiles, project.runtime(), mod.folder, progress, log);
     }
 }
 
@@ -290,10 +300,14 @@ void turnOnMod(const Project &project, const Mod &mod, const Progress &progress,
 void turnOffMod(const Project &project, const Mod &mod, const Progress &progress, const Log &log) {
     if (!isApplied(mod.folder))
         return;
+    if (!mod.changesArchives()) { // whole game files: no other mod's changes depend on them
+        removeMod(project.runtime(), mod.folder, progress, log);
+        return;
+    }
     const qint64 order = appliedOrder(mod.folder);
     QVector<Mod> later;
     for (const auto &other : loadMods(project))
-        if (other.folder != mod.folder && other.changesGame() && isApplied(other.folder) &&
+        if (other.folder != mod.folder && other.changesArchives() && isApplied(other.folder) &&
             appliedOrder(other.folder) > order)
             later << other;
     std::sort(later.begin(), later.end(),
@@ -1099,6 +1113,9 @@ class MainWindow : public QWidget {
             statusText = on ? QStringLiteral("On") : QStringLiteral("Off");
             if (!mod.changesGame())
                 statusText += QStringLiteral(" · Question Studio only");
+            else if (!mod.gameFiles.isEmpty())
+                statusText += on ? QStringLiteral(" · the game's runtime is replaced")
+                                 : QStringLiteral(" · replaces the game's runtime");
             else if (mod.recipe.isEmpty() && !mod.needsSetup())
                 statusText += on ? QStringLiteral(" · the game's scripts are changed")
                                  : QStringLiteral(" · nothing to set up");

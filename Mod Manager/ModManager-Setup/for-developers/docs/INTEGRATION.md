@@ -168,3 +168,26 @@ on (`applied.json` → `order`).
     plus unused bytes);
   - two mods wrapping the same script, turned on and off in both orders;
   - turning everything off gives the original files.
+
+## Mod Manager 0.3.2 (2026-12-16): game-file mods
+
+**Game-file mods** (`"gameFiles": [...]`) replace whole files of the game folder (the folder
+holding `runtime\`), such as a fixed `BuzzQuizWorldRecomp.exe` and its `game-build.json`, whose
+`exe_sha256` the launcher checks. Only `BuzzQuizWorldRecomp.exe` and `game-build.json` may be named.
+
+```json
+"gameFiles": [
+  {"name": "BuzzQuizWorldRecomp.exe", "from": "BuzzQuizWorldRecomp.exe",
+   "original": "<sha256 of the game's file it replaces>", "sha256": "<sha256 of the mod's file>"}
+]
+```
+
+- On: every file is checked first. The mod's file must match `sha256`; the game's file must match
+  `original`, so a mod made for one runtime never goes on over another (after a runtime update it
+  refuses, rather than putting an old runtime back). Then each original is copied to
+  `<addon>/original/game/`, recorded in `applied.json` (`"game": true`), and the mod's file goes in
+  through a checked temporary copy.
+- Off: a file that is still the mod's version gets its backed-up original back (checked against
+  `original`); a file that was replaced meanwhile (a runtime update) is left as it is.
+- They don't touch the archives, so they come off and go on without taking other mods off.
+- First one: `Runtime Fix - Edge PushBuffer` (8-player Pie Fight freeze; see its README.txt).

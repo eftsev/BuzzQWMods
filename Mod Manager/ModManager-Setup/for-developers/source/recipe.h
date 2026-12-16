@@ -8,6 +8,7 @@
 #include <QMap>
 #include <QString>
 #include <QStringList>
+#include <QVector>
 #include <functional>
 
 namespace modmgr {
@@ -68,5 +69,21 @@ void applyMod(const Recipe &recipe, const QString &runtime, const QString &addon
 void applyFiles(const AddonFiles &files, const QString &runtime, const QString &addon, const Progress &progress,
                 const Log &log);
 void removeMod(const QString &runtime, const QString &addon, const Progress &progress, const Log &log);
+
+// Game-file mods (mod.json "gameFiles"): replace whole files of the game folder (the folder holding
+// runtime\), such as a fixed BuzzQuizWorldRecomp.exe. Each file names the game's file it replaces,
+// the mod's file that goes in its place, and both SHA-256s: the mod goes on only over the exact
+// original it was made from, which is backed up in <addon>/original/game/ and put back when it goes
+// off (unless the game's file was replaced meanwhile, by a runtime update: then that stays).
+// Only the names in gameFileNames() may be replaced.
+struct GameFile {
+    QString name;     // the game's file, e.g. BuzzQuizWorldRecomp.exe
+    QString from;     // the mod's file, relative to the mod folder
+    QString original; // SHA-256 of the game's file this mod replaces
+    QString patched;  // SHA-256 of the mod's file
+};
+QStringList gameFileNames();
+void applyGameFiles(const QVector<GameFile> &files, const QString &runtime, const QString &addon,
+                    const Progress &progress, const Log &log);
 
 } // namespace modmgr
