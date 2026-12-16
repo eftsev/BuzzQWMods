@@ -19,6 +19,10 @@ A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World 
      - [Studio Cleanup (v1.2)](#studio-cleanup-v12)
      - [HostVoice + Training by HandyLemons (v1.0)](#hostvoice--training-by-handylemons-v10)
      - [Refined Media + Import/Export (v1.0)](#refined-media--importexport-v10)
+     - [Big Packs (v1.0)](#big-packs-v10)
+     - [PKG Option for Build Pack (RPCS3/PS3) (v1.0)](#pkg-option-for-build-pack-rpcs3ps3-v10)
+   - *Question Studio Tools*
+     - [ModPack Builder for RPCS3/PS3 (v0.4)](#modpack-builder-for-rpcs3ps3-v04)
 4. [Recommended Loadout & Notes](#4-recommended-loadout--notes)
 
 ---
@@ -36,6 +40,13 @@ A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World 
   2. **Script mods** (`RoundFix`, `8-Player Rounds`, `Multiple Categories + No Repeats`): Wrap specific Lua scripts inside `GLOBALSCRIPTS.PAK` and `Patched\GLOBALSCRIPTS.SDAT.dec` while keeping the original bytecode and saving archive endings in each mod's `original\` folder. Multiple script mods can wrap the same script cleanly, and turning a mod off restores the original files byte-for-byte.
   3. **Recipe mods** (`Character Roster Expansion`): Build mod assets from your own PS3 game copies (extracted JB folder or decrypted `.iso`), then patch them into `game\runtime\` when switched **On** and restore the originals when switched **Off**.
   4. **Game-file mods** (`8P Pie Fight Fix`, new in v0.3.2): Replace whole files of the `game\` folder (only `BuzzQuizWorldRecomp.exe` and `game-build.json`). Each file is checked by SHA-256 before and after: the mod refuses to switch on if your game isn't the exact release it was made for, the originals are backed up in the mod's `original\` folder, and switching **Off** puts them back.
+
+### Question Studio build (updated 2026-12-16)
+The Question Studio that comes with the Mod Manager (`ModManager-Setup\studio\...\BuzzQuestionStudio.exe`) adds:
+- **Tools from mods:** a mod whose `mod.json` has a `"studioTool"` section gets its own entry in Studio's `···` menu while it is on. Studio runs the mod's own Python script from the mod's folder (used by **ModPack Builder for RPCS3/PS3**), so no new Studio is needed per tool.
+- The Studio parts of **Big Packs** and **PKG Option for Build Pack**.
+
+Run `Install-ModManager.bat` again to update Question Studio (your mods are kept). Each change is a separate patch in `for-developers\studio-patch\mods\`.
 
 ### How to Install
 
@@ -157,6 +168,9 @@ The 8 buffers are doubled to **768 KB** each (6 MB instead of 3 MB): one 4-byte 
 2. With the game closed, switch it **On**. It replaces `game\BuzzQuizWorldRecomp.exe` and `game\game-build.json` with the patched copies (originals backed up).
 3. Switch **Off** to restore the original runtime. If the recomp runtime is updated, the mod refuses to switch on until it is remade for the new version.
 
+#### RPCS3 / PS3
+`mod.json` also describes the change as an EBOOT patch (`lis r0,6` → `lis r0,0xC` at `0x269D20`, the instruction the exe's value comes from). **ModPack Builder for RPCS3/PS3** puts the patched program inside its PKG as `USRDIR/EBOOT.BIN`, so no separate patch file is needed. *Not confirmed on RPCS3 yet.* The patched program has a new PPU hash, so other RPCS3 patches made for the original hash stop applying.
+
 ---
 
 ### Multiple Categories + No Repeats (v1.0)
@@ -227,6 +241,70 @@ Improves narration/music editing and adds batch audio export/import in Question 
 
 #### How to Use
 Copy `Refined Media + Import-Export\` into `BuzzPrepare\addons\` and switch it **On** in Mod Manager.
+
+---
+
+### Big Packs (v1.0)
+*Type: Studio Mod · Affects: Question Studio only*
+
+#### What It Does
+Lets one question pack use up to **499 categories** (main + sub) instead of 99, so the game's **whole question set** (about 306 categories) can be imported and rebuilt as **one custom pack** with your own rounds.
+
+The 99 limit is Question Studio's own choice (each custom pack gets a block of 100 category numbers so several packs fit side by side), not the game's: the game uses category numbers up to 999, its own question set already has ~306 categories in one pack, and 500–999 are free for custom packs.
+
+- Importing game questions keeps every category (before, questions past the 99th category were left without one).
+- The Categories window, opening and merging projects, and **Build pack** accept up to 499.
+
+#### How to Use
+1. Copy `Big Packs\` into `BuzzPrepare\addons\` and switch it **On**.
+2. Import the game's questions (e.g. the disc's `PACK0100\GRCPACK0100.PAK`), set up your rounds, and **Build pack** with **category base 500** (the base plus the number of categories must stay under 1000).
+3. Remove other custom packs that use numbers in the same range first, or Studio reports there are no free category numbers.
+
+*A project with more than 99 categories only opens while the mod is on. Test the big pack in the Recomp first: the game has run its own ~306-category pack, but not yet one this size next to it.*
+
+---
+
+### PKG Option for Build Pack (RPCS3/PS3) (v1.0)
+*Type: Studio Mod · Affects: Question Studio only*
+
+#### What It Does
+Adds **Save PKG (RPCS3/PS3)** to **Build pack**, next to *Save .edat copy* and *Install in game*: the pack is also saved as an installable PKG for **RPCS3** or a modded PS3, in the packs folder (e.g. `GRCPACK0110.pkg`).
+
+- The pack is encrypted as a free-license EDAT with the game's own key (the key its official update uses; Studio finds it in the game's `EBOOT.elf` the first time, in about 2 seconds, and remembers it). **No `.rap` file is needed.**
+- Every pack is checked after encryption (hashes, then decrypted again and compared).
+- **Import** in Studio can open these PKGs again while the mod is on.
+
+#### How to Use
+1. Copy `PKG Option for Build Pack (RPCS3-PS3)\` into `BuzzPrepare\addons\` and switch it **On**.
+2. In **Build pack**, tick **Save PKG (RPCS3/PS3)** (the game environment / runtime must be set: the key comes from the game).
+3. RPCS3: **File > Install Packages/Raps/Edats**. Building the same pack number again and installing the new PKG replaces the old one.
+
+*Not confirmed on RPCS3 yet.*
+
+---
+
+### ModPack Builder for RPCS3/PS3 (v0.4)
+*Type: Studio Tool Mod (Python script) · Affects: Question Studio only · Needs Python 3*
+
+#### What It Does
+Packs the game mods you choose into **one installable PKG** for **RPCS3** or a modded PS3 (custom firmware or HEN). Open it from `··· > ModPack Builder for RPCS3/PS3…`, tick the mods, click **Build PKG…** and choose where to save.
+
+- **Script and data mods** (RoundFix, 8-Player Rounds, Multiple Categories + No Repeats, Character Roster Expansion): the mods' files are put into the game update's own archives (`USRDIR\Patched\*.SDAT/*.EDAT`), each decrypted from your copy and encrypted again exactly like the original.
+- **Character Roster Expansion:** graphics go into `GLOBAL.EDAT`; the new **voice packs** go inside the PKG too, split by language into the update's language archives. **Confirmed on RPCS3:** the new characters show and speak from the PKG alone.
+- **Mods that change the game's program** (8P Pie Fight Fix): the patched program goes inside the PKG as `USRDIR/EBOOT.BIN` (a debug SELF: unencrypted, needs no keys; RPCS3 boots those). Each build checks it by reading it back: identical to the game's program except the patched instruction. *Not confirmed on RPCS3 yet.*
+- A README next to the PKG explains how to install it.
+
+#### Requirements
+- **Python 3** (standard library only). Studio asks for `python.exe` if it can't find it.
+- The game prepared with BuzzSetup **including its official update (v1.02)**, and the mods built and switched on in the Mod Manager.
+- In RPCS3 (or on the PS3), the official update must be installed first: the PKG replaces its files. To remove the mods, reinstall the official update.
+
+#### How to Use
+1. Copy `ModPack Builder for RPCS3-PS3\` into `BuzzPrepare\addons\` and switch it **On** (with the updated Question Studio from this Mod Manager package).
+2. In Question Studio, open `··· > ModPack Builder for RPCS3/PS3…`, choose the mods, and click **Build PKG…**.
+3. RPCS3: **File > Install Packages/Raps/Edats** and pick the PKG.
+
+*PS3: a debug SELF only runs on firmware that allows them, and the doubled Pie Fight buffers haven't been checked against a real PS3's memory yet.*
 
 ---
 
