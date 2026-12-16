@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "no-answer-wrong",
+  "name": "No Answer = Wrong Answer",
+  "version": "1.0",
+  "description": "Over the Edge: when nobody answers at all, every player still in loses a life and plays the wrong-answer sequence (red riser, one step closer to the edge). A player on their last life keeps it, so nobody falls for not answering. Right and wrong answers work as in the game. Changes one of the game's own scripts when on; switch it off to put the original back.",
+  "scripts": {
+    "suffix": "noanswer",
+    "archives": [
+      {
+        "path": "disc/PS3_GAME/USRDIR/GAME/GLOBALSCRIPTS.PAK"
+      },
+      {
+        "path": "dev_hdd0/game/{title}/USRDIR/Patched/GLOBALSCRIPTS.SDAT.dec",
+        "optional": true,
+        "needs": "dev_hdd0/game/{title}/USRDIR/Patched/GLOBALSCRIPTS.SDAT"
+      }
+    ],
+    "library": {
+      "entry": "Global/SCRIPTS/buzznoanswer.clu",
+      "source": "lua/buzznoanswer.lua",
+      "global": "BuzzNoAnswer",
+      "hook": "install"
+    },
+    "wrap": [
+      {
+        "entry": "Global/SCRIPTS/eliminatorround.clu"
+      }
+    ]
+  }
+}
