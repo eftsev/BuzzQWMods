@@ -29,7 +29,9 @@
 --      and any text still typing is completed before the answers are judged or withdrawn
 --      (PauseAnswersTeletype + FinishAnswersTeletype); off: the reveal shows the answers at once.
 --      (Hook: AnswerBarSupport, after answerbarsupport.clu, which rebuilds it on every include.)
---    Packs without Generated/RoundFix, and rounds left at the game's own settings, are unchanged.
+--    The six text-only rounds always get the stored plan (text only, unless the pack allows more),
+--    since their own plans take any question once the text-only flag is cleared.
+--    Otherwise packs without Generated/RoundFix, and rounds left at the game's own settings, are unchanged.
 --
 -- Same approach as the VOICE build's port policies (frontend_policy.cpp: pack_gameplan_policy,
 -- round_types_policy, answer_reveal_policy). A Lua error ends the game, so every global is
@@ -80,24 +82,109 @@ local function rounds(game)
     M.parsed[game] = {data = data, list = list}
     return list
 end
--- The current round's settings from the pack, or nil (then the game's own settings apply).
-local function packSettings(round)
-    local list = rounds(M.game)
-    if not list and type(GetCurrentGamePlanName) == 'function' then list = rounds(GetCurrentGamePlanName()) end
-    if not list or round == '' then return nil end
-    if type(GetCurrentRoundInGame) == 'function' then
-        local index = GetCurrentRoundInGame()
-        if type(index) == 'number' then
-            -- 0- or 1-based: take the position whose round type is the one being played.
-            for _, at in ipairs({index + 1, index}) do
-                if list[at] and list[at].type == round then return list[at].flags end
+-- Diagnostics (M.debug): one line per round and per decision, through the game's own debug
+-- outputs (LogStringToFile to BuzzRoundFix_<state>.txt, PrintDebugMessage, print), each in pcall
+-- so a missing or failing output never stops the game.
+M.debug = true
+M.id = string.gsub(tostring(M), '^table: ', '')
+local logName, logReady = 'BuzzRoundFix_' .. string.gsub(M.id, '[^%w]', '') .. '.txt', false
+local function note(...)
+    if not M.debug then return end
+    local parts = {}
+    for i = 1, select('#', ...) do parts[i] = tostring((select(i, ...))) end
+    local line = 'RoundFix[' .. M.id .. '] ' .. table.concat(parts, ' ')
+    if type(LogStringToFile) == 'function' then
+        if not logReady and type(CreateOrClearLogFile) == 'function' then pcall(CreateOrClearLogFile, logName) end
+        logReady = true
+        pcall(LogStringToFile, logName, line .. '\n')
+        if type(FlushLogFile) == 'function' then pcall(FlushLogFile, logName) end
+    end
+    if type(PrintDebugMessage) == 'function' then pcall(PrintDebugMessage, line) end
+    if type(print) == 'function' then pcall(print, line) end
+end
+M.note = note
+local function call(name)
+    local fn = _G and _G[name]
+    if type(fn) ~= 'function' then return nil end
+    local ok, value = pcall(fn)
+    if ok then return value end
+    return nil
+end
+
+-- The entry of a list for the round being played: by position (0- or 1-based), else by type.
+local function entryFor(list, round, index, byPositionOnly)
+    if type(index) == 'number' then
+        for _, at in ipairs({index + 1, index}) do
+            if list[at] and list[at].type == round then return list[at] end
+        end
+    end
+    if byPositionOnly then return nil end
+    for _, entry in ipairs(list) do
+        if entry.type == round then return entry end
+    end
+    return nil
+end
+
+-- Without the launch (the quiz may run with other globals than the menus), find the pack game
+-- from the settings globals: the 2-4 or 5-8 player list whose round at this position is the one
+-- being played; with several, the one as long as the game.
+local function guessGame(round, index)
+    if type(_G) ~= 'table' then return nil end
+    local eightOn = call('AmDoing8PlayerGame')
+    local suffix = (eightOn == true or eightOn == 1) and '8p' or '4p'
+    local count = call('GetNumberOfRoundsInCurrentGame')
+    local matches, names = {}, {}
+    for key, value in pairs(_G) do
+        if type(key) == 'string' and type(value) == 'string' then
+            local game = string.match(key, '^BuzzRoundFix_(p%d+PackGame%w+)$')
+            if game then
+                table.insert(names, game)
+                local list = string.sub(game, -2) == suffix and rounds(game)
+                if list and entryFor(list, round, index, true) then table.insert(matches, game) end
             end
         end
     end
-    for _, entry in ipairs(list) do
-        if entry.type == round then return entry.flags end
+    if table.getn(matches) > 1 and type(count) == 'number' then
+        local same = {}
+        for _, game in ipairs(matches) do
+            if table.getn(rounds(game)) == count then table.insert(same, game) end
+        end
+        if table.getn(same) >= 1 then matches = same end
     end
+    local summary = table.concat({round, tostring(index), tostring(count), suffix, table.concat(names, '/'),
+                                  table.concat(matches, '/')}, ' ')
+    if summary ~= M.lastGuess then
+        M.lastGuess = summary
+        note('guess', 'round=' .. round, 'index=' .. tostring(index), 'count=' .. tostring(count), 'players=' .. suffix,
+             'globals=' .. table.concat(names, '/'), 'matches=' .. table.concat(matches, '/'))
+    end
+    if table.getn(matches) == 1 then return matches[1] end
     return nil
+end
+
+-- The current round's settings from the pack, or nil (then the game's own settings apply).
+local lastNote
+local function packSettings(round)
+    if round == '' then return nil end
+    local index = call('GetCurrentRoundInGame')
+    local game, list = M.game, rounds(M.game)
+    if not list then
+        game = call('GetCurrentGamePlanName')
+        list = rounds(game)
+    end
+    if not list then
+        game = guessGame(round, index)
+        list = rounds(game)
+    end
+    local entry = list and entryFor(list, round, index, false)
+    local flags = entry and entry.flags or nil
+    local summary = table.concat({round, tostring(index), tostring(M.game), tostring(game), tostring(flags)}, ' ')
+    if summary ~= lastNote then
+        lastNote = summary
+        note('settings', 'round=' .. round, 'index=' .. tostring(index), 'launch=' .. tostring(M.game),
+             'game=' .. tostring(game), 'plan=' .. tostring(call('GetCurrentGamePlanName')), 'flags=' .. tostring(flags))
+    end
+    return flags
 end
 M.currentSettings = function()
     local round = currentRound()
@@ -112,13 +199,16 @@ local function installPackGamePlan()
     -- Already ours, or the menu callbacks were loaded again (then wrap the new one).
     if type(launch) ~= 'function' or launch == M.launch then return end
     M.launch = function(context, params, flag)
-        M.game = nil
+        -- Only a launch that names a game replaces the remembered one.
+        if type(params) == 'table' and type(params[2]) == 'string' then M.game = nil end
         if type(params) == 'table' and type(params[2]) == 'string' and string.find(params[2], '^p%d+PackGame') then
             M.game = params[2]
             if params[1] == 'GAMEPLAN_PACK_4P' or params[1] == 'GAMEPLAN_PACK_8P' then
                 params = {'GAMEPLAN_DEFAULT', params[2], params[3]}
             end
         end
+        note('launch', type(params) == 'table' and tostring(params[1]) .. ' ' .. tostring(params[2]) or tostring(params),
+             'game=' .. tostring(M.game))
         return launch(context, params, flag)
     end
     callbacks.SetGameLaunch = M.launch
@@ -167,12 +257,20 @@ local function installQuestionPlans()
     M.planName = function(...)
         local name = planName(...)
         local flags, round = M.currentSettings()
-        if flags and flags % GRADUAL ~= defaults(round) % GRADUAL and type(IncludeScript) == 'function' then
+        -- The text-only rounds' own plans (RoundPlanNonAsset, RoundPlanFinalCountdown) take any
+        -- question from the file; only the text-only flag (cleared above) kept them to text. So
+        -- those rounds always get the stored plan: the pack's kinds, or text as in the game.
+        if textOnly[round] and not flags then flags = defaults(round) end
+        if flags and (textOnly[round] or flags % GRADUAL ~= defaults(round) % GRADUAL)
+           and type(IncludeScript) == 'function' then
             -- Replace only the next include, of this plan, with the stored plan.
             local includeScript = IncludeScript
             IncludeScript = function(script, ...)
                 IncludeScript = includeScript
-                if script == name then return storePlan(flags) end
+                if script == name then
+                    note('plan', 'round=' .. round, 'flags=' .. tostring(flags), 'replaces=' .. tostring(name))
+                    return storePlan(flags)
+                end
                 return includeScript(script, ...)
             end
         end
@@ -197,6 +295,7 @@ local function installAnswerBars()
     bars.PresentAnswers = function(time, style, ...)
         completeReveal()
         local flags, round = M.currentSettings()
+        note('answers', 'round=' .. round, 'flags=' .. tostring(flags), 'time=' .. tostring(time), 'style=' .. tostring(style))
         if flags then
             local gradual = has(flags, GRADUAL)
             if gradual ~= (gradualRounds[round] == true) then
@@ -228,4 +327,11 @@ function M.install()
     installRoundTypes()
     installQuestionPlans()
     installAnswerBars()
+    local state = table.concat({tostring(Menu and Menu.Callbacks and Menu.Callbacks.SetGameLaunch == M.launch),
+        tostring(AddRoundType == M.addRoundType), tostring(GetRoundQuestionPlanScriptName == M.planName),
+        tostring(type(AnswerBarSupport) == 'table' and AnswerBarSupport.buzzRoundFixHooked == true)}, ' ')
+    if state ~= M.lastInstall then
+        M.lastInstall = state
+        note('install', 'launch/roundtypes/plans/answers hooked:', state)
+    end
 end

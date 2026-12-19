@@ -1,4 +1,4 @@
-ROUNDFIX 1.1
+ROUNDFIX 1.2
 ============
 For Buzz! Quiz World Recomp v0.3.27 with Buzz Mod Manager 0.3.
 

@@ -36,11 +36,18 @@ While it is on:
                       slide to their new places: highest score on top, lowest at the bottom.
       Pie Fight       the throw shows the player being hit (the host's throw shots are made for the 4
                       seats of the 4-player stage, so the pie flew towards another player).
-                      Points by finishing place, instead of the game's own:
-                        1st 1000, 2nd 800, 3rd 600, 4th 500, 5th 400, 6th 300, 7th 200, 8th 0.
+                      Points by finishing place, the same as Over the Edge (the game's own tables):
+                        2 players  1000 0
+                        3 players  1000 500 0
+                        4 players  1000 500 250 0
+                        5 players  1000 750 500 250 0
+                        6 players  1000 800 600 400 200 0
+                        7 players  1000 830 660 490 330 160 0
+                        8 players  1000 840 720 580 440 300 160 0
                       The last player knocked out is 2nd, the first one out is last. Players knocked
                       out by the same pie share the better place. If the questions run out before
-                      one player is left, the players still in are placed by lives left.
+                      one player is left, the players still in are placed by lives left (same lives:
+                      all 1st). These points apply in 2 to 4 player games too.
       Eliminator      Buzz stands at his usual spot instead of next to the 4-player stage's last seat.
                       The goo reveal shows the goo (the game's 8-player reveal camera is missing from
                       the stage, so the audience stayed on screen). Each fall gets one of three wide
@@ -48,13 +55,13 @@ While it is on:
       Pass the Bomb   the bomb holder no longer plays a mood animation after answering (the 4-player
                       game doesn't either): it took the body out of step with the bomb, so the bomb
                       floated or clipped. The bomb camera shows the holder's seat with the game's
-                      8-player seat shot. The round has 5 bombs instead of 3 (give the round
-                      enough questions: it also ends when its questions run out).
-    Games with 1 to 4 players are not changed.
+                      8-player seat shot. The round has 3 bombs, as in the game (0.14 had 5;
+                      the count is BuzzEightPlayer.bombs).
+    Games with 1 to 4 players are not changed, except the Pie Fight points.
     Build and install your pack again after changing its rounds.
 
-Status (0.14):
-  Pie Fight points and 5 bombs   new in 0.14, not play-tested yet. After updating, switch the mod off and
+Status (0.16):
+  Pie Fight points               Over the Edge points since 0.16, not play-tested yet. After updating, switch the mod off and
                                  on again in the Mod manager (0.14 changes two more scripts).
   Pass the Bomb   bomb animations fixed (approved in play test).
   Point Stealer   complete (approved after the tenth play test).
