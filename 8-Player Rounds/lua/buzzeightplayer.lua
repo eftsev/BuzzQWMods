@@ -42,12 +42,13 @@
 --    p<N>PackGame8p game (every pack registers p<N>PackGame1p/4p/8p) and GAMEPLAN_PACK_8P;
 --    RoundFix then plays the pack's own 5-8 player round list.
 --    (Hook: Menu.Home.GetPackList, after NAVISLIDERMENU/MENUS/menubranch_home.clu.)
--- 7. Pie Fight points by finishing place (M.piePoints: 1000, 800, 600, 500, 400, 300, 200, 0).
+-- 7. Pie Fight points by finishing place, Over the Edge's tables by number of players (M.piePoints),
+--    in every game with 2 or more players (M.pieAllPlayerCounts).
 --    (Hooks: AllocatePies, DoPieFightInterface, TidyUpAtEndOfPieFight; after piefightround.clu.)
--- 8. Pass the Bomb: M.bombs (5) bombs instead of 3. (After passthebombround.clu.)
+-- 8. Pass the Bomb: M.bombs bombs (3 since 0.15, as the game; was 5). (After passthebombround.clu.)
 --
 -- A Lua error ends the game, so every global is type-checked; when something is missing the
--- game is left unchanged. Nothing changes in 1-4 player games.
+-- game is left unchanged. Nothing changes in 1-4 player games, except the Pie Fight points (7).
 if type(BuzzEightPlayer) == 'table' then return end
 local M = {}
 BuzzEightPlayer = M
@@ -781,7 +782,11 @@ local function installCameras()
     end
 end
 
--- 7. Pie Fight points with 5-8 players: by finishing place, M.piePoints[place].
+-- 7. Pie Fight points by finishing place, as Over the Edge scores (since 0.16):
+--    M.piePoints[number of players][place]. These are the engine's own Over the Edge tables
+--    (EBOOT 0x195664-0x195778, chosen by the number of players; the last player standing gets
+--    1000, at 0x1952e0). With M.pieAllPlayerCounts (on) this is done in 2-4 player games too;
+--    off, only with 5-8 players, as 0.14-0.15.
 --    The game's own award (scoring strategy PieFightPointsBased, in the engine) is given in the
 --    round's last question; the round then shows it in TidyUpAtEndOfPieFight
 --    (UI_AvatarInterface.ShowScoresGainedSequential) and keeps it at CloseIteration. With 5-8
@@ -796,7 +801,16 @@ end
 --      plus the new award, and the question's score (what the panels show) is the new award.
 --    Knock-outs are noted after each throw (DoPieFightInterface): a player with no lives left
 --    (or who left the game) is out at that throw.
-M.piePoints = {1000, 800, 600, 500, 400, 300, 200, 0}
+M.piePoints = {
+    [2] = {1000, 0},
+    [3] = {1000, 500, 0},
+    [4] = {1000, 500, 250, 0},
+    [5] = {1000, 750, 500, 250, 0},
+    [6] = {1000, 800, 600, 400, 200, 0},
+    [7] = {1000, 830, 660, 490, 330, 160, 0},
+    [8] = {1000, 840, 720, 580, 440, 300, 160, 0},
+}
+M.pieAllPlayerCounts = true
 local function lives(c)
     if type(GetContestantNumberOfLives) ~= 'function' then return 0 end
     return tonumber(GetContestantNumberOfLives(c)) or 0
@@ -849,8 +863,10 @@ function M.pieAward()
     if type(set) ~= 'function' or type(total) ~= 'function' then return end
     M.pieTrack()
     local places, start = M.piePlaces(), (M.pie and M.pie.start) or {}
-    for c = 1, players() do
-        local want = M.piePoints[places[c]] or 0
+    local n = players()
+    local points = M.piePoints[n] or M.piePoints[8]
+    for c = 1, n do
+        local want = points[places[c]] or 0
         local given
         if start[c] ~= nil then
             given = num(total(c)) - start[c]
@@ -893,7 +909,8 @@ local function installPieFight()
         local tidyUp = TidyUpAtEndOfPieFight
         M.pieTidyUp = function(...)
             local ui = UI_AvatarInterface
-            if not eight() or type(ui) ~= 'table' or type(ui.ShowScoresGainedSequential) ~= 'function' then
+            if not (eight() or M.pieAllPlayerCounts) or type(ui) ~= 'table'
+               or type(ui.ShowScoresGainedSequential) ~= 'function' then
                 M.pie = nil
                 return tidyUp(...)
             end
@@ -917,7 +934,7 @@ end
 --    round's own script (passthebombround.clu) is loaded; that script's wrapper then calls
 --    install(), which raises it. The round ends after NumberOfBombsInRound explosions (or when the
 --    round's questions run out), and Buzz's "last bomb" line plays before the last one.
-M.bombs = 5
+M.bombs = 3
 local function installBombCount()
     if not eight() or NumberOfBombsInRound ~= 3 or BombsPlayed ~= 0 then return end
     if type(GetCurrentRoundName) == 'function' then

@@ -11,8 +11,8 @@ A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World 
 3. [Included Mods](#3-included-mods)
    - *Game + Question Studio Mods*
      - [Character Roster Expansion (v1.0)](#character-roster-expansion-v10)
-     - [RoundFix (v1.1)](#roundfix-v11)
-     - [8-Player Rounds (v0.14)](#8-player-rounds-v014)
+     - [RoundFix (v1.2)](#roundfix-v12)
+     - [8-Player Rounds (v0.16)](#8-player-rounds-v016)
      - [8P Pie Fight Fix (v1.0)](#8p-pie-fight-fix-v10)
      - [Multiple Categories + No Repeats (v1.0)](#multiple-categories--no-repeats-v10)
      - [No Answer = Wrong Answer (v1.0)](#no-answer--wrong-answer-v10)
@@ -103,7 +103,7 @@ Your own copies (extracted JB folder or decrypted `.iso`) of:
 
 ---
 
-### RoundFix (v1.1)
+### RoundFix (v1.2)
 *Type: Script + Studio Mod · Affects: Question Studio & Game*
 
 #### What It Does
@@ -117,6 +117,7 @@ Fixes custom pack round selection and adds per-round gameplay options:
 - **Game:**
   - Custom packs play **your own round list in your exact order** with each round's settings, instead of falling back to the fixed four-round *Point Builder* plan.
   - Allows every round type to be played with **2 or more players**.
+  - *v1.2:* Text-only rounds (*Pass the Bomb*, *Pie Fight*, *Eliminator*, *On the Spot*, *Boiling Point*, *Final Countdown*) stay text-only unless you allow other kinds. In v1.1 they could ask pictures, music or video. Round settings are now found even when the game doesn't pass the pack game on to the rounds (in v1.1 every round's question kinds and gradual answers could be ignored). v1.2 also writes diagnostics through the game's debug log functions. Not play-tested yet.
 
 #### How to Use
 1. Copy `RoundFix\` into `BuzzPrepare\addons\` and switch **RoundFix** **On**.
@@ -127,22 +128,22 @@ Fixes custom pack round selection and adds per-round gameplay options:
 
 ---
 
-### 8-Player Rounds (v0.14)
+### 8-Player Rounds (v0.16)
 *Type: Script + Studio Mod · Affects: Question Studio & Game · **Requires RoundFix On***
 
 #### What It Does
-Enables **Pass the Bomb**, **Pie Fight**, **Point Stealer**, and **Eliminator** for **5 to 8 player** games. Games with 2 to 4 players are unchanged.
+Enables **Pass the Bomb**, **Pie Fight**, **Point Stealer**, and **Eliminator** for **5 to 8 player** games. Games with 2 to 4 players are unchanged, except the Pie Fight points.
 
 - **Question Studio:** Adds **Pass the Bomb** to the **5 to 8 players** round list (giving all 11 round types when used with RoundFix).
 - **Game (5–8 players only):**
   - **Quiz Pack Game menu:** Choosing a pack asks **2 to 4 players** or **5 to 8 players** (instead of always launching a 2–4 player game).
   - **Point Stealer** *(complete)*: Uses the 8-player question layout, adapts victim selection to riser lights (other players with >0 points light up white one at a time; press the red buzzer when your target's light is on; stealer stands on green and the chosen victim flashes red), awards/deducts 300 points (never below 0), displays localized *Win 300* / *Lose 300* tabs, plays post-steal host commentary, and re-sorts score panels.
-  - **Pie Fight:** Throw camera shows the targeted player being hit instead of firing toward the 4-player seats. Points by finishing place: **1000 / 800 / 600 / 500 / 400 / 300 / 200 / 0** (new in v0.14; players out on the same pie share the better place).
+  - **Pie Fight:** Throw camera shows the targeted player being hit instead of firing toward the 4-player seats. Points by finishing place, **the same as Over the Edge** (the game's own tables; v0.16, with **2 to 8 players**): 2p 1000/0 · 3p 1000/500/0 · 4p 1000/500/250/0 · 5p 1000/750/500/250/0 · 6p 1000/800/600/400/200/0 · 7p 1000/830/660/490/330/160/0 · 8p 1000/840/720/580/440/300/160/0. Players out on the same pie share the better place.
   - **Eliminator** *(ready)*: Places Buzz in his normal spot, fixes the missing goo-reveal camera, and alternates between 3 wide 8-player fall shots.
-  - **Pass the Bomb:** Plays with 8-player seat camera shots, and the bomb holder's animations stay in step with the bomb (fixed in v0.13). **5 bombs** instead of 3 (new in v0.14; give the round enough questions, it ends early when they run out, at most 30).
+  - **Pass the Bomb:** Plays with 8-player seat camera shots, and the bomb holder's animations stay in step with the bomb (fixed in v0.13). **3 bombs**, as in the game (v0.14 had 5; back to 3 in v0.15).
 
-#### Known Issues (v0.14)
-- **Pie Fight points and 5 bombs** (v0.14) are not play-tested yet. When updating from v0.13, switch the mod **Off and On** again (v0.14 wraps two more scripts).
+#### Known Issues (v0.16)
+- **Pie Fight points** (Over the Edge scoring, v0.16) are not play-tested yet. When updating from v0.13, switch the mod **Off and On** again (v0.14 wraps two more scripts).
 - **Pie Fight:** With 8 players it freezes the game (around the 11th pie) **unless [8P Pie Fight Fix](#8p-pie-fight-fix-v10) is On**. The cause is a buffer size in the game itself, not this mod's scripts.
 - **Rounds skipped:** Rounds after the first were sometimes skipped in a test pack, most likely because the pack ran out of questions. Give your pack enough questions (some rounds ask up to 30). Not confirmed yet.
 

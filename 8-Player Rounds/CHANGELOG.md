@@ -7,6 +7,39 @@ only in a 5 to 8 player game. With the mod off, Studio and the game's scripts ar
 **Needs RoundFix on.** RoundFix makes a pack play its own round list, and that list is how these rounds reach a 5 to 8
 player game. The Mod Manager has no way to require another mod, so this is in the README.
 
+## 0.16 (2026-12-20)
+
+### Changed: Pie Fight scores like Over the Edge, in every game
+
+The Pie Fight award by place now uses the engine's own **Over the Edge** tables, chosen by the number of players. The
+last player standing gets 1000 and the first one out gets 0:
+
+| players | 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 1000 | 0 | | | | | | |
+| 3 | 1000 | 500 | 0 | | | | | |
+| 4 | 1000 | 500 | 250 | 0 | | | | |
+| 5 | 1000 | 750 | 500 | 250 | 0 | | | |
+| 6 | 1000 | 800 | 600 | 400 | 200 | 0 | | |
+| 7 | 1000 | 830 | 660 | 490 | 330 | 160 | 0 | |
+| 8 | 1000 | 840 | 720 | 580 | 440 | 300 | 160 | 0 |
+
+- Where the values come from: Eliminator scoring strategy, EBOOT 0x195664-0x195778 (a switch on the number of
+  players) and the survivor's 1000 at 0x1952e0.
+- Places are worked out as in 0.14: players still in first (all of them 1st, as in Over the Edge, when they have
+  the same lives), then the knocked-out players, last out first; players out on the same throw share the better place.
+- **Now also in 2-4 player games** (`BuzzEightPlayer.pieAllPlayerCounts`, on). The game's own 2-4 player award was
+  1000 for the players still in, 500 and 250 for the last two knocked out, 0 for the rest. Set it to false for the
+  0.14 behaviour (5-8 only).
+- Tested with Lua 5.1 stand-ins (4 and 8 players, a shared place, two survivors). Not play-tested yet.
+
+## 0.15 (2026-12-20)
+
+### Changed: Pass the Bomb back to 3 bombs
+
+At the user's request, `BuzzEightPlayer.bombs` is 3 again, the game's own count, so the hook leaves the round as it is.
+The hook stays, so the count can be changed again in one place.
+
 ## 0.14 (2026-12-17)
 
 ### Changed: Pie Fight points by place, and 5 bombs in Pass the Bomb (5 to 8 players only)

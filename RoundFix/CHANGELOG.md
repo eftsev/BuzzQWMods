@@ -4,6 +4,35 @@ Mod for Buzz! Quiz World Recomp **v0.3.27** (revision 5935311), from my copy of 
 It has a **Question Studio** part and a **game** part. Everything below happens only while the mod is **on**. With
 it off, Studio and the game's scripts are as released, byte for byte.
 
+## 1.2 (2026-12-19)
+
+### Fixed: text-only rounds asked pictures, music and video
+
+- **Problem:** Pass the Bomb, Pie Fight, Eliminator, On the Spot, Boiling Point and Final Countdown kept to text questions
+  only through `AddRoundType`'s text-only flag (argument 17). Their own question plans (`RoundPlanNonAsset`,
+  `RoundPlanFinalCountdown`) are a plain `QUORDER_QUESTIONFILEITERATE`, which takes any question. 1.1 cleared the flag
+  for every pack but only swapped in its own plan when a round's kinds differed from the defaults. So a text-only
+  round left at its defaults (or in a pack without `Generated/RoundFix`) asked any kind of question.
+- **Fix:** these six rounds now always get the stored plan: the kinds the pack allows, or text only, as in the game.
+  Other rounds are unchanged.
+
+### Changed
+
+- The pack game is remembered until a launch names another game. A `SetGameLaunch` call without a game name no
+  longer forgets it, which would have dropped the round settings (question kinds and gradual answers) for the rest
+  of the match.
+- **The pack game is also found without the launch.** In play, every round's settings were ignored, gradual answers
+  too, in 2-4 and 5-8 player games. The likely cause: the quiz runs with other Lua globals than the menus, so the
+  game remembered from `SetGameLaunch` is gone when the rounds ask for it. Now, when it is unknown, the settings come
+  from the `BuzzRoundFix_p<N>PackGame4p/8p` global for the player count whose round at the current position
+  (`GetCurrentRoundInGame`) is the round being played; with several, the one as long as the game
+  (`GetNumberOfRoundsInCurrentGame`).
+- **Diagnostics** (`M.debug`, on for now): one line per round and per decision (install, launch, which game, flags,
+  plan swap, answer reveal), sent to the game's own debug outputs: `LogStringToFile` (`BuzzRoundFix_<state>.txt`),
+  `PrintDebugMessage` and `print`, each in `pcall`.
+- Tested with Lua 5.1 stand-ins: plans per round with and without a pack, launches, the gradual answers on, off
+  and untouched, and a fresh state with no launch (2-4 and 5-8). Not play-tested yet.
+
 ## 1.1 (2026-12-14)
 
 ### Why
