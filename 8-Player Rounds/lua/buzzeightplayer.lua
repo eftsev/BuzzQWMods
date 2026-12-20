@@ -8,8 +8,9 @@
 -- what is missing is fixed here, only while AmDoing8PlayerGame() is true:
 --
 -- 1. Question screen. QuestionTabSupport has 4-player and 8-player layouts. The rounds the game
---    plays with 8 players pick the _8UP one themselves; Point Stealer always asks for _4UP. In an
---    8-player game SetInFullMode_4UP / SetInClockMode_4UP use the _8UP layouts.
+--    plays with 8 players pick the _8UP one themselves; Point Stealer always asks for _4UP. While the
+--    8-player screens are in use (more than 4 players, see eightScreens) SetInFullMode_4UP /
+--    SetInClockMode_4UP use the _8UP layouts; a 5-8 game with 2-4 players keeps the _4UP ones.
 --    (Hook: after questiontabsupport.clu, which builds QuestionTabSupport.)
 -- 2. Point Stealer: the stealer picks a victim with the colour button of the victim's floor light
 --    (AllowActiveContestantToSelectAnotherContestant), and there are only 4 colours (seats 1-3
@@ -59,6 +60,16 @@ local function eight()
     return on == true or on == 1
 end
 M.eight = eight
+-- The 8-player screens (Use8PlayerSuite, the _8UP question tab) are in use only with more than 4
+-- players: the game picks the screen suite by GetNumberOfContestantsCurrentlyPlayingIncludingLeftPlayers
+-- (QuizSupportCode, QuizSupportCode_RoundChoice), even in a 5-8 player game. A 5-8 game started
+-- with 2-4 players uses the 4-player screens; the stage stays the 8-player one, so cameras, risers
+-- and seats still go by eight().
+local function eightScreens()
+    if not eight() or type(GetNumberOfContestantsCurrentlyPlayingIncludingLeftPlayers) ~= 'function' then return false end
+    return (tonumber(GetNumberOfContestantsCurrentlyPlayingIncludingLeftPlayers()) or 0) > 4
+end
+M.eightScreens = eightScreens
 
 -- 1. Question screen layouts.
 local function installQuestionTabs()
@@ -68,7 +79,7 @@ local function installQuestionTabs()
         local four, wide = tabs[pair[1]], tabs[pair[2]]
         if type(four) == 'function' and type(wide) == 'function' then
             tabs[pair[1]] = function(...)
-                if eight() then return wide(...) end
+                if eightScreens() then return wide(...) end
                 return four(...)
             end
         end
@@ -464,7 +475,7 @@ local function installStealSequence()
     if type(ui) ~= 'table' or type(ui.DoStealingSequence) ~= 'function' or ui.DoStealingSequence == M.stealSequence then return end
     local sequence = ui.DoStealingSequence
     M.stealSequence = function(thief, victim, ...)
-        if not eight() then return sequence(thief, victim, ...) end
+        if not eightScreens() then return sequence(thief, victim, ...) end
         if M.twoTabSequence(thief, victim) then return end
         withTabMove(thief, victim, sequence, thief, victim, ...)
     end
