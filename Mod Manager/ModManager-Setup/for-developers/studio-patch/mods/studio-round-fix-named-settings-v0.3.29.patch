@@ -1,0 +1,82 @@
+From b7cb6226a4fa253b333e11015cee42e22bf461ca Mon Sep 17 00:00:00 2001
+From: eftsev <eftsev@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 18:22:45 +0200
+Subject: [PATCH] studio-round-fix: round settings as named texts the quiz can
+ read
+
+---
+ studio/src/pack_builder.cpp   | 19 +++++++++++++++----
+ studio/tests/builder_test.cpp | 12 ++++++++++++
+ 2 files changed, 27 insertions(+), 4 deletions(-)
+
+diff --git a/studio/src/pack_builder.cpp b/studio/src/pack_builder.cpp
+index 77f5884..29498c0 100644
+--- a/studio/src/pack_builder.cpp
++++ b/studio/src/pack_builder.cpp
+@@ -315,6 +315,13 @@ QVector<Call> roundSetup(int number, const QString &dir, const QMap<QString, QSt
+         }
+     return calls;
+ }
++// Mod round-fix: "Type=flags,Type=flags,..." for one game mode, the rounds in order.
++QString roundFixLine(const RoundPlans &plans, const QString &mode) {
++    QStringList rounds;
++    for (const auto &round : plans[mode])
++        rounds << QStringLiteral("%1=%2").arg(round.type).arg(roundSettings(round));
++    return rounds.join(',');
++}
+ // Mod round-fix: one global per multiplayer game, BuzzRoundFix_<game> = "Type=flags,Type=flags,...",
+ // the game's rounds in order with their RoundSetting flags. The RoundFix game mod reads it when a
+ // round starts; without the mod it is an unused global. Pack scripts are bytecode, and script()
+@@ -324,11 +331,8 @@ QByteArray roundFixSettings(const QMap<QString, QString> &games, const RoundPlan
+     p.vararg = 2;
+     p.stack = 2;
+     for (const auto &mode : {QString("4p"), QString("8p")}) {
+-        QStringList rounds;
+-        for (const auto &round : plans[mode])
+-            rounds << QStringLiteral("%1=%2").arg(round.type).arg(roundSettings(round));
+         const auto k = int(p.constants.size());
+-        p.constants << QVariant(rounds.join(',')) << QVariant("BuzzRoundFix_" + games[mode]);
++        p.constants << QVariant(roundFixLine(plans, mode)) << QVariant("BuzzRoundFix_" + games[mode]);
+         p.code << quint32(1 | (0 << 6) | (k << 14))        // LOADK r0, settings
+                << quint32(7 | (0 << 6) | ((k + 1) << 14)); // SETGLOBAL r0, name
+     }
+@@ -1222,6 +1226,13 @@ BuildResult buildPack(const BuildRequest &request, const Progress &progress,
+             {games["4p"], request.document.title},
+             {games["8p"], request.document.title}};
+         extra << ownTexts;
++        // Mod round-fix: the round settings again as named texts. The game runs each scene (menus,
++        // quiz) in its own Lua state, and only the menus include the pack's scripts, so the quiz
++        // reads these (Text.GetTextFromNamedString) instead of the BuzzRoundFix_<game> globals.
++        if (request.roundSettings)
++            for (const auto &mode : {QString("4p"), QString("8p")})
++                if (const auto line = roundFixLine(request.document.roundPlans(), mode); !line.isEmpty())
++                    extra << qMakePair("BuzzRoundFix_" + games[mode], line);
+         for (const auto &item : extra) {
+             const auto hash = qint32(crc32(item.first.toUtf8()) ^ 0xffffffffu ^ 0xfabcdef7u);
+             if (hashes.contains(hash))
+diff --git a/studio/tests/builder_test.cpp b/studio/tests/builder_test.cpp
+index 4d22b3c..f954bd9 100644
+--- a/studio/tests/builder_test.cpp
++++ b/studio/tests/builder_test.cpp
+@@ -2561,6 +2561,18 @@ class BuilderTest final : public QObject {
+         QCOMPARE(globals.first(), QString("PassTheBomb=9,Eliminator=17,PointBuilder=15"));
+         QVERIFY(globals.firstKey().startsWith("BuzzRoundFix_p") && globals.firstKey().endsWith("PackGame4p"));
+         QCOMPARE(globals.last(), QString("PieFight=2"));
++        // The same settings as named texts, which the quiz scene's Lua state can read.
++        const QString named = "ENG/NAMEDTEXT/default";
++        const auto texts = studio::decodeHuffman(archive.read(named + ".hdr"), archive.read(named + ".hst"));
++        QMap<qint32, int> index;
++        for (const auto &line : QString::fromUtf8(archive.read(named + ".ndx")).remove(QChar(0xfeff)).split('\n'))
++            if (!line.trimmed().isEmpty())
++                index[line.simplified().section(' ', 0, 0).toInt()] = line.simplified().section(' ', 1, 1).toInt();
++        for (auto it = globals.cbegin(); it != globals.cend(); ++it) {
++            const auto hash = qint32(crc32(it.key().toUtf8()) ^ 0xffffffffu ^ 0xfabcdef7u);
++            QVERIFY2(index.contains(hash), qPrintable(it.key()));
++            QCOMPARE(texts.value(index[hash] - 1), it.value());
++        }
+     }
+     // With the mod off the further categories are kept in the project but not built.
+     void ignoresFurtherCategoriesWhileTheModIsOff() {
+-- 
+2.55.0.windows.5
+
