@@ -1,4 +1,4 @@
-8-PLAYER ROUNDS 0.14
+8-PLAYER ROUNDS 0.17
 ===================
 For Buzz! Quiz World Recomp v0.3.27 with Buzz Mod Manager 0.3.1. NEEDS THE ROUNDFIX MOD ON.
 
@@ -60,7 +60,9 @@ While it is on:
     Games with 1 to 4 players are not changed, except the Pie Fight points.
     Build and install your pack again after changing its rounds.
 
-Status (0.16):
+Status (0.17):
+  Question screen  a 5-8 player game started with 2-4 players keeps the 4-player question tab (0.17;
+                   before, the question and "select round" text were missing). Play-tested.
   Pie Fight points               Over the Edge points since 0.16, not play-tested yet. After updating, switch the mod off and
                                  on again in the Mod manager (0.14 changes two more scripts).
   Pass the Bomb   bomb animations fixed (approved in play test).

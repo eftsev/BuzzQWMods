@@ -7,6 +7,24 @@ only in a 5 to 8 player game. With the mod off, Studio and the game's scripts ar
 **Needs RoundFix on.** RoundFix makes a pack play its own round list, and that list is how these rounds reach a 5 to 8
 player game. The Mod Manager has no way to require another mod, so this is in the README.
 
+## 0.17 (2026-12-20)
+
+### Fixed: no question text with 2-4 players in a 5-8 player game
+
+- **Reported:** a 5-8 player game started with only 2, 3 or 4 players showed no text in the top block: no question
+  and no "select round" line. Answers, categories and sound were fine. 5-8 players and 2-4 player games were fine.
+- **Cause:** the game picks its screen suite by the number of players
+  (`GetNumberOfContestantsCurrentlyPlayingIncludingLeftPlayers() > 4` in QuizSupportCode and
+  QuizSupportCode_RoundChoice), so a 5-8 game with 2-4 players uses the 4-player screens. The question tab hook
+  switched `SetInFullMode_4UP` / `SetInClockMode_4UP` to the 8-player layouts whenever the game was a 5-8 game
+  (`AmDoing8PlayerGame`), so the text went to a tab those screens don't show.
+- **Fix:** `eightScreens()`: the 8-player layouts only with more than 4 players, the game's own rule. Point
+  Stealer's score-panel sequence (`UI_AvatarInterface.DoStealingSequence`) uses the same check, as it is made for the
+  8-player screens. Cameras, risers, seat lights, bombs and pies still go by the game type: the stage stays the
+  8-player one.
+- Tested with Lua 5.1 stand-ins (5-8 game with 3, 4, 5 and 8 players; 2-4 game). **Play-tested 2026-12-20:** a 5-8
+  game with 2-4 players and one with 5 players both show the question and "select round" text.
+
 ## 0.16 (2026-12-20)
 
 ### Changed: Pie Fight scores like Over the Edge, in every game
