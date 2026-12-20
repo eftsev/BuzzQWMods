@@ -1,4 +1,4 @@
-ROUNDFIX 1.2
+ROUNDFIX 1.3
 ============
 For Buzz! Quiz World Recomp v0.3.27 with Buzz Mod Manager 0.3.
 
@@ -7,6 +7,9 @@ is already installed, run Install-ModManager.bat from this package again first (
 and keeps your mods). Then copy this whole folder into BuzzPrepare\addons\ so it becomes
     BuzzPrepare\addons\RoundFix\mod.json
 Then open Question Studio > ... > Mod manager... and switch "RoundFix" on.
+
+Updating from 1.2 or older: build your packs again with the new Question Studio. Older builds have no
+round settings the quiz can read, so they play with the game's own settings.
 
 While it is on:
   - Question Studio: the round setup (Build pack, step 1, or ... > Round plans...) offers all 11 round types:

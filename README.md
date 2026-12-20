@@ -11,7 +11,7 @@ A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World 
 3. [Included Mods](#3-included-mods)
    - *Game + Question Studio Mods*
      - [Character Roster Expansion (v1.0)](#character-roster-expansion-v10)
-     - [RoundFix (v1.2)](#roundfix-v12)
+     - [RoundFix (v1.3)](#roundfix-v13)
      - [8-Player Rounds (v0.16)](#8-player-rounds-v016)
      - [8P Pie Fight Fix (v1.0)](#8p-pie-fight-fix-v10)
      - [Multiple Categories + No Repeats (v1.0)](#multiple-categories--no-repeats-v10)
@@ -103,7 +103,7 @@ Your own copies (extracted JB folder or decrypted `.iso`) of:
 
 ---
 
-### RoundFix (v1.2)
+### RoundFix (v1.3)
 *Type: Script + Studio Mod · Affects: Question Studio & Game*
 
 #### What It Does
@@ -117,7 +117,8 @@ Fixes custom pack round selection and adds per-round gameplay options:
 - **Game:**
   - Custom packs play **your own round list in your exact order** with each round's settings, instead of falling back to the fixed four-round *Point Builder* plan.
   - Allows every round type to be played with **2 or more players**.
-  - *v1.2:* Text-only rounds (*Pass the Bomb*, *Pie Fight*, *Eliminator*, *On the Spot*, *Boiling Point*, *Final Countdown*) stay text-only unless you allow other kinds. In v1.1 they could ask pictures, music or video. Round settings are now found even when the game doesn't pass the pack game on to the rounds (in v1.1 every round's question kinds and gradual answers could be ignored). v1.2 also writes diagnostics through the game's debug log functions. Not play-tested yet.
+  - *v1.3:* **The round settings now really apply in game.** The game runs the menus and the quiz in separate Lua states, so in v1.0–v1.2 the pack's settings never reached the rounds (every round played with the game's defaults). Question Studio now also writes them into the pack's text table, which the quiz can read. Play-tested. **Rebuild your packs** with the new Question Studio (Mod Manager package) after updating.
+  - *v1.2:* Text-only rounds (*Pass the Bomb*, *Pie Fight*, *Eliminator*, *On the Spot*, *Boiling Point*, *Final Countdown*) stay text-only unless you allow other kinds.
 
 #### How to Use
 1. Copy `RoundFix\` into `BuzzPrepare\addons\` and switch **RoundFix** **On**.

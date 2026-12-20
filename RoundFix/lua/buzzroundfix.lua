@@ -65,6 +65,7 @@ M.parsed = {}
 local function rounds(game)
     if type(game) ~= 'string' or type(_G) ~= 'table' then return nil end
     local data = _G['BuzzRoundFix_' .. game]
+    if type(data) ~= 'string' then data = M.namedSettings(game) end
     if type(data) ~= 'string' then return nil end
     local cached = M.parsed[game]
     if cached and cached.data == data then return cached.list end
@@ -85,7 +86,7 @@ end
 -- Diagnostics (M.debug): one line per round and per decision, through the game's own debug
 -- outputs (LogStringToFile to BuzzRoundFix_<state>.txt, PrintDebugMessage, print), each in pcall
 -- so a missing or failing output never stops the game.
-M.debug = true
+M.debug = false
 M.id = string.gsub(tostring(M), '^table: ', '')
 local logName, logReady = 'BuzzRoundFix_' .. string.gsub(M.id, '[^%w]', '') .. '.txt', false
 local function note(...)
@@ -125,6 +126,55 @@ local function entryFor(list, round, index, byPositionOnly)
     return nil
 end
 
+-- The game runs each scene (menus, quiz) in its own Lua state. Only the menus include the pack's
+-- scripts, so in the quiz neither the launch (M.game) nor the BuzzRoundFix_<game> globals exist.
+-- Question Studio (1.3 builds) also writes each game's settings as a named text with the same key,
+-- and the game's text table is engine-side: every scene can read it.
+function M.namedSettings(game)
+    if type(Text) ~= 'table' or type(Text.GetTextFromNamedString) ~= 'function' then return nil end
+    local ok, value = pcall(Text.GetTextFromNamedString, 'BuzzRoundFix_' .. game)
+    -- A missing key gives no text or a placeholder: only "Type=flags,..." counts.
+    if ok and type(value) == 'string' and string.find(value, '^%a+=%d+') then return value end
+    return nil
+end
+-- The pack being played, from the round's question files: the pack builder names them p<N>_<name>.
+local function packNumber()
+    if type(_G) ~= 'table' then return nil end
+    for _, pair in ipairs({{'GetCurrentRoundPackageCount', 'GetCurrentRoundPackageInfo'},
+                           {'GetNextRoundPackageCount', 'GetNextRoundPackageInfo'}}) do
+        local count, info = _G[pair[1]], _G[pair[2]]
+        if type(count) == 'function' and type(info) == 'function' then
+            local ok, n = pcall(count)
+            if ok and type(n) == 'number' then
+                for i = 1, n do
+                    local got = {pcall(info, i)}
+                    if got[1] then
+                        for j = 2, table.getn(got) do
+                            local number = type(got[j]) == 'string' and string.match(got[j], '^[pP](%d+)_')
+                            if number then return tonumber(number), got[j] end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return nil
+end
+local function packGame()
+    local number, file = packNumber()
+    if not number then
+        if M.lastPack ~= 'none' then M.lastPack = 'none'; note('pack', 'no p<N>_ round file found') end
+        return nil
+    end
+    local eightOn = call('AmDoing8PlayerGame')
+    local game = 'p' .. number .. 'PackGame' .. ((eightOn == true or eightOn == 1) and '8p' or '4p')
+    if M.lastPack ~= game then
+        M.lastPack = game
+        note('pack', 'file=' .. tostring(file), 'game=' .. game, 'named=' .. tostring(M.namedSettings(game)))
+    end
+    return game
+end
+
 -- Without the launch (the quiz may run with other globals than the menus), find the pack game
 -- from the settings globals: the 2-4 or 5-8 player list whose round at this position is the one
 -- being played; with several, the one as long as the game.
@@ -162,6 +212,31 @@ local function guessGame(round, index)
     return nil
 end
 
+-- Last resort, when the round's files are not known yet: the pack games whose named settings
+-- exist (pack numbers 101-999, read once per Lua state), and of those the one whose round at this
+-- position is the one being played.
+function M.guessNamed(round, index)
+    local eightOn = call('AmDoing8PlayerGame')
+    local suffix = (eightOn == true or eightOn == 1) and '8p' or '4p'
+    M.namedGames = M.namedGames or {}
+    if not M.namedGames[suffix] then
+        local found = {}
+        for number = 101, 999 do
+            local game = 'p' .. number .. 'PackGame' .. suffix
+            if M.namedSettings(game) then table.insert(found, game) end
+        end
+        M.namedGames[suffix] = found
+        note('named', suffix, 'games=' .. table.concat(found, '/'))
+    end
+    local matches = {}
+    for _, game in ipairs(M.namedGames[suffix]) do
+        local list = rounds(game)
+        if list and entryFor(list, round, index, true) then table.insert(matches, game) end
+    end
+    if table.getn(matches) == 1 then return matches[1] end
+    return nil
+end
+
 -- The current round's settings from the pack, or nil (then the game's own settings apply).
 local lastNote
 local function packSettings(round)
@@ -173,7 +248,15 @@ local function packSettings(round)
         list = rounds(game)
     end
     if not list then
+        game = packGame()
+        list = rounds(game)
+    end
+    if not list then
         game = guessGame(round, index)
+        list = rounds(game)
+    end
+    if not list then
+        game = M.guessNamed(round, index)
         list = rounds(game)
     end
     local entry = list and entryFor(list, round, index, false)

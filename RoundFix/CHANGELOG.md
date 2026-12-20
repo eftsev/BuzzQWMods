@@ -4,6 +4,32 @@ Mod for Buzz! Quiz World Recomp **v0.3.27** (revision 5935311), from my copy of 
 It has a **Question Studio** part and a **game** part. Everything below happens only while the mod is **on**. With
 it off, Studio and the game's scripts are as released, byte for byte.
 
+## 1.3 (2026-12-20)
+
+### Fixed: the round settings never reached the rounds
+
+- **Found in the game log** (`buzz-game.log`, 1.2's diagnostics): every round said `launch=nil`, `globals=` (none)
+  and `flags=nil`, so every round played with the game's own settings (question kinds and gradual answers), in 2-4
+  and 5-8 player games. 1.0 to 1.2 all had this problem.
+- **Cause:** the game runs each scene (menus, then the quiz) in a new Lua state. Only the menus include the pack's
+  scripts, which set the `BuzzRoundFix_<game>` globals, and only the menus see the launch. In the quiz state neither
+  exists. (Lua 5.1 stand-in tests ran everything in one state, so they passed.)
+- **Fix, Studio:** the pack builder also writes each game's settings as a **named text** with the same key,
+  `BuzzRoundFix_p<N>PackGame4p/8p` = `Type=flags,...`. The game's text table is engine-side, so every scene can
+  read it (the quiz shows the pack's category names from the same table).
+- **Fix, game:** in the quiz state RoundFix finds the pack from the round's question files
+  (`GetCurrentRoundPackageInfo`, then `GetNextRoundPackageInfo`; the builder names them `p<N>_...`), picks 4p or 8p
+  with `AmDoing8PlayerGame`, and reads the settings with `Text.GetTextFromNamedString`. Last resort: the named
+  settings of packs 101-999 whose round at this position is the one being played (only one may match).
+  The launch and the globals are still used first where they exist (menus).
+- **Packs must be built again** with this Studio: a pack built before has no named settings and keeps playing with
+  the game's own settings.
+- Diagnostics (`M.debug`) are off again; set it to true for log lines such as `pack file=... game=... named=...`.
+- Tested with Lua 5.1 stand-ins of the quiz state (no launch, no globals): every flag combination, 2-4 and 5-8,
+  round files known or not, packs built before 1.3, a missing text key. Studio builder test reads the named texts
+  back from a built pack. **Play-tested 2026-12-20**: every round of an 8-player game read its pack settings
+  (`pack file=p112_... game=p112PackGame8p`, `flags=15`, `flags=31`, ...), and the user confirmed the rounds followed them.
+
 ## 1.2 (2026-12-19)
 
 ### Fixed: text-only rounds asked pictures, music and video
