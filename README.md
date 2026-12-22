@@ -12,7 +12,12 @@ New game mods will be `.buzzmod` files for the game's own **Mods** menu. Once th
 2. Enter `eftsev/BuzzQWMods` and select **Check GitHub release**.
 3. Choose a mod, install it and restart the game.
 
-Changes to Question Studio cannot be `.buzzmod` files, so they will be published separately.
+## Studio patches
+
+Changes to Question Studio cannot be `.buzzmod` files. They are in [**Patches**](Patches), for **v0.3.31** on Windows:
+
+- [**Studio Patches Manager**](<Patches/Studio Patches Manager>): adds **… → Studio patches…** to Question Studio, where each patch is switched on or off. Copy the folder's contents into your BuzzPrepare folder, close Question Studio and run `Install-StudioPatches.bat`. `Uninstall-StudioPatches.bat` puts the original Studio back.
+- [**Enhance All Clips**](<Patches/Enhance All Clips/README.txt>): makes generated question clips sound crisp in-game and evens out their loudness with the game's own. Copy the folder into `BuzzPrepare\patches\`.
 
 ## Legacy mods
 

@@ -1,0 +1,1151 @@
+From 6ce58c80e9ddf55514d858f6934df0e00d82ef2b Mon Sep 17 00:00:00 2001
+From: eftsev <eftsev@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 21:50:46 +0200
+Subject: [PATCH] Studio patches: menu entry and script tools from patches/
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ studio/CMakeLists.txt         |   3 +-
+ studio/i18n/studio_cs.ts      |  16 ++
+ studio/i18n/studio_da.ts      |  16 ++
+ studio/i18n/studio_de.ts      |  16 ++
+ studio/i18n/studio_el.ts      |  16 ++
+ studio/i18n/studio_en.ts      |  16 ++
+ studio/i18n/studio_es.ts      |  16 ++
+ studio/i18n/studio_fi.ts      |  16 ++
+ studio/i18n/studio_fr.ts      |  16 ++
+ studio/i18n/studio_hr.ts      |  16 ++
+ studio/i18n/studio_it.ts      |  16 ++
+ studio/i18n/studio_nl.ts      |  16 ++
+ studio/i18n/studio_no.ts      |  16 ++
+ studio/i18n/studio_pt.ts      |  16 ++
+ studio/i18n/studio_ru.ts      |  16 ++
+ studio/i18n/studio_sv.ts      |  16 ++
+ studio/src/main_window.cpp    |  47 +++-
+ studio/src/studio_patches.cpp | 431 ++++++++++++++++++++++++++++++++++
+ studio/src/studio_patches.h   |  61 +++++
+ studio/tests/ui_test.cpp      | 111 +++++++++
+ 20 files changed, 891 insertions(+), 2 deletions(-)
+ create mode 100644 studio/src/studio_patches.cpp
+ create mode 100644 studio/src/studio_patches.h
+
+diff --git a/studio/CMakeLists.txt b/studio/CMakeLists.txt
+index 44ce965..e0d2c44 100644
+--- a/studio/CMakeLists.txt
++++ b/studio/CMakeLists.txt
+@@ -57,7 +57,8 @@ if(WIN32)
+ endif()
+ set(studio_ui src/main_window.cpp src/main_window.h src/import_wizard.cpp src/import_wizard.h
+     src/media_preview.cpp src/media_preview.h src/media_upscale_dialog.cpp src/media_upscale_dialog.h
+-    src/host_voice_dialog.cpp src/host_voice_dialog.h src/pronounce_dialog.cpp src/pronounce_dialog.h)
++    src/host_voice_dialog.cpp src/host_voice_dialog.h src/pronounce_dialog.cpp src/pronounce_dialog.h
++    src/studio_patches.cpp src/studio_patches.h)
+ if(WIN32)
+     set(studio_icon studio.rc)
+ endif()
+diff --git a/studio/i18n/studio_cs.ts b/studio/i18n/studio_cs.ts
+index 49ecc59..e0c6463 100644
+--- a/studio/i18n/studio_cs.ts
++++ b/studio/i18n/studio_cs.ts
+@@ -2227,6 +2227,22 @@ Každý název souboru končí ID otázky v hranatých závorkách. Nahrajte neb
+             <source>Kategorie</source>
+             <translation>Kategorie</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Záplaty Studia…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Záplaty Studia</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manager není v této složce nainstalován. Spusťte Install-StudioPatches.bat v této složce: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Studio Patches Manager nelze spustit.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_da.ts b/studio/i18n/studio_da.ts
+index 1d2088e..f1ff09c 100644
+--- a/studio/i18n/studio_da.ts
++++ b/studio/i18n/studio_da.ts
+@@ -2227,6 +2227,22 @@ Hvert filnavn slutter med spørgsmålets id i firkantede parenteser. Optag eller
+             <source>Kategorie</source>
+             <translation>Kategorier</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Studio-patches…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Studio-patches</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manager er ikke installeret i denne mappe. Kør Install-StudioPatches.bat i denne mappe: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Studio Patches Manager kan ikke startes.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_de.ts b/studio/i18n/studio_de.ts
+index 8ba2cb3..defe934 100644
+--- a/studio/i18n/studio_de.ts
++++ b/studio/i18n/studio_de.ts
+@@ -2227,6 +2227,22 @@ Jeder Dateiname endet mit der Fragen-ID in eckigen Klammern. Nimm die Clips auf
+             <source>Kategorie</source>
+             <translation>Kategorien</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Studio-Patches…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Studio-Patches</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manager ist in diesem Ordner nicht installiert. Starte Install-StudioPatches.bat in diesem Ordner: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Studio Patches Manager kann nicht gestartet werden.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_el.ts b/studio/i18n/studio_el.ts
+index 25f53dd..09b4626 100644
+--- a/studio/i18n/studio_el.ts
++++ b/studio/i18n/studio_el.ts
+@@ -2227,6 +2227,22 @@ Każda nazwa pliku kończy się identyfikatorem pytania w nawiasach kwadratowych
+             <source>Kategorie</source>
+             <translation>Κατηγορίες</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Διορθώσεις Studio…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Διορθώσεις Studio</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Το Studio Patches Manager δεν είναι εγκατεστημένο σε αυτόν τον φάκελο. Τρέξε το Install-StudioPatches.bat σε αυτόν τον φάκελο: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Δεν είναι δυνατή η εκκίνηση του Studio Patches Manager.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_en.ts b/studio/i18n/studio_en.ts
+index 55f98d9..9cb9e97 100644
+--- a/studio/i18n/studio_en.ts
++++ b/studio/i18n/studio_en.ts
+@@ -2549,6 +2549,22 @@ Each file name ends with the question ID in square brackets. Record or edit the
+             <source>Kategorie</source>
+             <translation>Categories</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Studio patches…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Studio patches</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manager isn't installed in this folder. Run Install-StudioPatches.bat in this folder: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Can't start Studio Patches Manager.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_es.ts b/studio/i18n/studio_es.ts
+index ca38d30..550dbd2 100644
+--- a/studio/i18n/studio_es.ts
++++ b/studio/i18n/studio_es.ts
+@@ -2226,6 +2226,22 @@ Cada nombre de archivo termina con el ID de la pregunta entre corchetes. Graba o
+             <source>Kategorie</source>
+             <translation>Categorías</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Parches de Studio…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Parches de Studio</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manager no está instalado en esta carpeta. Ejecuta Install-StudioPatches.bat en esta carpeta: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>No se puede iniciar Studio Patches Manager.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_fi.ts b/studio/i18n/studio_fi.ts
+index 869724a..0f314ad 100644
+--- a/studio/i18n/studio_fi.ts
++++ b/studio/i18n/studio_fi.ts
+@@ -2226,6 +2226,22 @@ Jokainen tiedostonimi päättyy kysymyksen tunnisteeseen hakasulkeissa. Äänit
+             <source>Kategorie</source>
+             <translation>Kategoriat</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Studion korjaukset…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Studion korjaukset</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manageria ei ole asennettu tähän kansioon. Suorita Install-StudioPatches.bat tässä kansiossa: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Studio Patches Manageria ei voi käynnistää.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_fr.ts b/studio/i18n/studio_fr.ts
+index 977c92c..679ed0a 100644
+--- a/studio/i18n/studio_fr.ts
++++ b/studio/i18n/studio_fr.ts
+@@ -2226,6 +2226,22 @@ Chaque nom de fichier se termine par l’identifiant de la question entre croche
+             <source>Kategorie</source>
+             <translation>Catégories</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Correctifs de Studio…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Correctifs de Studio</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manager n'est pas installé dans ce dossier. Lancez Install-StudioPatches.bat dans ce dossier : %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Impossible de lancer Studio Patches Manager.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_hr.ts b/studio/i18n/studio_hr.ts
+index ef152a3..f008d1e 100644
+--- a/studio/i18n/studio_hr.ts
++++ b/studio/i18n/studio_hr.ts
+@@ -2226,6 +2226,22 @@ Svaki naziv datoteke završava ID-om pitanja u uglatim zagradama. Snimite ili ur
+             <source>Kategorie</source>
+             <translation>Kategorije</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Zakrpe za Studio…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Zakrpe za Studio</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manager nije instaliran u ovoj mapi. Pokreni Install-StudioPatches.bat u ovoj mapi: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Nije moguće pokrenuti Studio Patches Manager.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_it.ts b/studio/i18n/studio_it.ts
+index ef46d0e..e5e9f16 100644
+--- a/studio/i18n/studio_it.ts
++++ b/studio/i18n/studio_it.ts
+@@ -2226,6 +2226,22 @@ Ogni nome di file termina con l’ID della domanda tra parentesi quadre. Registr
+             <source>Kategorie</source>
+             <translation>Categorie</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Patch di Studio…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Patch di Studio</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manager non è installato in questa cartella. Avvia Install-StudioPatches.bat in questa cartella: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Impossibile avviare Studio Patches Manager.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_nl.ts b/studio/i18n/studio_nl.ts
+index 04aa75f..223102d 100644
+--- a/studio/i18n/studio_nl.ts
++++ b/studio/i18n/studio_nl.ts
+@@ -2226,6 +2226,22 @@ Elke bestandsnaam eindigt met de vraag-ID tussen vierkante haken. Neem de clips
+             <source>Kategorie</source>
+             <translation>Categorieën</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Studio-patches…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Studio-patches</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manager is niet in deze map geïnstalleerd. Start Install-StudioPatches.bat in deze map: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Studio Patches Manager kan niet worden gestart.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_no.ts b/studio/i18n/studio_no.ts
+index de03357..70d7b16 100644
+--- a/studio/i18n/studio_no.ts
++++ b/studio/i18n/studio_no.ts
+@@ -2226,6 +2226,22 @@ Hvert filnavn slutter med spørsmålets ID i hakeparenteser. Spill inn eller red
+             <source>Kategorie</source>
+             <translation>Kategorier</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Studio-patcher…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Studio-patcher</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manager er ikke installert i denne mappen. Kjør Install-StudioPatches.bat i denne mappen: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Kan ikke starte Studio Patches Manager.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_pt.ts b/studio/i18n/studio_pt.ts
+index 5c2cc69..2373780 100644
+--- a/studio/i18n/studio_pt.ts
++++ b/studio/i18n/studio_pt.ts
+@@ -2226,6 +2226,22 @@ Cada nome de ficheiro termina com o ID da pergunta entre parênteses retos. Grav
+             <source>Kategorie</source>
+             <translation>Categorias</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Patches do Studio…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Patches do Studio</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>O Studio Patches Manager não está instalado nesta pasta. Execute Install-StudioPatches.bat nesta pasta: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Não é possível iniciar o Studio Patches Manager.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_ru.ts b/studio/i18n/studio_ru.ts
+index 7c181f6..a5b7a2b 100644
+--- a/studio/i18n/studio_ru.ts
++++ b/studio/i18n/studio_ru.ts
+@@ -2226,6 +2226,22 @@ Każda nazwa pliku kończy się identyfikatorem pytania w nawiasach kwadratowych
+             <source>Kategorie</source>
+             <translation>Категории</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Патчи Studio…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Патчи Studio</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manager не установлен в этой папке. Запустите Install-StudioPatches.bat в этой папке: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Не удаётся запустить Studio Patches Manager.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/i18n/studio_sv.ts b/studio/i18n/studio_sv.ts
+index 244cbb6..3591ded 100644
+--- a/studio/i18n/studio_sv.ts
++++ b/studio/i18n/studio_sv.ts
+@@ -2226,6 +2226,22 @@ Varje filnamn slutar med frågans ID inom hakparenteser. Spela in eller redigera
+             <source>Kategorie</source>
+             <translation>Kategorier</translation>
+         </message>
++        <message>
++            <source>Łatki Studio…</source>
++            <translation>Studio-patchar…</translation>
++        </message>
++        <message>
++            <source>Łatki Studio</source>
++            <translation>Studio-patchar</translation>
++        </message>
++        <message>
++            <source>Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom Install-StudioPatches.bat w tym folderze: %1</source>
++            <translation>Studio Patches Manager är inte installerat i den här mappen. Kör Install-StudioPatches.bat i den här mappen: %1</translation>
++        </message>
++        <message>
++            <source>Nie można uruchomić Studio Patches Manager.</source>
++            <translation>Det går inte att starta Studio Patches Manager.</translation>
++        </message>
+     </context>
+     <context>
+         <name>PackBuilder</name>
+diff --git a/studio/src/main_window.cpp b/studio/src/main_window.cpp
+index 386ebfb..01a3abf 100644
+--- a/studio/src/main_window.cpp
++++ b/studio/src/main_window.cpp
+@@ -8,6 +8,7 @@
+ #include "host_voice_dialog.h"
+ #include "pronounce_dialog.h"
+ #include "ps3_pkg_export.h"
++#include "studio_patches.h"
+ #include <QInputDialog>
+ #include <QSaveFile>
+ #include <QStandardPaths>
+@@ -784,7 +785,51 @@ QWidget *MainWindow::buildHeader() {
+             action->setProperty("advancedTool", true);
+     menu->addAction(T("Pytania wymagające mediów"), this, [this] { showUnresolvedMedia(mediaRecoveryErrors); });
+     menu->addAction(P("Silnik mediów (FFmpeg)"), this, [this] { chooseMediaFfmpeg(); });
+-    menu->addSeparator();
++    // Studio Patches Manager is a separate program next to Studio (Install-StudioPatches.bat).
++    menu->addAction(T("Łatki Studio…"), this, [this] {
++        const QString folder = QCoreApplication::applicationDirPath();
++#ifdef Q_OS_WIN
++        const QString program = QDir(folder).filePath("StudioPatchesManager.exe");
++#else
++        const QString program = QDir(folder).filePath("StudioPatchesManager");
++#endif
++        if (!QFileInfo::exists(program)) {
++            QMessageBox::information(this, T("Łatki Studio"),
++                                     T("Studio Patches Manager nie jest zainstalowany w tym folderze. Uruchom "
++                                       "Install-StudioPatches.bat w tym folderze: %1")
++                                         .arg(QDir::toNativeSeparators(folder)));
++            return;
++        }
++        if (!QProcess::startDetached(program, {QStringLiteral("--project"), folder}, folder))
++            QMessageBox::warning(this, T("Łatki Studio"), T("Nie można uruchomić Studio Patches Manager."));
++    })->setObjectName("openStudioPatches");
++    // Tools that patches bring as scripts (patch.json "studioTool"), listed while their patch is on.
++    studio::patches::Host patchHost;
++    patchHost.projectPath = [this] { return studio.projectPath(); };
++    patchHost.saveProject = [this] {
++        commitEdits();
++        if (studio.busy())
++            return false;
++        return !studio.dirty() || studio.projectPath().isEmpty() || studio.saveFile();
++    };
++    patchHost.reloadProject = [this] {
++        const auto path = studio.projectPath();
++        if (path.isEmpty() || studio.busy())
++            return;
++        // Read it again and go back to the question that was open.
++        const auto selected = studio.current().value("id").toString();
++        auto *once = new QMetaObject::Connection;
++        *once = connect(&studio, &StudioController::busyChanged, this, [this, selected, once] {
++            if (studio.busy())
++                return;
++            disconnect(*once);
++            delete once;
++            // Studio puts the loaded pack in place (and selects its first question) right after this signal.
++            QTimer::singleShot(0, this, [this, selected] { studio.select(selected); });
++        });
++        studio.openFile(QUrl::fromLocalFile(path));
++    };
++    studio::patches::installMenu(menu, menu->addSeparator(), this, patchHost);
+     menu->addAction(T("Zapisz jako…"), this, [this] { saveAs(); });
+     menu->addAction(T("Eksportuj projekt z mediami (.buzzproject)…"), this, [this] {
+         commitEdits();
+diff --git a/studio/src/studio_patches.cpp b/studio/src/studio_patches.cpp
+new file mode 100644
+index 0000000..5c2c328
+--- /dev/null
++++ b/studio/src/studio_patches.cpp
+@@ -0,0 +1,431 @@
++#include "studio_patches.h"
++#include <QAction>
++#include <QApplication>
++#include <QCheckBox>
++#include <QCoreApplication>
++#include <QDateTime>
++#include <QDesktopServices>
++#include <QDialog>
++#include <QDir>
++#include <QFileDialog>
++#include <QFileInfo>
++#include <QHBoxLayout>
++#include <QJsonArray>
++#include <QJsonDocument>
++#include <QLabel>
++#include <QMenu>
++#include <QMessageBox>
++#include <QPointer>
++#include <QProcess>
++#include <QProgressBar>
++#include <QPushButton>
++#include <QScrollArea>
++#include <QSettings>
++#include <QStandardPaths>
++#include <QUrl>
++#include <QVBoxLayout>
++
++namespace studio::patches {
++namespace {
++QString tr(const char *text) { return QCoreApplication::translate("StudioPatches", text); }
++QString studioRoot() { return QCoreApplication::applicationDirPath(); }
++
++// Whether `command` runs Python 3 (the Microsoft Store's python.exe placeholder doesn't).
++bool isPython3(const QStringList &command) {
++    if (command.isEmpty())
++        return false;
++    QProcess p;
++    p.start(command.first(), command.mid(1) + QStringList{"-c", "import sys; print(sys.version_info[0])"});
++    if (!p.waitForFinished(8000)) {
++        p.kill();
++        p.waitForFinished(1000);
++        return false;
++    }
++    return p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0 &&
++           p.readAllStandardOutput().trimmed() == "3";
++}
++
++QStringList askForPython(QWidget *parent) {
++    QMessageBox::information(parent, tr("Python needed"),
++                             tr("This tool is a Python script, and no Python 3 was found on this PC. Install Python 3 "
++                                "from python.org (or choose an existing python.exe, e.g. BuzzToolkit's) in the next "
++                                "window."));
++    const auto file = QFileDialog::getOpenFileName(parent, tr("Choose python.exe"), {},
++#ifdef Q_OS_WIN
++                                                   tr("Python (python.exe)")
++#else
++                                                   {}
++#endif
++    );
++    if (file.isEmpty())
++        return {};
++    if (!isPython3({file})) {
++        QMessageBox::warning(parent, tr("Python needed"), tr("%1 is not Python 3.").arg(QDir::toNativeSeparators(file)));
++        return {};
++    }
++    QSettings().setValue("studioPatches/python", file);
++    return {file};
++}
++
++struct Item {
++    QString id, label, note;
++    bool checked = false;
++};
++
++class ToolDialog final : public QDialog {
++  public:
++    ToolDialog(const Tool &tool, QStringList python, Host host, QWidget *parent)
++        : QDialog(parent), tool_(tool), python_(std::move(python)), host_(std::move(host)) {
++        const auto &s = tool_.spec;
++        setObjectName("studioTool_" + tool_.patchId);
++        setWindowTitle(s.value("title").toString(tool_.patchName));
++        resize(620, s.value("list").toBool() ? 520 : 260);
++        auto *layout = new QVBoxLayout(this);
++        if (const auto intro = s.value("intro").toString(); !intro.isEmpty()) {
++            auto *label = new QLabel(intro);
++            label->setWordWrap(true);
++            layout->addWidget(label);
++        }
++        if (s.value("list").toBool()) {
++            if (const auto heading = s.value("listHeading").toString(); !heading.isEmpty())
++                layout->addWidget(new QLabel(QStringLiteral("<b>%1</b>").arg(heading.toHtmlEscaped())));
++            auto *scroll = new QScrollArea;
++            scroll->setWidgetResizable(true);
++            auto *list = new QWidget;
++            auto *rows = new QVBoxLayout(list);
++            QString error;
++            const auto items = loadItems(error);
++            for (const auto &item : items) {
++                auto *box = new QCheckBox(item.label);
++                box->setObjectName("toolItem_" + item.id);
++                box->setChecked(item.checked);
++                box->setProperty("itemId", item.id);
++                rows->addWidget(box);
++                if (!item.note.isEmpty()) {
++                    auto *note = new QLabel(item.note);
++                    note->setWordWrap(true);
++                    note->setIndent(24);
++                    note->setStyleSheet(QStringLiteral("color: palette(mid);"));
++                    rows->addWidget(note);
++                }
++                boxes_ << box;
++                connect(box, &QCheckBox::toggled, this, [this] { updateButton(); });
++            }
++            if (items.isEmpty()) {
++                auto *none = new QLabel(!error.isEmpty() ? error : s.value("empty").toString(tr("Nothing to choose.")));
++                none->setWordWrap(true);
++                rows->addWidget(none);
++            }
++            rows->addStretch();
++            scroll->setWidget(list);
++            layout->addWidget(scroll, 1);
++        } else {
++            layout->addStretch();
++        }
++        progress_ = new QProgressBar;
++        progress_->setRange(0, 100);
++        progress_->setVisible(false);
++        layout->addWidget(progress_);
++        status_ = new QLabel;
++        status_->setWordWrap(true);
++        status_->setVisible(false);
++        layout->addWidget(status_);
++        auto *buttons = new QHBoxLayout;
++        buttons->addStretch();
++        run_ = new QPushButton(s.value("button").toString(tr("Run")));
++        run_->setObjectName("studioToolRun");
++        run_->setDefault(true);
++        close_ = new QPushButton(tr("Close"));
++        buttons->addWidget(run_);
++        buttons->addWidget(close_);
++        layout->addLayout(buttons);
++        connect(run_, &QPushButton::clicked, this, [this] { start(); });
++        connect(close_, &QPushButton::clicked, this, &QDialog::reject);
++        updateButton();
++    }
++
++    void reject() override {
++        if (process_ && process_->state() != QProcess::NotRunning)
++            return; // the tool can't be stopped half-way
++        QDialog::reject();
++    }
++
++  private:
++    QString script() const { return QDir(tool_.folder).filePath(tool_.spec.value("script").toString()); }
++    QStringList baseArgs() const {
++        return python_.mid(1) + QStringList{"-I", "-X", "utf8", script()};
++    }
++    bool usesProject() const { return tool_.spec.value("project").toBool(); }
++    QString projectPath() const {
++        return usesProject() && host_.projectPath ? host_.projectPath() : QString();
++    }
++    QStringList projectArgs() const {
++        const auto path = projectPath();
++        return path.isEmpty() ? QStringList{} : QStringList{"--project", QDir::toNativeSeparators(path)};
++    }
++    // Whether the tool's "done" asks for the open pack to be read again.
++    bool reloadAsked(const QString &open) const {
++        const auto reload = done_.value("reload");
++        if (reload.isBool())
++            return reload.toBool();
++        const auto mine = QFileInfo(open).absoluteFilePath();
++        for (const auto &v : reload.toArray())
++            if (QFileInfo(v.toString()).absoluteFilePath().compare(mine, Qt::CaseInsensitive) == 0)
++                return true;
++        return false;
++    }
++
++    QVector<Item> loadItems(QString &error) {
++        QApplication::setOverrideCursor(Qt::WaitCursor);
++        QProcess p;
++        p.start(python_.first(), baseArgs() + QStringList{"--list", "--root", studioRoot()} + projectArgs());
++        const bool finished = p.waitForFinished(120000);
++        QApplication::restoreOverrideCursor();
++        QVector<Item> out;
++        if (!finished) {
++            p.kill();
++            error = tr("The tool didn't answer.");
++            return out;
++        }
++        const auto doc = QJsonDocument::fromJson(p.readAllStandardOutput().trimmed().split('\n').last()).object();
++        if (doc.contains("error") || !doc.contains("items")) {
++            error = doc.value("error").toString(tr("The tool failed: %1")
++                                                   .arg(QString::fromLocal8Bit(p.readAllStandardError()).trimmed()));
++            return out;
++        }
++        for (const auto &v : doc.value("items").toArray()) {
++            const auto o = v.toObject();
++            out << Item{o.value("id").toString(), o.value("label").toString(), o.value("note").toString(),
++                        o.value("checked").toBool()};
++        }
++        return out;
++    }
++
++    QStringList chosen() const {
++        QStringList ids;
++        for (auto *box : boxes_)
++            if (box->isChecked())
++                ids << box->property("itemId").toString();
++        return ids;
++    }
++    bool running() const { return process_ && process_->state() != QProcess::NotRunning; }
++    void updateButton() {
++        run_->setEnabled(!running() && (!tool_.spec.value("list").toBool() || !chosen().isEmpty()));
++    }
++
++    void start() {
++        if (usesProject() && host_.saveProject && !host_.saveProject()) {
++            QMessageBox::warning(this, windowTitle(), tr("Save the open pack first, then run the tool again."));
++            return;
++        }
++        ranOn_ = projectPath();
++        QStringList args = baseArgs() + QStringList{"--run", "--root", studioRoot()} + projectArgs();
++        const auto save = tool_.spec.value("save").toObject();
++        if (!save.isEmpty()) {
++            QSettings settings;
++            const QString key = "studioPatches/" + tool_.patchId + "/lastOutput";
++            QString suggested = settings.value(key).toString();
++            if (suggested.isEmpty())
++                suggested = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
++                                .filePath(save.value("suggest").toString());
++            QString path = QFileDialog::getSaveFileName(this, save.value("caption").toString(tr("Save as")), suggested,
++                                                        save.value("filter").toString());
++            if (path.isEmpty())
++                return;
++            const auto suffix = QFileInfo(save.value("suggest").toString()).suffix();
++            if (!suffix.isEmpty() && QFileInfo(path).suffix().compare(suffix, Qt::CaseInsensitive) != 0)
++                path += '.' + suffix;
++            settings.setValue(key, path);
++            args << "--output" << QDir::toNativeSeparators(path);
++        }
++        if (tool_.spec.value("list").toBool())
++            args << "--items" << chosen().join(',');
++        for (auto *box : boxes_)
++            box->setEnabled(false);
++        close_->setEnabled(false);
++        progress_->setValue(0);
++        progress_->setVisible(true);
++        status_->setText(tr("Working…"));
++        status_->setVisible(true);
++        done_ = {};
++        error_.clear();
++        buffer_.clear();
++        process_ = new QProcess(this);
++        connect(process_, &QProcess::readyReadStandardOutput, this, [this] { readOutput(); });
++        connect(process_, &QProcess::finished, this, [this] { finished(); });
++        connect(process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError e) {
++            if (e == QProcess::FailedToStart)
++                finished();
++        });
++        process_->start(python_.first(), args);
++        updateButton();
++    }
++
++    void readOutput() {
++        buffer_ += process_->readAllStandardOutput();
++        for (qsizetype nl; (nl = buffer_.indexOf('\n')) >= 0;) {
++            const auto line = buffer_.left(nl).trimmed();
++            buffer_.remove(0, nl + 1);
++            const auto o = QJsonDocument::fromJson(line).object();
++            if (o.contains("progress")) {
++                progress_->setValue(o.value("progress").toInt());
++                status_->setText(o.value("text").toString());
++            } else if (o.contains("error")) {
++                error_ = o.value("error").toString();
++            } else if (o.value("done").toBool()) {
++                done_ = o;
++            }
++        }
++    }
++
++    void finished() {
++        if (!process_ || finishing_)
++            return;
++        finishing_ = true;
++        readOutput();
++        const auto stderrText = QString::fromLocal8Bit(process_->readAllStandardError()).trimmed();
++        const bool started = process_->error() != QProcess::FailedToStart;
++        process_->deleteLater();
++        process_ = nullptr;
++        finishing_ = false;
++        for (auto *box : boxes_)
++            box->setEnabled(true);
++        close_->setEnabled(true);
++        progress_->setVisible(false);
++        updateButton();
++        if (done_.isEmpty()) {
++            status_->setText(tr("The tool stopped without finishing."));
++            QString message = error_;
++            if (message.isEmpty())
++                message = started ? tr("The tool stopped unexpectedly.\n\n%1").arg(stderrText.right(2000))
++                                  : tr("Python could not be started.");
++            QMessageBox::warning(this, windowTitle(), message);
++            return;
++        }
++        status_->setText(tr("Done."));
++        if (!ranOn_.isEmpty() && host_.reloadProject && projectPath() == ranOn_ && reloadAsked(ranOn_))
++            host_.reloadProject();
++        QMessageBox box(QMessageBox::Information, windowTitle(), done_.value("message").toString(tr("Done.")),
++                        QMessageBox::Ok, this);
++        const QString folder = done_.value("folder").toString();
++        QAbstractButton *open = folder.isEmpty() ? nullptr : box.addButton(tr("Open folder"), QMessageBox::ActionRole);
++        box.exec();
++        if (open && box.clickedButton() == open)
++            QDesktopServices::openUrl(QUrl::fromLocalFile(folder));
++    }
++
++    Tool tool_;
++    QStringList python_;
++    QList<QCheckBox *> boxes_;
++    QProgressBar *progress_ = nullptr;
++    QLabel *status_ = nullptr;
++    QPushButton *run_ = nullptr, *close_ = nullptr;
++    Host host_;
++    QString ranOn_;
++    QPointer<QProcess> process_;
++    QByteArray buffer_;
++    QJsonObject done_;
++    QString error_;
++    bool finishing_ = false;
++};
++
++void openTool(const Tool &tool, const Host &host, QWidget *parent) {
++    if (!QFileInfo::exists(QDir(tool.folder).filePath(tool.spec.value("script").toString()))) {
++        QMessageBox::warning(parent, tool.patchName,
++                             tr("The tool's script is missing from %1. Copy the patch's folder again.")
++                                 .arg(QDir::toNativeSeparators(tool.folder)));
++        return;
++    }
++    QApplication::setOverrideCursor(Qt::WaitCursor);
++    QStringList python = pythonCommand();
++    QApplication::restoreOverrideCursor();
++    if (python.isEmpty())
++        python = askForPython(parent);
++    if (python.isEmpty())
++        return;
++    ToolDialog dialog(tool, python, host, parent);
++    dialog.exec();
++}
++} // namespace
++
++bool on(const QString &id) {
++    if (const auto forced = qEnvironmentVariable("BUZZ_STUDIO_PATCHES"); !forced.isNull())
++        return forced.split(QLatin1Char(','), Qt::SkipEmptyParts).contains(id);
++    // Only the UI thread asks, so the cache needs no lock.
++    static QDateTime stamp;
++    static qint64 size = -1;
++    static QStringList enabled;
++    const QFileInfo info(QDir(studioRoot()).filePath("patches/patches.json"));
++    const auto now = info.exists() ? info.lastModified() : QDateTime();
++    const qint64 nowSize = info.exists() ? info.size() : -1;
++    if (now != stamp || nowSize != size) {
++        stamp = now;
++        size = nowSize;
++        enabled.clear();
++        QFile file(info.filePath());
++        if (file.open(QIODevice::ReadOnly))
++            for (const auto &value : QJsonDocument::fromJson(file.readAll()).object().value("enabled").toArray())
++                enabled << value.toString();
++    }
++    return enabled.contains(id);
++}
++
++QVector<Tool> findTools(const QString &root) {
++    QVector<Tool> out;
++    const QDir patches(QDir(root).filePath("patches"));
++    for (const auto &folder : patches.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
++        QFile f(patches.filePath(folder + "/patch.json"));
++        if (!f.open(QIODevice::ReadOnly))
++            continue;
++        const auto json = QJsonDocument::fromJson(f.readAll()).object();
++        const auto spec = json.value("studioTool").toObject();
++        const auto id = json.value("id").toString();
++        if (id.isEmpty() || spec.value("menu").toString().isEmpty() || spec.value("script").toString().isEmpty())
++            continue;
++        out << Tool{id, json.value("name").toString(id), patches.filePath(folder), spec};
++    }
++    return out;
++}
++
++QStringList pythonCommand() {
++    static QStringList cached;
++    if (!cached.isEmpty() && isPython3(cached))
++        return cached;
++    QList<QStringList> candidates;
++    QSettings settings;
++    for (const auto *key : {"studioPatches/python", "hostVoice/python"})
++        if (const auto p = settings.value(key).toString(); !p.isEmpty())
++            candidates << QStringList{p};
++#ifdef Q_OS_WIN
++    if (const auto py = QStandardPaths::findExecutable("py"); !py.isEmpty())
++        candidates << QStringList{py, "-3"};
++#endif
++    for (const auto *name : {"python", "python3"})
++        if (const auto p = QStandardPaths::findExecutable(name); !p.isEmpty())
++            candidates << QStringList{p};
++    for (const auto &c : candidates)
++        if (isPython3(c))
++            return cached = c;
++    return {};
++}
++
++void installMenu(QMenu *menu, QAction *before, QWidget *parent, Host host) {
++    auto *added = new QList<QPointer<QAction>>;
++    QObject::connect(menu, &QObject::destroyed, menu, [added] { delete added; });
++    QObject::connect(menu, &QMenu::aboutToShow, menu, [menu, before, parent, added, host] {
++        for (const auto &a : *added)
++            delete a.data();
++        added->clear();
++        for (const auto &tool : findTools(studioRoot())) {
++            if (!on(tool.patchId))
++                continue;
++            auto *action = new QAction(tool.spec.value("menu").toString(), menu);
++            action->setObjectName("studioTool_" + tool.patchId);
++            QObject::connect(action, &QAction::triggered, parent, [tool, host, parent] { openTool(tool, host, parent); });
++            menu->insertAction(before, action);
++            added->append(action);
++        }
++    });
++}
++
++} // namespace studio::patches
+diff --git a/studio/src/studio_patches.h b/studio/src/studio_patches.h
+new file mode 100644
+index 0000000..9b7be3c
+--- /dev/null
++++ b/studio/src/studio_patches.h
+@@ -0,0 +1,61 @@
++#pragma once
++// Studio patches: folders in <Studio folder>/patches, turned on and off by Studio Patches Manager.
++// patches/patches.json lists the ones that are on ("enabled"); without it Studio behaves as released.
++//
++// A patch can bring its own tool as a script in its folder, without a new Studio. Its patch.json has:
++//
++//   "studioTool": {
++//     "menu":    "ModPack Builder for RPCS3/PS3…",   ··· menu entry (shown while the patch is on)
++//     "script":  "modpack_builder.py",               Python script in the patch's folder
++//     "title":   "…", "intro": "…",                  window title and text
++//     "list":    true, "listHeading": "…", "empty": "…",   checklist from the script (--list)
++//     "save":    {"caption": "…", "filter": "… (*.pkg)", "suggest": "Name.pkg"},   Save-as before running
++//     "button":  "Build PKG…",
++//     "project": true                                works on packs: Studio saves the open pack before running,
++//                                                    passes it as --project, and reloads it after a run whose
++//                                                    "done" names it in "reload" (true = the open pack)
++//   }
++//
++// Protocol (stdout, one JSON object per line):
++//   <script> --list --root <Studio folder> [--project <open pack>]   ->  {"items": [{"id", "label", "checked", "note"}, …]}
++//   <script> --run --root <Studio folder> [--project <open pack>] [--output <file>] [--items id,id]
++//       ->  {"progress": 0-100, "text": "…"} …, then {"done": true, "message": "…", "folder": "…",
++//            "reload": ["<pack>", …] or true} or {"error": "…"}
++// Python: the one chosen for tools before, HostVoice's, the py launcher, or python on PATH.
++#include <QJsonObject>
++#include <QString>
++#include <QStringList>
++#include <QVector>
++#include <functional>
++
++class QAction;
++class QMenu;
++class QWidget;
++
++namespace studio::patches {
++
++// Whether the patch is on. Reads patches.json again when it changes, so a switch shows at once.
++// BUZZ_STUDIO_PATCHES (comma-separated ids) replaces the file, for tests.
++bool on(const QString &id);
++
++struct Tool {
++    QString patchId, patchName, folder;
++    QJsonObject spec; // patch.json "studioTool"
++};
++
++// What a "project" tool may do with the pack open in Studio.
++struct Host {
++    std::function<QString()> projectPath; // the open pack's .buzz.json, or empty
++    std::function<bool()> saveProject;    // saves unsaved edits; false if that failed
++    std::function<void()> reloadProject;  // reads the open pack again from its file
++};
++
++// The tools of the patches in <root>/patches (on or not).
++QVector<Tool> findTools(const QString &root);
++// Python 3 for tools, or empty. Never asks.
++QStringList pythonCommand();
++
++// Adds the tools of the patches that are on to `menu` before `before`, refreshed each time it opens.
++void installMenu(QMenu *menu, QAction *before, QWidget *parent, Host host = {});
++
++} // namespace studio::patches
+diff --git a/studio/tests/ui_test.cpp b/studio/tests/ui_test.cpp
+index 02fe02a..35d187d 100644
+--- a/studio/tests/ui_test.cpp
++++ b/studio/tests/ui_test.cpp
+@@ -8,6 +8,7 @@
+ #include "pack_codec.h"
+ #include "pack_media.h"
+ #include "source_movie.h"
++#include "studio_patches.h"
+ #include <QAction>
+ #include <QApplication>
+ #include <QCheckBox>
+@@ -1721,6 +1722,116 @@ class UiTest final : public QObject {
+         QTRY_VERIFY(!find<QDialog>(window, "hostVoiceDialog"));
+         QVERIFY(!controller.busy());
+     }
++    // Studio patches (patches/<folder>/patch.json, switched in patches/patches.json).
++    static void writeText(const QString &path, const QByteArray &text) {
++        QVERIFY(QDir().mkpath(QFileInfo(path).absolutePath()));
++        QFile file(path);
++        QVERIFY(file.open(QIODevice::WriteOnly));
++        QCOMPARE(file.write(text), qint64(text.size()));
++    }
++    static void refreshMenu(MainWindow &window) {
++        auto *entry = window.findChild<QAction *>("openStudioPatches");
++        QVERIFY(entry);
++        for (auto *object : entry->associatedObjects())
++            if (auto *menu = qobject_cast<QMenu *>(object))
++                emit menu->aboutToShow();
++    }
++    void patchToolIsInTheMenuOnlyWhileThePatchIsOn() {
++        const QDir root(QCoreApplication::applicationDirPath() + "/patches");
++        QVERIFY2(!root.exists(), "left over from an earlier run");
++        const auto clean = qScopeGuard([&] { QDir(root).removeRecursively(); });
++        Localization localization(nullptr, "en");
++        StudioController controller;
++        controller.newProject(true, "pl");
++        MainWindow window(controller, localization);
++        refreshMenu(window); // no patches folder: Studio as released
++        QVERIFY(!window.findChild<QAction *>("studioTool_test-tool"));
++        writeText(root.filePath("Test Tool/patch.json"),
++                  R"({"id": "test-tool", "name": "Test Tool", "studioTool": {"menu": "Test tool…", "script": "tool.py"}})");
++        refreshMenu(window);
++        QVERIFY(!window.findChild<QAction *>("studioTool_test-tool"));
++        writeText(root.filePath("patches.json"), R"({"format": 1, "enabled": ["test-tool"]})");
++        refreshMenu(window);
++        auto *entry = window.findChild<QAction *>("studioTool_test-tool");
++        QVERIFY(entry);
++        QCOMPARE(entry->text(), QString("Test tool…"));
++        writeText(root.filePath("patches.json"), R"({"format": 1, "enabled": []})");
++        refreshMenu(window);
++        QVERIFY(!window.findChild<QAction *>("studioTool_test-tool"));
++    }
++    void projectPatchToolSavesAndReloadsTheOpenPack() {
++        if (studio::patches::pythonCommand().isEmpty())
++            QSKIP("No Python 3 on this computer.");
++        const QDir root(QCoreApplication::applicationDirPath() + "/patches");
++        QVERIFY2(!root.exists(), "left over from an earlier run");
++        const auto clean = qScopeGuard([&] { QDir(root).removeRecursively(); });
++        writeText(root.filePath("Test Tool/patch.json"),
++                  R"({"id": "test-tool", "name": "Test Tool",
++                      "studioTool": {"menu": "Test tool…", "script": "tool.py", "list": true, "project": true}})");
++        // Marks the text of every question, only if Studio saved the unsaved edit first.
++        writeText(root.filePath("Test Tool/tool.py"), R"(import json, sys
++a = sys.argv
++if "--list" in a:
++    print(json.dumps({"items": [{"id": "x", "label": "All", "checked": True}]}))
++else:
++    path = a[a.index("--project") + 1]
++    pack = json.load(open(path, encoding="utf-8"))
++    if not any("EDITED" in q["question"] for q in pack["questions"]):
++        print(json.dumps({"error": "not saved"})); sys.exit(1)
++    for q in pack["questions"]:
++        q["question"] += " BY TOOL"
++    json.dump(pack, open(path, "w", encoding="utf-8"))
++    print(json.dumps({"progress": 50, "text": "half"}))
++    print(json.dumps({"done": True, "message": "ok", "reload": [path]}))
++)");
++        writeText(root.filePath("patches.json"), R"({"enabled": ["test-tool"]})");
++        QTemporaryDir folder;
++        Localization localization(nullptr, "en");
++        StudioController controller;
++        controller.newProject(true, "pl");
++        QVERIFY(controller.totalCount() >= 2);
++        const auto pack = QUrl::fromLocalFile(folder.filePath("p.buzz.json"));
++        QVERIFY(controller.saveFile(pack));
++        MainWindow window(controller, localization);
++        window.show();
++        QStringList ids;
++        for (const auto &q : QJsonDocument::fromJson([&] {
++                 QFile f(pack.toLocalFile());
++                 return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
++             }()).object()["questions"].toArray())
++            ids << q.toObject()["id"].toString();
++        controller.select(ids.at(1));
++        auto *text = find<QPlainTextEdit>(window, "questionText");
++        QVERIFY(text);
++        text->setPlainText("EDITED question");
++        refreshMenu(window);
++        auto *entry = window.findChild<QAction *>("studioTool_test-tool");
++        QVERIFY(entry);
++        QString message;
++        bool ran = false;
++        QTimer driver;
++        connect(&driver, &QTimer::timeout, &window, [&] {
++            auto *modal = QApplication::activeModalWidget();
++            if (auto *box = qobject_cast<QMessageBox *>(modal)) {
++                message = box->text();
++                box->accept();
++            } else if (modal && modal->objectName() == "studioTool_test-tool") {
++                if (!ran) {
++                    ran = true;
++                    modal->findChild<QPushButton *>("studioToolRun")->click();
++                } else if (!message.isEmpty()) {
++                    static_cast<QDialog *>(modal)->reject();
++                }
++            }
++        });
++        driver.start(50);
++        entry->trigger(); // returns when the tool's window is closed
++        driver.stop();
++        QCOMPARE(message, QString("ok"));
++        QTRY_COMPARE(controller.current().value("question").toString(), QString("EDITED question BY TOOL"));
++        QCOMPARE(controller.current().value("id").toString(), ids.at(1));
++        QVERIFY(!controller.dirty());
++    }
+ };
+ QTEST_MAIN(UiTest)
+ #include "ui_test.moc"
+-- 
+2.55.0.windows.5
+

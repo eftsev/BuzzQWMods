@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "enhance-all-clips",
+  "name": "Enhance All Clips",
+  "version": "1.3",
+  "description": "Question Studio only. ··· > Enhance All Clips…: makes every generated (TTS) question clip of the packs you tick sound crisp in-game. Each clip gets an AI enhancer (Resemble Enhance, rebuilds the missing treble), a match EQ toward the retail host's tone, a little extra treble, and a much cleaner ATRAC3 encode (HandyLemons' VLC encoder). Native game clips and clips already enhanced are not enhanced. Option \"Even out loudness\" (on by default): the game's own (quiet, far-sounding) host clips get less boom, more presence and firmer compression and are brought up to match the generated ones. A Python script in this folder; the AI part sets itself up on first use (about 2.5 GB, CPU only).",
+  "studioTool": {
+    "menu": "Enhance All Clips…",
+    "script": "enhance_all_clips.py",
+    "title": "Enhance All Clips",
+    "intro": "Enhances the generated question clips (not the game's own) of the packs you tick, and points each question at its enhanced clip. The first row is an option: \"Even out loudness\" also brings the game's own (quiet) clips up to match the generated ones. Studio saves the open pack before it starts and reloads it with the new clips when it is done (other packs: reopen them afterwards). Enhancing takes about 15 seconds per clip; the first run also sets up the AI enhancer (needs internet). The window can't be closed while it works.",
+    "list": true,
+    "listHeading": "Recent packs",
+    "empty": "No recent packs found. Open your pack in Question Studio once, then try again.",
+    "button": "Enhance clips",
+    "project": true
+  }
+}
