@@ -1,11 +1,12 @@
 -- Jackpot: a rare offer to the player in last place, at most once per game.
 -- Their tab shows a red Jackpot buzzer, and pressing it bets every point they
--- have. The tab then shows "Jackpot" and that amount, with a red outline.
+-- have. The tab then shows "Jackpot" and that amount in gold. The outline of the
+-- tab is gold and shiny during the offer, and red when the bet is made.
 local CHANCE = 5 -- percent of games
 local ID = 'eftsev.riskier-betting'
 
 local game  -- {last = newest question of this game, lucky = offer to come, offered = question it was made in}
-local offer -- {player, device, stake, armed, taken, on = light and outline in use, dressed = own text sizes on the tab, icon and word = the buzzer, wait = ticks until the tab stands still, age}
+local offer -- {player, device, stake, armed, taken, on = light and outline in use, dressed = own text sizes on the tab, icon and words = what this script placed on the tab, wait = ticks until the tab stands still, age}
 
 -- The game's own picture of a shiny red buzzer on a dark blue square. It is part
 -- of a file that is loaded in every game, but the round scripts have no name for
@@ -76,47 +77,86 @@ end
 
 -- In the picture the buzzer is small. A bigger picture would cover the edge of
 -- the tab, so show only its middle. Icons and texts placed by a script lie on
--- top of the tab's own ones, the newest in front: first the buzzer, then the word.
+-- top of the tab's own ones, the newest in front: first the buzzer, then the words.
 local function placeBuzzer()
     offer.icon = Icon.PlaceResizedIconAt(1, 1, WIDTH, HEIGHT, PICTURE)
     Icon.SetIconUVs(offer.icon, 0.199, 0.187, 0.801, 0.789)
-    offer.word = Text.PlaceCustomTextAt(0, 3, WIDTH, HEIGHT, 1.65, 'GeneralLarge', 'Jackpot')
-    Text.SetTextHorizontalJustification('Centre', offer.word)
-    Text.SetTextVerticalJustification('Centre', offer.word)
-    Text.SetTextColour('White', offer.word)
 end
-local function showBuzzer()
+-- Texts only take the game's named colours, and none of those is gold. So a gold
+-- word is a pile of copies: {x, y, colour, alpha, shimmer}. From the back: a pale
+-- glow, a bronze edge below, a bright edge above, and the metal between them. The
+-- copies with a shimmer change between no and that much alpha.
+local GOLD_WORD = {
+    {-2, -2, 'White', 0, 0.12}, {2, -2, 'White', 0, 0.12}, {-2, 2, 'White', 0, 0.12}, {2, 2, 'White', 0, 0.12},
+    {0, 1.5, 'PlayerYellow', 1}, {0, 1.5, 'Orange', 0.5}, {0, 1.5, 'Black', 0.55},
+    {0, -1.3, 'PlayerYellow', 1}, {0, -1.3, 'White', 0.75},
+    {0, 0, 'Orange', 1}, {0, 0, 'PlayerYellow', 0.5}, {0, 0, 'MidGrey', 0.18}, {0, 0, 'White', 0.2},
+    {0, 0, 'White', 0, 0.55},
+}
+local function placeWord(y, size, text)
+    for _, copy in ipairs(GOLD_WORD) do
+        local word = Text.PlaceCustomTextAt(copy[1], y + copy[2], WIDTH, HEIGHT, size, 'GeneralLarge', text)
+        Text.SetTextHorizontalJustification('Centre', word)
+        Text.SetTextVerticalJustification('Centre', word)
+        Text.SetTextColour(copy[3], word)
+        Text.SetTextAlpha(copy[4], word)
+        offer.words[#offer.words + 1] = {word, copy[5]}
+    end
+end
+local function shimmer(bright)
+    for _, word in ipairs(offer.words) do
+        if word[2] and Text.IsTextValid(word[1]) then Text.SetTextAlpha(word[2] * bright, word[1]) end
+    end
+end
+local function onTab(place)
     local before = Icon.GetCurrentScene2dName()
     Icon.SetCurrentScene2dName(string.format('%s_%d', _UI_Scene2D_Support, offer.player))
-    placeBuzzer()
+    offer.words = {}
+    place()
     Icon.SetCurrentScene2dName(before)
 end
-local function removeBuzzer()
+local function clearTab()
     if offer.icon and Icon.IsIconValid(offer.icon) then Icon.RemoveIcon(offer.icon) end
-    if offer.word and Text.IsTextValid(offer.word) then Text.RemoveText(offer.word) end
-    offer.icon, offer.word = nil, nil
+    for _, word in ipairs(offer.words or {}) do
+        if Text.IsTextValid(word[1]) then Text.RemoveText(word[1]) end
+    end
+    offer.icon, offer.words = nil, nil
 end
 
-local function dress()
-    offer.dressed = true
-    showBuzzer()
+-- The tab's own two lines stay empty while the script's words are there.
+local function emptyLines()
     line(_UI_Panel2D_PosOrNeg, -30, 2.14, '')
     line(_UI_Panel2D_PointDiff, 35, 2.14, '')
+end
+local function showBuzzer()
+    offer.dressed = true
+    onTab(function()
+        placeBuzzer()
+        placeWord(3, 1.65, 'Jackpot')
+    end)
+    emptyLines()
+end
+local function showBet()
+    clearTab()
+    onTab(function()
+        placeWord(-30, 1.8, 'Jackpot')
+        placeWord(35, 2.14, string.format('%d', offer.stake))
+    end)
+    emptyLines()
 end
 -- Back to the place and the size the game gave the upper line.
 local function undress(folded)
     if not (offer and offer.dressed) then return end
     offer.dressed = false
-    removeBuzzer()
+    clearTab()
     line(_UI_Panel2D_PosOrNeg, -30, 2.14, '')
     if folded then AvatarInteraction.Hide_AvatarFace(offer.player, _UI_Panel2D_PosOrNeg) end
 end
 
--- The outline of a bet, as the game lights it in blue, orange, green or yellow.
-local function drawOutline(alpha)
+-- The outline of the tab, clockwise: 20 points, a quarter circle at each corner.
+local function outline()
     local x, y, size, lean = tabPlace()
     local w, h, r = 35.6 * size, 33.5 * size, 5 * size
-    if not scene('begin') then return end
     local points = {}
     for corner, at in ipairs({{1,1}, {-1,1}, {-1,-1}, {1,-1}}) do
         for step = 0, 4 do
@@ -125,17 +165,108 @@ local function drawOutline(alpha)
             points[#points + 1] = {x + px, y + at[2] * (h - r) + r * math.sin(a) + px * lean}
         end
     end
-    for _, layer in ipairs({{0x7d0606, 5.4, 0}, {0xf2160f, 4, 0}, {0xff8d84, 1, 1.1}}) do
-        local width, up = layer[2] * size, layer[3] * size
-        for i, a in ipairs(points) do
-            local b = points[i % #points + 1]
-            -- the bright layer is the shine on the upper edge
-            if up == 0 or (a[2] < y and b[2] < y and math.abs(a[2] - b[2]) < 4 * size) then
-                scene('line', a[1], a[2] - up, b[1], b[2] - up, layer[1], alpha, width)
-                if alpha == 255 then scene('circle', a[1], a[2] - up, width / 2, layer[1], 255, 0) end
-            end
+    return points, y, size
+end
+local function drawLayer(points, colour, alpha, width)
+    for i, a in ipairs(points) do
+        local b = points[i % #points + 1]
+        scene('line', a[1], a[2], b[1], b[2], colour, alpha, width)
+        if alpha == 255 then scene('circle', a[1], a[2], width / 2, colour, 255, 0) end
+    end
+end
+
+-- As the game lights a bet in blue, orange, green or yellow.
+local function drawRed(alpha)
+    local points, y, size = outline()
+    drawLayer(points, 0x7d0606, alpha, 5.4 * size)
+    drawLayer(points, 0xf2160f, alpha, 4 * size)
+    for i, a in ipairs(points) do -- the shine on the upper edge
+        local b, up = points[i % #points + 1], 1.1 * size
+        if a[2] < y and b[2] < y and math.abs(a[2] - b[2]) < 4 * size then
+            scene('line', a[1], a[2] - up, b[1], b[2] - up, 0xff8d84, alpha, size)
         end
     end
+end
+
+-- One flat colour looks yellow. Metal goes from bronze to almost white.
+local METAL = {{0x5a, 0x3e, 0x12}, {0xa8, 0x7e, 0x2a}, {0xd4, 0xaf, 0x37}, {0xf6, 0xe0, 0x94}, {0xff, 0xfd, 0xf2}}
+local function metal(tone)
+    tone = math.max(0, math.min(0.999, tone)) * (#METAL - 1)
+    local i = math.floor(tone)
+    local a, b, part = METAL[i + 1], METAL[i + 2], tone - i
+    local colour = 0
+    for c = 1, 3 do colour = colour * 256 + math.floor(a[c] + (b[c] - a[c]) * part) end
+    return colour
+end
+-- The same outline in 60 equal steps, so that the light can move along it.
+local STEPS = 60
+local function evenly(points)
+    local lengths, total, even = {}, 0, {}
+    for i, a in ipairs(points) do
+        local b = points[i % #points + 1]
+        lengths[i] = math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2)
+        total = total + lengths[i]
+    end
+    local i, start = 1, 0
+    for step = 0, STEPS - 1 do
+        local way = total * step / STEPS
+        while way > start + lengths[i] and i < #points do
+            start = start + lengths[i]
+            i = i + 1
+        end
+        local a, b, part = points[i], points[i % #points + 1], (way - start) / math.max(lengths[i], 0.001)
+        even[step + 1] = {a[1] + (b[1] - a[1]) * part, a[2] + (b[2] - a[2]) * part}
+    end
+    return even
+end
+-- Soft bands of light and dark, and two bright spots that run around.
+local function drawGold(alpha, turn)
+    local points, _, size = outline()
+    drawLayer(points, 0x3a2608, alpha, 5.6 * size)
+    local even, tones = evenly(points), {}
+    for i = 1, STEPS do
+        local at = (i - 0.5) / STEPS
+        local spot = math.abs((at - turn) * 2 % 1 - 0.5) -- 0.5 in the middle of a spot
+        tones[i] = 0.42 + 0.22 * math.cos(2 * math.pi * (3 * at + turn)) + 0.6 * math.max(0, (spot - 0.36) / 0.14)
+    end
+    for i, a in ipairs(even) do
+        local b, colour = even[i % STEPS + 1], metal(tones[i])
+        scene('line', a[1], a[2], b[1], b[2], colour, alpha, 4 * size)
+        if alpha == 255 then scene('circle', a[1], a[2], 2 * size, colour, 255, 0) end
+    end
+    for i, a in ipairs(even) do -- a brighter middle makes it round
+        local b = even[i % STEPS + 1]
+        scene('line', a[1], a[2] - 0.5 * size, b[1], b[2] - 0.5 * size, metal(tones[i] + 0.22), alpha, 1.5 * size)
+    end
+end
+
+-- Small stars that light up and go out again, three at a time, each time at
+-- another place on the edge or on the words.
+local PLACES = {{-1, -0.8}, {0.62, -0.3}, {0.55, 1}, {-0.45, -1}, {1, -0.45}, {-0.62, 0.3}, {-1, 0.55}, {0.85, -1}, {0.2, 0.45}, {1, 0.75}, {-0.6, 1}}
+local function drawStars(step)
+    local x, y, size, lean = tabPlace()
+    for slot = 0, 2 do
+        local time = step / 36 + slot / 3
+        local round = math.floor(time)
+        local place = PLACES[(round * 3 + slot * 4) % #PLACES + 1]
+        local power = math.sin(math.pi * (time - round))
+        local px, r = place[1] * 35.6 * size, 8 * size * power
+        local cx, cy, thin = x + px, y + place[2] * 33.5 * size + px * lean, 0.9 * size * power
+        local alpha = math.floor(255 * power)
+        if r > 1 then
+            scene('circle', cx, cy, r * 0.42, 0xfff3c4, math.floor(alpha * 0.22), 0)
+            scene('triangle', cx - r, cy, cx, cy - thin, cx, cy + thin, 0xffffff, alpha)
+            scene('triangle', cx + r, cy, cx, cy + thin, cx, cy - thin, 0xffffff, alpha)
+            scene('triangle', cx, cy - r, cx + thin, cy, cx - thin, cy, 0xffffff, alpha)
+            scene('triangle', cx, cy + r, cx - thin, cy, cx + thin, cy, 0xffffff, alpha)
+        end
+    end
+end
+local function drawFrame(taken, frame)
+    if not scene('begin') then return end
+    local alpha = math.min(255, frame * 32)
+    if taken then drawRed(alpha) else drawGold(alpha, frame / 90 % 1) end
+    if frame > 8 then drawStars(frame - 8) end
     scene('show')
 end
 
@@ -163,13 +294,29 @@ local function run()
         count = count + 1
         if mine.wait > 0 then
             mine.wait = mine.wait - 1
-        elseif mine.taken then
-            mine.age = (mine.age or 0) + 1
-            pcall(drawOutline, math.min(255, mine.age * 85))
         end
         AddFunctionToTimer(0.1, tick)
     end
     tick()
+end
+
+-- The golden words shimmer softly, once in two seconds, and the buzzer stays as it
+-- is: when it goes dark and bright again, it looks like an eye. The outline is
+-- drawn while the tab stands still. Small steps, so that everything is smooth.
+local function shine()
+    local mine, step, frame, taken = offer, 0, 0, nil
+    local function draw()
+        if offer ~= mine or not mine.on or not mine.words then return end
+        shimmer(0.5 + 0.5 * math.cos(math.pi * step / 30))
+        step = step + 1
+        if taken ~= mine.taken then frame, taken = 0, mine.taken end
+        if mine.wait == 0 then
+            frame = frame + 1
+            pcall(drawFrame, taken, frame)
+        end
+        AddFunctionToTimer(1 / 30, draw)
+    end
+    draw()
 end
 
 local function sound()
@@ -179,14 +326,15 @@ end
 -- The same tab as a normal bet, with the buzzer on it from the start.
 local function makeOffer(c)
     game.lucky, game.offered = false, game.last
-    offer = {player = c, stake = question.totals[c], on = true, wait = 0,
+    offer = {player = c, stake = question.totals[c], on = true, wait = ticks(_UI_ScorePanel_On),
         device = GetLogicalDeviceFromSeatPosition(GetContestantSeatIndex(c))}
     local tab = AvatarInteraction
-    dress()
+    showBuzzer()
     tab.Show_AvatarBody(c, _UI_ModelRef_ScorePanel, _UI_ScorePanel_Model)
     tab.DoAnimation(c, _UI_ModelRef_ScorePanel, _UI_ScorePanel_On)
     sound()
     run()
+    shine()
     Buzz.log('all-in/offer/' .. c .. '/' .. offer.stake)
 end
 
@@ -219,10 +367,10 @@ Buzz.hook.before('CheckIfContestantPlacedBet', function()
         offer.taken = true
         GLOBAL_contestantHasBuzzed[offer.player] = 2 -- no colour bet any more
         offer.wait = ticks(_UI_ScorePanel_Spin)
-        removeBuzzer()
+        pcall(scene, 'hide') -- the gold outline
         light(true)
         UI_AvatarInterface.DoBettingFlipOver(offer.player, offer.stake) -- "Bet" and the points
-        line(_UI_Panel2D_PosOrNeg, -30, 1.8, 'Jackpot')
+        showBet() -- instead of those
         FloorLights.TurnOnWhiteFloorLight(offer.player)
         sound()
         Buzz.log('all-in/taken')
