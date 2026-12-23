@@ -2,11 +2,15 @@
 
 Mods, fixes and ideas for [Buzz! Quiz World Recomp](https://github.com/mario910/buzz-quizworld-recomp), by eftsev.
 
+## Game mods
+
+- [**Character Roster Expansion**](<Character Roster Expansion/README.md>): the characters and costumes of Quiz TV and The Ultimate Music Quiz, built on your PC from your own games. Contains no game data. For **v0.3.31** on Windows; needs Studio Patches Manager (below) for its **Configure…** button.
+
 ## Studio patches
 
 Changes to Question Studio cannot be `.buzzmod` files. They are in [**Patches**](Patches), for **v0.3.31** on Windows:
 
-- [**Studio Patches Manager**](<Patches/Studio Patches Manager>): adds **… → Studio patches…** to Question Studio, where each patch is switched on or off. Copy the folder's contents into your BuzzPrepare folder, close Question Studio and run `Install-StudioPatches.bat`. `Uninstall-StudioPatches.bat` puts the original Studio back.
+- [**Studio Patches Manager**](<Patches/Studio Patches Manager>): adds **… → Studio patches…** to Question Studio, where each patch is switched on or off. It also adds the **Configure…** button for mods that are built from your own games. Copy the folder's contents into your BuzzPrepare folder, close Question Studio and run `Install-StudioPatches.bat`. `Uninstall-StudioPatches.bat` puts the original Studio back.
 - [**Enhance All Clips**](<Patches/Enhance All Clips/README.txt>): makes generated question clips sound crisp in-game and evens out their loudness with the game's own. Copy the folder into `BuzzPrepare\patches\`.
 
 ## Legacy mods

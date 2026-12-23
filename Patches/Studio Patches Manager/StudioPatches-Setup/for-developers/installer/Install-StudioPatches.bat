@@ -46,7 +46,7 @@ set "HASH="
 for /f "skip=1 delims=" %%H in ('certutil -hashfile "%TARGET%\BuzzQuestionStudio.exe.before-studiopatches" SHA256') do if not defined HASH set "HASH=%%H"
 set "HASH=%HASH: =%"
 if not exist "%SETUP%\studio\%HASH%\BuzzQuestionStudio.exe" goto :studio_kept
-fc /b "%SETUP%\studio\%HASH%\BuzzQuestionStudio.exe" "%TARGET%\BuzzQuestionStudio.exe" >nul 2>nul
+comp /m "%SETUP%\studio\%HASH%\BuzzQuestionStudio.exe" "%TARGET%\BuzzQuestionStudio.exe" >nul 2>nul <nul
 if not errorlevel 1 goto :studio_kept
 copy /y "%SETUP%\studio\%HASH%\BuzzQuestionStudio.exe" "%TARGET%\BuzzQuestionStudio.exe" >nul
 if errorlevel 1 goto :inuse_studio

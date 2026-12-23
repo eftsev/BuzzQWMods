@@ -108,3 +108,112 @@ else:
         QCOMPARE(controller.current().value("id").toString(), ids.at(1));
         QVERIFY(!controller.dirty());
     }
+    // Mods built from the player's own games: button in the Mods window, folder checks, on/off/remove.
+    void modWithConfigure() {
+        const auto real = qEnvironmentVariable("MODSETUP_RUNTIME"); // a throwaway prepared game: does it all for real
+        QTemporaryDir temp;
+        const auto runtime = real.isEmpty() ? temp.filePath("runtime") : real;
+        QVERIFY(QDir().mkpath(runtime + "/dev_hdd0"));
+        auto mod = qEnvironmentVariable("MODSETUP_MOD");
+        if (real.isEmpty()) {
+            mod = temp.filePath("mod");
+            writeText(mod + "/manifest.json", R"({"apiVersion": 4, "id": "test.setup", "name": "Setup test", "version": "1.0.0",
+                "type": "frontend", "entry": "scripts/init.lua", "language": "all",
+                "configure": {"format": 1, "folder": "builder", "setup": "setup.cmd", "script": "tool.py", "intro": "Intro",
+                              "sources": [{"id": "umq", "label": "A game", "region": "Europe", "titleIds": ["BCES00831"]}]}})");
+            writeText(mod + "/scripts/init.lua", "Buzz.on('frontend.boot', function() end)");
+            writeText(mod + "/builder/tool.py", "print()");
+        }
+        studio::mods::install(runtime, mod);
+        QJsonObject info;
+        for (const auto &v : studio::mods::list(runtime))
+            if (v.toObject().contains("configure")) info = v.toObject();
+        const auto id = info["id"].toString();
+        QVERIFY(studio::modsetup::configurable(info));
+        QVERIFY(!studio::modsetup::note(runtime, info).isEmpty() || !real.isEmpty());
+
+        Localization localization(nullptr, "en");
+        StudioController controller;
+        MainWindow window(controller, localization);
+        window.show();
+        QAction *open = nullptr;
+        refreshMenu(window);
+        for (auto *a : window.findChildren<QAction *>())
+            if (a->text() == "Mods…") open = a;
+        QVERIFY(open);
+        open->trigger();
+        auto *path = window.findChild<QLineEdit *>("modsRuntime");
+        QVERIFY(path);
+        path->setText(runtime);
+        auto *dialog = path->window();
+        QTest::qWait(300); // the list is filled again once after opening
+        auto *button = dialog->findChild<QPushButton *>("configure_" + id);
+        QVERIFY(button);
+        const auto shots = qEnvironmentVariable("MODSETUP_SHOTS");
+        if (!shots.isEmpty()) dialog->grab().save(shots + "/mods.png");
+
+        const auto sources = qEnvironmentVariable("MODSETUP_SOURCES").split('|', Qt::SkipEmptyParts);
+        QString message;
+        bool checked = false, clicked = false;
+        QTimer driver;
+        connect(&driver, &QTimer::timeout, &window, [&] {
+            auto *modal = QApplication::activeModalWidget();
+            if (auto *box = qobject_cast<QMessageBox *>(modal)) {
+                message = box->text();
+                if (auto *yes = box->button(QMessageBox::Yes)) yes->click();
+                else box->accept();
+            } else if (modal && modal->objectName() == "configureMod" && !clicked) {
+                auto *build = modal->findChild<QPushButton *>("configureBuild");
+                clicked = true;
+                if (real.isEmpty()) {
+                    auto *edit = modal->findChild<QLineEdit *>("source_umq");
+                    edit->setText(temp.path());
+                    checked = !build->isEnabled();
+                    static_cast<QDialog *>(modal)->reject();
+                    return;
+                }
+                const QStringList ids{"umq", "qtv_eu", "qtv_us"};
+                for (int i = 0; i < 3; ++i)
+                    modal->findChild<QLineEdit *>("source_" + ids[i])->setText(sources.value(i));
+                checked = build->isEnabled();
+                modal->grab().save(shots + "/configure.png");
+                QTimer::singleShot(40000, modal, [modal, shots] { modal->grab().save(shots + "/building.png"); });
+                QTimer::singleShot(0, build, &QPushButton::click); // not from here: this timer must go on
+            } else if (modal && modal->objectName() == "configureMod" && !message.isEmpty()) {
+                static_cast<QDialog *>(modal)->reject();
+            }
+        });
+        driver.start(100);
+        button->click();
+        QTRY_VERIFY_WITH_TIMEOUT(clicked && (!QApplication::activeModalWidget() || QApplication::activeModalWidget() == dialog),
+                                 600000);
+        QVERIFY(checked);
+        if (!real.isEmpty()) {
+            qInfo().noquote() << "BUILD:" << message;
+            const auto state = [&] {
+                QFile f(runtime + "/mod-setup/" + id + "/state.json");
+                return f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll())["status"].toString() : QString();
+            };
+            QCOMPARE(state(), QString("on"));
+            QTest::qWait(300);
+            dialog->grab().save(shots + "/after.png");
+            const auto now = [&] {
+                for (const auto &v : studio::mods::list(runtime))
+                    if (v.toObject()["id"] == id) return v.toObject();
+                return QJsonObject();
+            };
+            studio::modsetup::setInGame(runtime, now(), false, dialog);
+            studio::mods::enable(runtime, id, false);
+            QCOMPARE(state(), QString());
+            studio::mods::enable(runtime, id, true);
+            studio::modsetup::sync(runtime, dialog); // switched on elsewhere
+            QCOMPARE(state(), QString("on"));
+        }
+        driver.stop();
+        dialog->close();
+        if (real.isEmpty()) {
+            studio::modsetup::remove(runtime, info, &window);
+            studio::mods::uninstall(runtime, id);
+            QVERIFY(studio::mods::list(runtime).isEmpty());
+        }
+    }

@@ -9,3 +9,6 @@ Patches/**/*.bat -text
 
 # game mods
 *.buzzmod binary
+
+# mod sources: exact bytes
+"Character Roster Expansion/source/**" -text
