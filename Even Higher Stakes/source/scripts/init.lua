@@ -11,10 +11,15 @@ local function playing()
     return question and question.round == RunIteration
 end
 
+Buzz.include("scripts/allin.lua")
+
 -- Builds the four answers of the betting phase, before anyone can bet. On the
 -- Spot has a function of the same name, but other amounts.
 Buzz.hook.modifyReturn('CreatePossibleScoresTable', function(ctx)
     question = nil
+    hideOffer()
+    undress(true)
+    offer = nil
     local shown = ctx.results[1]
     if type(shown) ~= 'table' then return end
     for i, bet in ipairs(ORDER) do
@@ -52,6 +57,7 @@ Buzz.hook.before('AnalyseCommentaryIteration', function()
     for c, before in ipairs(totals) do
         local paid = GetContestantIterationScore(c)
         local bet = BETS[math.abs(paid)]
+        if bet and allIn(c) then bet = offer.stake end
         if bet then
             local given = GetContestantTotalPointsForGame(c) - before
             if given ~= 0 then SetContestantIterationScore(c, -given) end

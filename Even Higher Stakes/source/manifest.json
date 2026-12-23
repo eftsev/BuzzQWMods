@@ -1,0 +1,30 @@
+{
+  "apiVersion": 4,
+  "id": "eftsev.riskier-betting",
+  "name": "Even Higher Stakes",
+  "version": "1.1.0",
+  "author": "eftsev",
+  "type": "gameplay",
+  "entry": "scripts/init.lua",
+  "language": "all",
+  "description": "High Stakes bets are 200, 400, 600 and 800, and the player in last place may get to bet it all.",
+  "translations": {
+    "en": {
+      "name": "Even Higher Stakes",
+      "description": "High Stakes bets are 200, 400, 600 and 800, and the player in last place may get to bet it all.",
+      "all-in": "Jackpot: a rare offer for the player in last place"
+    },
+    "el": {
+      "name": "Ακόμα Υψηλότερο Ρίσκο",
+      "description": "Τα πονταρίσματα είναι 200, 400, 600 και 800, και ο τελευταίος παίκτης ίσως μπορέσει να τα παίξει όλα.",
+      "all-in": "Jackpot: σπάνια προσφορά για τον τελευταίο παίκτη"
+    }
+  },
+  "menu": [
+    {
+      "id": "all-in",
+      "label": "Jackpot: a rare offer for the player in last place",
+      "default": true
+    }
+  ]
+}
