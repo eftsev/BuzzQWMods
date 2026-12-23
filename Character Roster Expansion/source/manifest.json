@@ -1,0 +1,29 @@
+{
+  "apiVersion": 4,
+  "id": "eftsev.character-roster-expansion",
+  "name": "Character Roster Expansion",
+  "version": "2.0.0",
+  "author": "eftsev",
+  "type": "frontend",
+  "entry": "scripts/init.lua",
+  "language": "all",
+  "description": "Characters and costumes of Quiz TV and The Ultimate Music Quiz.",
+  "configure": {
+    "format": 1,
+    "folder": "builder",
+    "setup": "setup.cmd",
+    "script": "tool.py",
+    "intro": "Adds the characters and costumes of Buzz! Quiz TV and Buzz! The Ultimate Music Quiz, with their voices and round animations. They are built on this PC from your own copies of the games: choose the three game folders (each one contains PS3_GAME) or decrypted .iso files.",
+    "sources": [
+      {"id": "umq", "label": "Buzz! The Ultimate Music Quiz", "region": "Europe", "titleIds": ["BCES00831"]},
+      {"id": "qtv_eu", "label": "Buzz! Quiz TV", "region": "Europe", "titleIds": ["BCES00303"]},
+      {"id": "qtv_us", "label": "Buzz! Quiz TV", "region": "USA", "titleIds": ["BCUS98145"]}
+    ]
+  },
+  "translations": {
+    "el": {
+      "name": "Επέκταση Χαρακτήρων",
+      "description": "Χαρακτήρες και στολές από το Quiz TV και το The Ultimate Music Quiz."
+    }
+  }
+}

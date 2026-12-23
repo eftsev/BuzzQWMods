@@ -4,6 +4,7 @@
 
 - src/studio_patches.h/.cpp: which patches are on, and the tools they bring (··· menu)
 - src/main_window.cpp: "Studio patches…" in the ··· menu, and those tools below it
+- src/mod_setup.h/.cpp: the "Configure…" button of mods that are built from the player's own games (Mods window)
 - CMakeLists.txt, i18n/studio_*.ts (4 strings), tests/ui_test.cpp (tests/studio_patches_tests.inc)
 Safe to run twice. With no patches/patches.json Studio works as released.
 """
@@ -114,19 +115,87 @@ def chain(*changes):
     return change
 
 
+def once(old, new):
+    def change(text):
+        if text.count(old) != 1:
+            sys.exit("Anchor not found once (different Studio version?): " + old.strip())
+        return text.replace(old, new)
+    return change
+
+
+# The Mods window: a button at the side of the mods that have "configure", and on/off/remove for their files.
+MODS = chain(
+    after('#include "studio_patches.h"\n', '#include "mod_setup.h"\n'),
+    once("""                auto *item = new QListWidgetItem(heading + "\\n" + id + "     " + description, list);
+                item->setData(Qt::UserRole, mod);
+""", """                if (const auto missing = studio::modsetup::note(root->text(), mod); !missing.isEmpty())
+                    heading += "     •     " + missing;
+                auto *item = new QListWidgetItem(heading + "\\n" + id + "     " + description, list);
+                item->setData(Qt::UserRole, mod);
+                if (studio::modsetup::configurable(mod)) {
+                    auto *side = new QWidget;
+                    side->setObjectName("modSide");
+                    side->setStyleSheet("#modSide { background: transparent; }");
+                    auto *row = new QHBoxLayout(side);
+                    row->setContentsMargins(0, 0, 12, 0);
+                    row->addStretch();
+                    auto *setup = button(QCoreApplication::translate("ModSetup", "Configure…"));
+                    setup->setObjectName("configure_" + id);
+                    row->addWidget(setup);
+                    // Later: refreshing the list deletes this button.
+                    connect(setup, &QPushButton::clicked, dialog, [=] {
+                        studio::modsetup::configure(root->text(), mod, dialog);
+                        emit root->textChanged(root->text());
+                    }, Qt::QueuedConnection);
+                    list->setItemWidget(item, side);
+                }
+"""),
+    once("""            studio::mods::enable(root->text(), mod["id"].toString(), !mod["enabled"].toBool());
+""", """            const bool enabled = !mod["enabled"].toBool();
+            studio::modsetup::setInGame(root->text(), mod, enabled, dialog);
+            studio::mods::enable(root->text(), mod["id"].toString(), enabled);
+"""),
+    once("""            const auto id = item->data(Qt::UserRole).toJsonObject()["id"].toString();
+            if (confirmMod(ui.mods, QString::fromUtf8(ui.confirm).arg(id)))
+                studio::mods::uninstall(root->text(), id);
+""", """            const auto mod = item->data(Qt::UserRole).toJsonObject();
+            const auto id = mod["id"].toString();
+            if (confirmMod(ui.mods, QString::fromUtf8(ui.confirm).arg(id))) {
+                studio::modsetup::remove(root->text(), mod, dialog);
+                studio::mods::uninstall(root->text(), id);
+            }
+"""),
+    once("""        QMessageBox::information(dialog, ui.mods, result + "\\n" + out + "/mods");
+    });
+    refresh();
+""", """        QMessageBox::information(dialog, ui.mods, result + "\\n" + out + "/mods");
+    });
+    refresh();
+    QTimer::singleShot(0, dialog, [=] {
+        if (root->text().isEmpty()) return;
+        try { studio::modsetup::sync(root->text(), dialog); }
+        catch (const std::exception &e) { QMessageBox::warning(dialog, ui.mods, QString::fromUtf8(e.what())); }
+        refresh();
+    });
+"""))
+
+
 def main(studio):
-    for name in ("studio_patches.h", "studio_patches.cpp"):
+    for name in ("studio_patches.h", "studio_patches.cpp", "mod_setup.h", "mod_setup.cpp"):
         shutil.copyfile(os.path.join(HERE, name), os.path.join(studio, "src", name))
     edit(os.path.join(studio, "src", "main_window.cpp"), "openStudioPatches", chain(
         after('#include "ps3_pkg_export.h"\n', '#include "studio_patches.h"\n'),
         lambda t: after('    menu->addAction(P("Silnik mediów (FFmpeg)"), this, [this] { chooseMediaFfmpeg(); });\n',
                         MENU)(t).replace(MENU + "    menu->addSeparator();\n", MENU, 1)))
+    edit(os.path.join(studio, "src", "main_window.cpp"), "mod_setup.h", MODS)
     edit(os.path.join(studio, "CMakeLists.txt"), "studio_patches.cpp", after(
         "src/host_voice_dialog.h src/pronounce_dialog.cpp src/pronounce_dialog.h",
         "\n    src/studio_patches.cpp src/studio_patches.h"))
+    edit(os.path.join(studio, "CMakeLists.txt"), "mod_setup.cpp", after(
+        "src/studio_patches.cpp src/studio_patches.h", " src/mod_setup.cpp src/mod_setup.h"))
     tests = open(os.path.join(HERE, "tests", "studio_patches_tests.inc"), encoding="utf-8").read()
     edit(os.path.join(studio, "tests", "ui_test.cpp"), "studio_patches.h", chain(
-        after('#include "source_movie.h"\n', '#include "studio_patches.h"\n'),
+        after('#include "source_movie.h"\n', '#include "studio_patches.h"\n#include "mod_setup.h"\n#include "mods.h"\n'),
         lambda t: t.replace("};\nQTEST_MAIN(UiTest)", tests + "};\nQTEST_MAIN(UiTest)", 1)))
     for code, translations in T.items():
         def add(text, translations=translations):

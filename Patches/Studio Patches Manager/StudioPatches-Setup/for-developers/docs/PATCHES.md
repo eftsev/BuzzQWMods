@@ -45,3 +45,11 @@ Add the change to the Studio source behind `studio::patches::on("my-patch")`, sh
 3. `powershell -ExecutionPolicy Bypass -File build.ps1 -Studio <repo>\studio` (Qt 6.8.3, Visual Studio 2022).
    The Studio tests need `ffmpeg` on the PATH.
 4. `python package.py <the release's original BuzzQuestionStudio.exe>`
+
+## Mods with a Configure button (.buzzmod)
+
+The patched Studio shows **Configure...** beside an installed `.buzzmod` whose `manifest.json` has a `configure` object:
+the player chooses their own games' folders (or decrypted .iso files) and the mod's own script builds its files from
+them, so the mod itself carries no game data. The format, and what the script gets and prints, is described at the top
+of `studio-patch/mod_setup.h`. On/off and Uninstall in Studio's Mods window put the built files in the game or take
+them out. A mod switched in the game's own menu follows the next time the Mods window is opened. Windows only.
