@@ -4,13 +4,17 @@ Mods, fixes and ideas for [Buzz! Quiz World Recomp](https://github.com/mario910/
 
 ## New mods
 
-For **v0.3.31 and later**. Nothing has been released yet.
+For **v0.3.31 and later**. These are `.buzzmod` files for the game's own **Mods** menu:
 
-New game mods will be `.buzzmod` files for the game's own **Mods** menu. Once they are out:
+- [**Longer Final Countdown**](<Longer Final Countdown/README.md>): 150 bars instead of 100, taller podiums, a pause between questions, and the same speed for 2–4 and 5–8 players.
+
+To install:
 
 1. Open **Mods** in BuzzSetup, or **… → Mods** in Question Studio.
 2. Enter `eftsev/BuzzQWMods` and select **Check GitHub release**.
 3. Choose a mod, install it and restart the game.
+
+You can also download the files from the [latest release](https://github.com/eftsev/BuzzQWMods/releases/latest).
 
 ## Studio patches
 

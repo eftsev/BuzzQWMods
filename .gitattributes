@@ -6,3 +6,6 @@ game-build.json -text
 
 # Windows line endings also in the ZIP download
 Patches/**/*.bat -text
+
+# game mods
+*.buzzmod binary
