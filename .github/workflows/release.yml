@@ -1,4 +1,6 @@
-# Pushing a tag such as v1.0.0 releases every .buzzmod file in the mod folders.
+# v1.0.0       releases the .buzzmod files of all mods for released game versions.
+# v1.0.0-api5  pre-releases the mods that need Mod API 5, which no released game
+#              version has yet. The Mods window only offers the latest full release.
 name: Release mods
 on:
   push:
@@ -10,11 +12,21 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      GIT_LFS_SKIP_SMUDGE: 1
     steps:
       - run: |
           git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" repo
           cd repo
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Buzz mods $GITHUB_REF_NAME" --notes-file .github/release-notes.md */*.buzzmod
-        env:
-          GIT_LFS_SKIP_SMUDGE: 1
+          api5=("Character Roster Expansion/CharacterRoster.buzzmod")
+          case "$GITHUB_REF_NAME" in
+            *-api5)
+              files=("${api5[@]}")
+              options=(--prerelease --title "API 5 preview $GITHUB_REF_NAME" --notes-file .github/release-notes-api5.md) ;;
+            *)
+              files=()
+              for f in */*.buzzmod; do
+                [[ " ${api5[*]} " == *" $f "* ]] || files+=("$f")
+              done
+              options=(--title "Buzz mods $GITHUB_REF_NAME" --notes-file .github/release-notes.md) ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag "${options[@]}" "${files[@]}"
