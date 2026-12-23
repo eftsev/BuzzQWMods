@@ -12,7 +12,7 @@ A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World 
 2. [Quick Start](#2-quick-start)
 3. [Included Mods](#3-included-mods)
    - *Game + Question Studio Mods*
-     - [Character Roster Expansion (v1.0)](#character-roster-expansion-v10)
+     - [Character Roster Expansion](#character-roster-expansion)
      - [RoundFix (v1.3)](#roundfix-v13)
      - [8-Player Rounds (v0.17)](#8-player-rounds-v017)
      - [8P Pie Fight Fix (v1.0)](#8p-pie-fight-fix-v10)
@@ -77,7 +77,7 @@ Run **`Uninstall-ModManager.bat`** from your `BuzzPrepare` folder. It will:
 3. Launch Buzz! Quiz World once and close it (if you haven't already).
 4. Copy the desired mod folders into `BuzzPrepare\addons\`.
 5. Open `···` → **Mod manager…** in Question Studio.
-6. For **Character Roster Expansion**, click **Configure…**, select your 3 source games, and click **Save & Build**.
+6. For **Character Roster Expansion**, first run its `Build-Recipe.bat`, then click **Configure…**, select your 3 source games, and click **Save & Build**.
 7. Toggle on the mods you want.
 8. If you change rounds or categories using **RoundFix**, **8-Player Rounds**, or **Multiple Categories + No Repeats**, **rebuild and reinstall your quiz pack** before playing.
 
@@ -85,23 +85,9 @@ Run **`Uninstall-ModManager.bat`** from your `BuzzPrepare` folder. It will:
 
 ## 3. Included Mods
 
-### Character Roster Expansion (v1.0)
-*Type: Recipe Mod · Affects: Question Studio & Game*
+### Character Roster Expansion
 
-Adds the contestants and costumes from **Buzz! Quiz TV** and **Buzz! The Ultimate Music Quiz** into **Buzz! Quiz World**, including their voice packs (`CHRSND*.PAK`), mood animations, and round animations (*Pass the Bomb*, *Pie Fight*, and *Eliminator / Over the Edge*).
-
-#### Requirements
-Your own copies (extracted JB folder or decrypted `.iso`) of:
-- **Buzz! The Ultimate Music Quiz** — Europe (`BCES00831`)
-- **Buzz! Quiz TV** — Europe (`BCES00303`)
-- **Buzz! Quiz TV** — USA (`BCUS98145`)
-- Prepared **Buzz! Quiz World** (`BCES00647`) in `BuzzPrepare`.
-
-#### How to Use
-1. Copy `Character Roster Expansion\` into `BuzzPrepare\addons\`.
-2. In Mod Manager, click **Configure…** on **Character Roster Expansion**, select the paths for the 3 games, and click **Save & Build** (creates ~405 MB in `files\` verified by SHA-1).
-3. Switch the mod **On**.
-4. While On, it patches `GLOBAL.PAK`, `GLOBALSCRIPTS.PAK`, `GLOBALSCRIPTS.SDAT.dec`, and adds `CHRSND02/03/05/08/12/13/18/25/35/46.PAK`. Switch **Off** to restore the originals.
+Moved: the new version contains no game data and is in its [own folder](<../Character Roster Expansion/README.txt>). Your PC builds it from your own three games, then the Mod Manager installs it as before.
 
 ---
 
