@@ -37,11 +37,12 @@ Buzz.hook.after('OpenIteration', countQuestion)
 
 -- The only useful offer: with 800 points or less, the normal top bet risks no
 -- more than that and wins at least as much. A tie for last is settled by luck.
--- The certain one always comes: it goes to the lowest player with any points.
+-- The certain one always comes. A player without points then plays for 1000.
+local FREE_STAKE = 1000
 local function lastPlayer(totals, sure)
     local low, high, last = nil, 0, {}
     for c, total in ipairs(totals) do
-        if not HasContestantLeftGame(c) and not (sure and total <= 0) then
+        if not HasContestantLeftGame(c) then
             if not low or total < low then low, last = total, {} end
             if total == low then last[#last + 1] = c end
             high = math.max(high, total)
@@ -332,7 +333,7 @@ end
 local function makeOffer(c)
     game.lucky, game.offered = false, game.last
     game.again = game.last % 1000 == 1
-    offer = {player = c, stake = question.totals[c], on = true, wait = ticks(_UI_ScorePanel_On),
+    offer = {player = c, stake = question.totals[c] > 0 and question.totals[c] or FREE_STAKE, on = true, wait = ticks(_UI_ScorePanel_On),
         device = GetLogicalDeviceFromSeatPosition(GetContestantSeatIndex(c))}
     local tab = AvatarInteraction
     showBuzzer()

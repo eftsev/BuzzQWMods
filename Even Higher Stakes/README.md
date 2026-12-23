@@ -24,7 +24,7 @@ A rare chance for the player in last place to bet **every point they have**. A b
   | Chance | 1% | 3% | 5% | 7% | 7% | 5% | 3% | 2% |
 
 - It comes up once per game, with one exception: **if it comes up on question 1, a second Jackpot is guaranteed on question 8**, or on the last question of a shorter round.
-- The player needs more than 800 points. Below that, the normal top bet is already as good. The guaranteed second Jackpot has no such limit and goes to the lowest player who has any points.
+- The player needs more than 800 points. Below that, the normal top bet is already as good. The guaranteed second Jackpot has no such limit. A player with 0 points then plays for 1000 and has nothing to lose.
 - You can switch it off in the mod's settings.
 
 ## Install
