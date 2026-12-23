@@ -9,5 +9,3 @@ Patches/**/*.bat -text
 
 # game mods
 *.buzzmod binary
-"Character Roster Expansion/*.bat" -text
-"Character Roster Expansion/README.txt" -text

@@ -12,7 +12,6 @@ A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World 
 2. [Quick Start](#2-quick-start)
 3. [Included Mods](#3-included-mods)
    - *Game + Question Studio Mods*
-     - [Character Roster Expansion](#character-roster-expansion)
      - [RoundFix (v1.3)](#roundfix-v13)
      - [8-Player Rounds (v0.17)](#8-player-rounds-v017)
      - [8P Pie Fight Fix (v1.0)](#8p-pie-fight-fix-v10)
@@ -41,7 +40,7 @@ A collection of add-on mods and the **Buzz Mod Manager** for **Buzz! Quiz World 
 - **Manages four types of mods:**
   1. **Question Studio mods** (`Studio Cleanup`, `HostVoice + Training`, `Refined Media + Import/Export`): Never modify game files. Switching them on/off updates `addons\addons.json`, and Question Studio refreshes its UI as soon as its window becomes active again.
   2. **Script mods** (`RoundFix`, `8-Player Rounds`, `Multiple Categories + No Repeats`): Wrap specific Lua scripts inside `GLOBALSCRIPTS.PAK` and `Patched\GLOBALSCRIPTS.SDAT.dec` while keeping the original bytecode and saving archive endings in each mod's `original\` folder. Multiple script mods can wrap the same script cleanly, and turning a mod off restores the original files byte-for-byte.
-  3. **Recipe mods** (`Character Roster Expansion`): Build mod assets from your own PS3 game copies (extracted JB folder or decrypted `.iso`), then patch them into `game\runtime\` when switched **On** and restore the originals when switched **Off**.
+  3. **Recipe mods**: Build mod assets from your own PS3 game copies (extracted JB folder or decrypted `.iso`), then patch them into `game\runtime\` when switched **On** and restore the originals when switched **Off**.
   4. **Game-file mods** (`8P Pie Fight Fix`, new in v0.3.2): Replace whole files of the `game\` folder (only `BuzzQuizWorldRecomp.exe` and `game-build.json`). Each file is checked by SHA-256 before and after: the mod refuses to switch on if your game isn't the exact release it was made for, the originals are backed up in the mod's `original\` folder, and switching **Off** puts them back.
 
 ### Question Studio build (updated 2026-12-17)
@@ -77,19 +76,12 @@ Run **`Uninstall-ModManager.bat`** from your `BuzzPrepare` folder. It will:
 3. Launch Buzz! Quiz World once and close it (if you haven't already).
 4. Copy the desired mod folders into `BuzzPrepare\addons\`.
 5. Open `···` → **Mod manager…** in Question Studio.
-6. For **Character Roster Expansion**, first run its `Build-Recipe.bat`, then click **Configure…**, select your 3 source games, and click **Save & Build**.
-7. Toggle on the mods you want.
-8. If you change rounds or categories using **RoundFix**, **8-Player Rounds**, or **Multiple Categories + No Repeats**, **rebuild and reinstall your quiz pack** before playing.
+6. Toggle on the mods you want.
+7. If you change rounds or categories using **RoundFix**, **8-Player Rounds**, or **Multiple Categories + No Repeats**, **rebuild and reinstall your quiz pack** before playing.
 
 ---
 
 ## 3. Included Mods
-
-### Character Roster Expansion
-
-Moved: the new version contains no game data and is in its [own folder](<../Character Roster Expansion/README.txt>). Your PC builds it from your own three games, then the Mod Manager installs it as before.
-
----
 
 ### RoundFix (v1.3)
 *Type: Script + Studio Mod · Affects: Question Studio & Game*
@@ -307,8 +299,7 @@ Adds **Save PKG (RPCS3/PS3)** to **Build pack**, next to *Save .edat copy* and *
 #### What It Does
 Packs the game mods you choose into **one installable PKG** for **RPCS3** or a modded PS3 (custom firmware or HEN). Open it from `··· > ModPack Builder for RPCS3/PS3…`, tick the mods, click **Build PKG…** and choose where to save.
 
-- **Script and data mods** (RoundFix, 8-Player Rounds, Multiple Categories + No Repeats, Character Roster Expansion): the mods' files are put into the game update's own archives (`USRDIR\Patched\*.SDAT/*.EDAT`), each decrypted from your copy and encrypted again exactly like the original.
-- **Character Roster Expansion:** graphics go into `GLOBAL.EDAT`; the new **voice packs** go inside the PKG too, split by language into the update's language archives. **Confirmed on RPCS3:** the new characters show and speak from the PKG alone.
+- **Script and data mods** (RoundFix, 8-Player Rounds, Multiple Categories + No Repeats): the mods' files are put into the game update's own archives (`USRDIR\Patched\*.SDAT/*.EDAT`), each decrypted from your copy and encrypted again exactly like the original.
 - **Mods that change the game's program** (8P Pie Fight Fix): the patched program goes inside the PKG as `USRDIR/EBOOT.BIN` (a debug SELF: unencrypted, needs no keys; RPCS3 boots those). Each build checks it by reading it back: identical to the game's program except the patched instruction. *Not confirmed on RPCS3 yet.*
 - A README next to the PKG explains how to install it.
 

@@ -1,8 +1,4 @@
 # made on the player's PC from their own games: contains game data, never commit
 *.bmm
-Character Roster Expansion/env/
-Character Roster Expansion/work/
-Character Roster Expansion/files/
-Character Roster Expansion/original/
 *.log
 __pycache__/
