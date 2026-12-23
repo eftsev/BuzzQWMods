@@ -16,6 +16,10 @@ To install:
 
 You can also download the files from the [latest release](https://github.com/eftsev/BuzzQWMods/releases/latest).
 
+### Preview for the next game version
+
+- [**Character Roster Expansion**](<Character Roster Expansion/README.md>): up to 14 more characters from your own Quiz TV and Ultimate Music Quiz discs. It needs Mod API 5 and **does not work with v0.3.31**.
+
 ## Studio patches
 
 Changes to Question Studio cannot be `.buzzmod` files. They are in [**Patches**](Patches), for **v0.3.31** on Windows:
