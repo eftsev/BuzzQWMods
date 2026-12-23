@@ -17,8 +17,14 @@ You win or lose exactly what you bet. As in the original game, a score never dro
 
 A rare chance for the player in last place to bet **every point they have**. A big red button with a golden, sparkling frame appears next to their name and their buzzer light flashes. Pressing the red buzzer takes the offer: the frame turns red and shows the points at stake in gold. Picking a colour makes a normal bet.
 
-- It comes up in up to 5% of games that have a High Stakes round, and at most once per game.
-- The player needs more than 800 points. Below that, the normal top bet is already as good.
+- Each question of the round has its own chance:
+
+  | Question | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Chance | 1% | 3% | 5% | 7% | 7% | 5% | 3% | 2% |
+
+- It comes up once per game, with one exception: **if it comes up on question 1, a second Jackpot is guaranteed on question 8**, or on the last question of a shorter round.
+- The player needs more than 800 points. Below that, the normal top bet is already as good. The guaranteed second Jackpot has no such limit and goes to the lowest player who has any points.
 - You can switch it off in the mod's settings.
 
 ## Install
@@ -29,7 +35,7 @@ A rare chance for the player in last place to bet **every point they have**. A b
 
 ## Good to know
 
-- The bets were tested in the game with 2 and 5 players, and Jackpot with 2 players. Other player counts were only simulated.
+- The bets were tested in the game with 2 and 5 players, and the Jackpot button with 2 players. Other player counts, the chances per question and the second Jackpot were only simulated.
 - Online games keep the original bets and have no Jackpot, because the other side may not have the mod. Online play has not been tested.
 - The mod contains no game files. Its source is in [source](source).
 

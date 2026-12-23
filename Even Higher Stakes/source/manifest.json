@@ -2,7 +2,7 @@
   "apiVersion": 4,
   "id": "eftsev.riskier-betting",
   "name": "Even Higher Stakes",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "eftsev",
   "type": "gameplay",
   "entry": "scripts/init.lua",
