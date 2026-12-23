@@ -15,7 +15,7 @@ You win or lose exactly what you bet. As in the original game, a score never dro
 
 ## Jackpot
 
-A rare chance for the player in last place to bet **every point they have**. A big red Jackpot button appears next to their name and their buzzer light flashes. Pressing the red buzzer takes the offer; picking a colour makes a normal bet.
+A rare chance for the player in last place to bet **every point they have**. A big red button with a golden, sparkling frame appears next to their name and their buzzer light flashes. Pressing the red buzzer takes the offer: the frame turns red and shows the points at stake in gold. Picking a colour makes a normal bet.
 
 - It comes up in up to 5% of games that have a High Stakes round, and at most once per game.
 - The player needs more than 800 points. Below that, the normal top bet is already as good.
