@@ -1,0 +1,20 @@
+# Pushing a tag such as v1.0.0 releases every .buzzmod file in the mod folders.
+name: Release mods
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" repo
+          cd repo
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Buzz mods $GITHUB_REF_NAME" --notes-file .github/release-notes.md */*.buzzmod
+        env:
+          GIT_LFS_SKIP_SMUDGE: 1
