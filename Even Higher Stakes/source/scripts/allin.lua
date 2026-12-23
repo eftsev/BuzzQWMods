@@ -1,11 +1,13 @@
--- Jackpot: a rare offer to the player in last place, at most once per game.
+-- Jackpot: a rare offer to the player in last place, once per game. Only when it
+-- comes in question 1, a second one is certain in question 8.
 -- Their tab shows a red Jackpot buzzer, and pressing it bets every point they
 -- have. The tab then shows "Jackpot" and that amount in gold. The outline of the
 -- tab is gold and shiny during the offer, and red when the bet is made.
-local CHANCE = 5 -- percent of games
+-- The chance in percent at each question of the round. Later questions have none.
+local CHANCES = {1, 3, 5, 7, 7, 5, 3, 2}
 local ID = 'eftsev.riskier-betting'
 
-local game  -- {last = newest question of this game, lucky = offer to come, offered = question it was made in}
+local game  -- {last = newest question of this game, lucky = offer in this question, offered = question it was made in, again = a second one is to come, sure = this is the second one}
 local offer -- {player, device, stake, armed, taken, on = light and outline in use, dressed = own text sizes on the tab, icon and words = what this script placed on the tab, wait = ticks until the tab stands still, age}
 
 -- The game's own picture of a shiny red buzzer on a dark blue square. It is part
@@ -21,28 +23,31 @@ end
 
 -- Questions only count up during a game, so a step back means a new game.
 local function countQuestion()
-    local at = GetCurrentRoundInGame() * 1000 + GetRoundIterationNumber()
-    if not game or at < game.last or at == game.offered then
-        game = {lucky = GetRandomisedIntegerRangedNoZero(100) <= CHANCE}
-        game.last = at
-        if game.lucky then loadPicture() end -- long before the tab needs it
-    end
+    local number = GetRoundIterationNumber()
+    local at = GetCurrentRoundInGame() * 1000 + number
+    if not game or at < game.last or at == game.offered then game = {} end
+    if at == game.last then return end -- one roll for each question
     game.last = at
+    -- A shorter round has its second Jackpot in the last question.
+    game.sure = game.again and (number == 8 or IsLastRoundIteration()) or false
+    game.lucky = game.sure or not game.offered and GetRandomisedIntegerRangedNoZero(100) <= (CHANCES[number] or 0)
+    if game.lucky then loadPicture() end -- before the tab needs it
 end
 Buzz.hook.after('OpenIteration', countQuestion)
 
 -- The only useful offer: with 800 points or less, the normal top bet risks no
 -- more than that and wins at least as much. A tie for last is settled by luck.
-local function lastPlayer(totals)
+-- The certain one always comes: it goes to the lowest player with any points.
+local function lastPlayer(totals, sure)
     local low, high, last = nil, 0, {}
     for c, total in ipairs(totals) do
-        if not HasContestantLeftGame(c) then
+        if not HasContestantLeftGame(c) and not (sure and total <= 0) then
             if not low or total < low then low, last = total, {} end
             if total == low then last[#last + 1] = c end
             high = math.max(high, total)
         end
     end
-    if low and low < high and low > BETS[500] then
+    if low and (sure or low < high and low > BETS[500]) then
         return last[GetRandomisedIntegerRangedNoZero(#last)]
     end
 end
@@ -326,6 +331,7 @@ end
 -- The same tab as a normal bet, with the buzzer on it from the start.
 local function makeOffer(c)
     game.lucky, game.offered = false, game.last
+    game.again = game.last % 1000 == 1
     offer = {player = c, stake = question.totals[c], on = true, wait = ticks(_UI_ScorePanel_On),
         device = GetLogicalDeviceFromSeatPosition(GetContestantSeatIndex(c))}
     local tab = AvatarInteraction
@@ -349,7 +355,7 @@ Buzz.hook.before('CheckIfContestantPlacedBet', function()
         question.betting = true
         if not game then countQuestion() end
         if game.lucky and Buzz.setting('all-in') and not GLOBAL_AmDoingUSVersion then
-            local c = lastPlayer(question.totals)
+            local c = lastPlayer(question.totals, game.sure)
             if c then makeOffer(c) end
         end
     end
