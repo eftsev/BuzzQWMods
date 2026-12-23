@@ -5,6 +5,7 @@ Mods, fixes and ideas for [Buzz! Quiz World Recomp](https://github.com/mario910/
 ## Game mods
 
 - [**Character Roster Expansion**](<Character Roster Expansion/README.md>): the characters and costumes of Quiz TV and The Ultimate Music Quiz, built on your PC from your own games. Contains no game data. For **v0.3.31** on Windows; needs Studio Patches Manager (below) for its **Configure…** button.
+- [**Riskier Betting**](<Riskier Betting/README.md>): High Stakes bets are 200, 400, 600 and 800 instead of 50, 100, 250 and 500, with 2–4 and 5–8 players. For **v0.3.31 or later**.
 
 ## Studio patches
 

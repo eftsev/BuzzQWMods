@@ -1,0 +1,21 @@
+{
+  "apiVersion": 4,
+  "id": "eftsev.riskier-betting",
+  "name": "Riskier Betting",
+  "version": "1.0.0",
+  "author": "eftsev",
+  "type": "gameplay",
+  "entry": "scripts/init.lua",
+  "language": "all",
+  "description": "High Stakes bets are 200, 400, 600 and 800 instead of 50, 100, 250 and 500, with 2-4 and 5-8 players.",
+  "translations": {
+    "en": {
+      "name": "Riskier Betting",
+      "description": "High Stakes bets are 200, 400, 600 and 800 instead of 50, 100, 250 and 500, with 2-4 and 5-8 players."
+    },
+    "el": {
+      "name": "Πιο Ριψοκίνδυνα Πονταρίσματα",
+      "description": "Τα πονταρίσματα στο Υψηλό Ρίσκο είναι 200, 400, 600 και 800 αντί για 50, 100, 250 και 500, με 2-4 και 5-8 παίκτες."
+    }
+  }
+}
