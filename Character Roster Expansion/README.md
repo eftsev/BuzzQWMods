@@ -55,6 +55,8 @@ These are added next to the 3 skins each character already has. Names are the En
 3. Press **Configure…** beside the mod, choose the three games and press **Save & Build**. It takes a few minutes.
 4. Start the game.
 
+Updating from 2.0.0: install the new file the same way. The characters you built are kept, so there is no need to build again. 2.0.1 only changes the description.
+
 **Enable / disable** and **Uninstall** in the same window put the original game files back. If you switch the mod in the game's own menu, the characters follow the next time you open Studio's Mods window.
 
 Do not share the files built on your PC (`mod-setup` in the runtime folder): they contain data from your games.
