@@ -1,4 +1,5 @@
 """Makes the packages in dist/ (new folder each time) from build/.
+Patched Studios of other releases that are already in dist/ are kept, so one package fits several releases.
 
     python package.py <original BuzzQuestionStudio.exe of the release>
 """
@@ -20,11 +21,17 @@ def main(original):
     if b"openStudioPatches" not in open(built, "rb").read():
         sys.exit("build/studio has no patched Studio.")
     out = j("dist")
+    digest = hashlib.sha256(data).hexdigest()
+    old = os.path.join(out, "Studio Patches Manager", "StudioPatches-Setup", "studio")
+    others = {}
+    for name in os.listdir(old) if os.path.isdir(old) else ():
+        if name != digest:
+            others[name] = open(os.path.join(old, name, "BuzzQuestionStudio.exe"), "rb").read()
     if os.path.exists(out):
         shutil.rmtree(out)
     manager = os.path.join(out, "Studio Patches Manager")
     setup = os.path.join(manager, "StudioPatches-Setup")
-    studio = os.path.join(setup, "studio", hashlib.sha256(data).hexdigest())
+    studio = os.path.join(setup, "studio", digest)
     os.makedirs(studio)
     for name in ("Install-StudioPatches.bat", "Uninstall-StudioPatches.bat"):
         shutil.copyfile(j("installer", name), os.path.join(manager, name))
@@ -32,6 +39,11 @@ def main(original):
     shutil.copyfile(j("installer", "README.txt"), os.path.join(setup, "README.txt"))
     shutil.copyfile(j("build", "manager", "StudioPatchesManager.exe"), os.path.join(setup, "StudioPatchesManager.exe"))
     shutil.copyfile(built, os.path.join(studio, "BuzzQuestionStudio.exe"))
+    for name, exe in others.items():
+        folder = os.path.join(setup, "studio", name)
+        os.makedirs(folder)
+        with open(os.path.join(folder, "BuzzQuestionStudio.exe"), "wb") as f:
+            f.write(exe)
     dev = os.path.join(setup, "for-developers")
     for name in ("src", "docs", "studio-patch", "installer"):
         shutil.copytree(j(name), os.path.join(dev, name), ignore=SKIP)

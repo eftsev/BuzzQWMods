@@ -6,9 +6,9 @@ Adds the characters and costumes of Buzz! Quiz TV and Buzz! The Ultimate Music Q
 
 ## You need
 
-- Buzz! Quiz World Recomp **v0.3.31** on 64-bit Windows 10 or 11, prepared with Quiz World BCES00647 and started once
-  - not v0.3.31-1 or later yet: Studio Patches Manager doesn't know those Question Studio versions, so there would be no Configure button
-- [Studio Patches Manager](<../Patches/Studio Patches Manager>) from this page. It adds the **Configure…** button to Question Studio. Update it if you installed it before.
+- Buzz! Quiz World Recomp **v0.3.32-1** (or v0.3.31) on 64-bit Windows 10 or 11, prepared with Quiz World BCES00647 and started once
+  - not v0.3.31-1, v0.3.31-2 or v0.3.32: Studio Patches Manager doesn't know those Question Studio versions, so there would be no Configure button. Update to v0.3.32-1.
+- [Studio Patches Manager](<../Patches/Studio Patches Manager>) from this page. It adds the **Configure…** button to Question Studio. Install the current one again after updating the Recomp: the update brings its own Question Studio.
 - Your own copies of all three games, as folders that contain `PS3_GAME` or as decrypted `.iso` files:
   - Buzz! The Ultimate Music Quiz, Europe, BCES00831
   - Buzz! Quiz TV, Europe, BCES00303
@@ -18,7 +18,8 @@ Adds the characters and costumes of Buzz! Quiz TV and Buzz! The Ultimate Music Q
 ## Install
 
 1. Close the game. Open Question Studio, then **… → Mods**.
-2. **Install .buzzmod…** and choose `CharacterRosterExpansion.buzzmod`.
+2. **Install .buzzmod…** and choose `CharacterRosterExpansion.buzzmod`. Download the file from this page: Question Studio's own GitHub list refuses mods with a Configure button.
+   - If the other Character Roster Expansion (`eftsev.character-roster`, from mario910's catalogue) is installed, turn it off first. The two can't be on together.
 3. Press **Configure…** beside the mod, choose the three games and press **Save & Build**. It takes a few minutes.
 4. Start the game.
 

@@ -40,7 +40,7 @@ Add the change to the Studio source behind `studio::patches::on("my-patch")`, sh
 
 ## Building
 
-1. Check out buzz-quizworld-recomp at the matching release (now v0.3.31, 79342ec), with `third_party/zlib`.
+1. Check out buzz-quizworld-recomp at the matching release (now v0.3.32-1, 63a8ce6), with `third_party/zlib`.
 2. `python studio-patch/apply.py <repo>/studio`
 3. `powershell -ExecutionPolicy Bypass -File build.ps1 -Studio <repo>\studio` (Qt 6.8.3, Visual Studio 2022).
    The Studio tests need `ffmpeg` on the PATH.

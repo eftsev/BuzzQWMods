@@ -1,4 +1,4 @@
-"""Adds Studio Patches Manager support to a Question Studio source tree (v0.3.31).
+"""Adds Studio Patches Manager support to a Question Studio source tree (v0.3.32-1; v0.3.31 also works).
 
     python apply.py <repo>/studio
 
