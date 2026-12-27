@@ -1,8 +1,40 @@
 # Character Roster Expansion
 
-Adds the characters and costumes of Buzz! Quiz TV and Buzz! The Ultimate Music Quiz to Buzz! Quiz World, with their voices and round animations (Pass the Bomb, Pie Fight, Over the Edge).
+Adds **14 characters and 69 skins** to Buzz! Quiz World: the missing characters of Buzz! Quiz TV and Buzz! The Ultimate Music Quiz, extra skins for characters Quiz World already has, and skins that were exclusive to one region. The roster grows from 12 characters to 26.
+
+The characters have their voices, and all skins have their round animations (Pass the Bomb, Pie Fight, Over the Edge).
 
 **The download contains no game data.** It is conversion code: your PC builds the characters from your own games, and every built file is checked against the version that was tested.
+
+## What you get
+
+### 14 new characters (53 skins)
+
+| From | Characters | Skins |
+|---|---|---|
+| Quiz TV | Ash, Dwayne, Gina, Leon, Pelvis, Rockelle, Stevie, Trixie | 4 each |
+| Quiz TV | Sakura | 5 (one is exclusive to the USA) |
+| The Ultimate Music Quiz | Ballerina, General, Razor, Robbie the robot | 3 each |
+| The Ultimate Music Quiz and Quiz TV | Aorta the vampire | 4 (3 from Music Quiz, 1 from Quiz TV) |
+
+### 16 extra skins for Quiz World's own characters
+
+These are added next to the 3 skins each character already has. Names are the English ones; your game may show translated names.
+
+| Character | Extra skins | From |
+|---|---|---|
+| Quizman | 4 | Quiz TV |
+| El Hefe (the wrestler) | 4 | Quiz TV |
+| Overlord | 4 | 3 from Quiz TV, 1 from the USA version of Quiz World |
+| Cheery | 1 | Quiz TV |
+| Claude (the mime) | 1 | Quiz TV |
+| Donna | 1 | Quiz TV |
+| Flora (the nurse) | 1 | The Ultimate Music Quiz |
+
+### Region-exclusive skins (included in the numbers above)
+
+- **Quiz TV, USA only:** red Overlord, white Overlord with a blue cape, and Sakura with a navy sailor top (she is called Kumiko there)
+- **Quiz World, USA only:** green Overlord. It is already on the European disc, but the game only offers it in the USA; the mod unlocks it.
 
 ## You need
 
