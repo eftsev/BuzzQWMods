@@ -3,6 +3,7 @@
 local BARS = 150
 local SLOWER = 1.5
 local PAUSE = 2 -- seconds to look at the new heights before the next question
+local QUESTIONS = 60 -- the game stops at 30, packs built in Studio at 8
 
 -- Runs once the starting heights are set. The minimum is a quarter of the cap,
 -- 37.5 here, but the round only eliminates a player on exactly 0 bars.
@@ -215,6 +216,8 @@ end
 -- rise happens inside this call too, so everything has to be ready before it.
 Buzz.hook.before('PrepareFinalCountdownBars', function()
     MaxTimeBars = BARS
+    -- Online the other side counts its own questions, so leave the number alone.
+    if not AmDoingSofaVsSofaGame() then SetNumberOfRoundIterations(QUESTIONS) end
     prepareCopies()
     if DescendARiser ~= descend then
         gameDescend = DescendARiser
