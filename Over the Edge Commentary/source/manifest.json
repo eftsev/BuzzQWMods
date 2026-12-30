@@ -1,0 +1,11 @@
+{
+  "apiVersion": 4,
+  "id": "eftsev.over-the-edge-commentary",
+  "name": "Over the Edge Commentary (5-8 players)",
+  "version": "1.0.0",
+  "author": "eftsev",
+  "type": "gameplay",
+  "entry": "scripts/init.lua",
+  "language": "all",
+  "description": "Buzz comments on answers, rising platforms and falls in Over the Edge with 5-8 players too."
+}

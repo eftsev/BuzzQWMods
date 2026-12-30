@@ -2,7 +2,7 @@ STUDIO PATCHES MANAGER 1.9 (for Buzz! Quiz World Recomp v0.3.32-1 and v0.3.31)
 =============================================================================
 Fixes, ideas and extra tools for Buzz! Question Studio, each one switched on or off by itself.
 It leaves the game alone, except for patches that say so: Big Packs changes a few bytes of the game's program
-  and puts them back when it is turned off; Over the Edge Commentary installs a small game mod and removes it again. Game mods are .buzzmod files: install those with Studio's own mods window.
+  and puts them back when it is turned off; a patch can also bring a small game mod, which is removed again with it. Game mods are .buzzmod files: install those with Studio's own mods window.
 
 INSTALL
   1. Copy Install-StudioPatches.bat, Uninstall-StudioPatches.bat and the StudioPatches-Setup folder into

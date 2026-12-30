@@ -7,6 +7,7 @@ Mods, fixes and ideas for [Buzz! Quiz World Recomp](https://github.com/mario910/
 - [**Character Roster Expansion**](<Character Roster Expansion/README.md>): 14 more characters and 69 skins. You get the missing characters of Quiz TV and The Ultimate Music Quiz, extra skins for Quiz World's own characters (Quizman, El Hefe, Overlord and more), and region-exclusive skins from the USA versions. Built on your PC from your own games. Contains no game data. For **v0.3.32-1** (and v0.3.31) on Windows; needs Studio Patches Manager (below) for its **Configure…** button.
 - [**Even Higher Stakes**](<Even Higher Stakes/README.md>) (was Riskier Betting): High Stakes bets are 200, 400, 600 and 800 instead of 50, 100, 250 and 500, and the player in last place may get a rare Jackpot offer to bet everything. For **v0.3.31 or later**.
 - [**Longer Final Countdown**](<Longer Final Countdown/README.md>): 150 bars instead of 100, taller podiums, up to 60 questions with a pause between them, and the same speed for 2–4 and 5–8 players. For **v0.3.31 or later**.
+- [**Over the Edge Commentary**](<Over the Edge Commentary/README.md>): Buzz also comments in Over the Edge with 5–8 players. For **v0.3.32-1**.
 - [**Point Stealer Reimagined**](<Point Stealer Reimagined/README.md>): everybody answers in secret, and the fastest right answer steals 600 points, only from players who were wrong. Ties share a bonus. For 2–4 and 5–8 players, on **v0.3.32-1**.
 
 ## Studio patches
@@ -19,7 +20,6 @@ Changes to Question Studio cannot be `.buzzmod` files. They are in [**Patches**]
 - [**Question Export**](<Patches/Question Export/README.txt>): tick questions in the list, then export them as their own project or delete them in one step.
 - [**Question Topics**](<Patches/Question Topics/README.txt>): write the topic line players see before a question in High Stakes and On the Spot.
 - [**Big Packs**](<Patches/Big Packs/README.txt>): up to 5000 categories in one pack instead of 499. Changes a few bytes of the game and puts them back when switched off.
-- [**Over the Edge Commentary**](<Patches/Over the Edge Commentary/README.txt>): Buzz also comments in Over the Edge with 5–8 players.
 
 ## Legacy mods
 
