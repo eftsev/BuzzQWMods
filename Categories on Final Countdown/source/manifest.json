@@ -1,0 +1,11 @@
+{
+  "apiVersion": 4,
+  "id": "eftsev.final-countdown-categories",
+  "name": "Categories on Final Countdown",
+  "version": "1.0.1",
+  "author": "eftsev",
+  "type": "frontend",
+  "entry": "scripts/init.lua",
+  "language": "all",
+  "description": "Before Final Countdown every player picks 1 of 4 categories. Only those categories are played, in turns."
+}

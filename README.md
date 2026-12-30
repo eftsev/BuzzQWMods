@@ -4,6 +4,7 @@ Mods, fixes and ideas for [Buzz! Quiz World Recomp](https://github.com/mario910/
 
 ## Game mods
 
+- [**Categories on Final Countdown**](<Categories on Final Countdown/README.md>): before Final Countdown every player picks 1 of 4 categories, and the round plays only those, taking turns. For 2–8 players, on **v0.3.32-1**.
 - [**Character Roster Expansion**](<Character Roster Expansion/README.md>): 14 more characters and 69 skins. You get the missing characters of Quiz TV and The Ultimate Music Quiz, extra skins for Quiz World's own characters (Quizman, El Hefe, Overlord and more), and region-exclusive skins from the USA versions. Built on your PC from your own games. Contains no game data. For **v0.3.32-1** (and v0.3.31) on Windows; needs Studio Patches Manager (below) for its **Configure…** button.
 - [**Even Higher Stakes**](<Even Higher Stakes/README.md>) (was Riskier Betting): High Stakes bets are 200, 400, 600 and 800 instead of 50, 100, 250 and 500, and the player in last place may get a rare Jackpot offer to bet everything. For **v0.3.31 or later**.
 - [**Longer Final Countdown**](<Longer Final Countdown/README.md>): 150 bars instead of 100, taller podiums, up to 60 questions with a pause between them, and the same speed for 2–4 and 5–8 players. For **v0.3.31 or later**.
