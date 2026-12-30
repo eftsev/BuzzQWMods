@@ -1,0 +1,21 @@
+{
+  "apiVersion": 4,
+  "id": "eftsev.point-stealer-punisher",
+  "name": "Point Stealer Reimagined",
+  "version": "1.0.1",
+  "author": "eftsev",
+  "type": "gameplay",
+  "entry": "scripts/init.lua",
+  "language": "all",
+  "description": "Point Stealer: everyone answers in secret. The fastest right answer steals 600, only from those who were wrong.",
+  "translations": {
+    "en": {
+      "name": "Point Stealer Reimagined",
+      "description": "Point Stealer: everyone answers in secret. The fastest right answer steals 600, only from those who were wrong."
+    },
+    "el": {
+      "name": "Point Stealer Reimagined",
+      "description": "Point Stealer: απαντούν όλοι κρυφά. Ο πιο γρήγορος σωστός κλέβει 600, μόνο από όσους έκαναν λάθος."
+    }
+  }
+}
