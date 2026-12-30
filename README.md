@@ -13,8 +13,13 @@ Mods, fixes and ideas for [Buzz! Quiz World Recomp](https://github.com/mario910/
 
 Changes to Question Studio cannot be `.buzzmod` files. They are in [**Patches**](Patches), for **v0.3.32-1** (and v0.3.31) on Windows:
 
-- [**Studio Patches Manager**](<Patches/Studio Patches Manager>): adds **… → Studio patches…** to Question Studio, where each patch is switched on or off. It also adds the **Configure…** button for mods that are built from your own games. Copy the folder's contents into your BuzzPrepare folder, close Question Studio and run `Install-StudioPatches.bat`. `Uninstall-StudioPatches.bat` puts the original Studio back. After a Recomp update, install it again.
+- [**Studio Patches Manager**](<Patches/Studio Patches Manager>): adds **… → Studio patches…** to Question Studio, where each patch is switched on or off. It also adds the **Configure…** button for mods that are built from your own games. Copy the folder's contents into your BuzzPrepare folder, close Question Studio and run `Install-StudioPatches.bat`. `Uninstall-StudioPatches.bat` puts the original Studio back. After a Recomp update, install it again. The current version is 1.9; every patch below goes into `BuzzPrepare\patches\` and, except for Enhance All Clips, needs **v0.3.32-1**.
 - [**Enhance All Clips**](<Patches/Enhance All Clips/README.txt>): makes generated question clips sound crisp in-game and evens out their loudness with the game's own. Copy the folder into `BuzzPrepare\patches\`.
+- [**Player Profiles**](<Patches/Player Profiles/README.txt>): your saved players as cards with pictures. See their records, most used characters and skins, import them from an older game, and choose the look each one starts with. Also stops the game from swapping saved Character Roster Expansion characters.
+- [**Question Export**](<Patches/Question Export/README.txt>): tick questions in the list, then export them as their own project or delete them in one step.
+- [**Question Topics**](<Patches/Question Topics/README.txt>): write the topic line players see before a question in High Stakes and On the Spot.
+- [**Big Packs**](<Patches/Big Packs/README.txt>): up to 5000 categories in one pack instead of 499. Changes a few bytes of the game and puts them back when switched off.
+- [**Over the Edge Commentary**](<Patches/Over the Edge Commentary/README.txt>): Buzz also comments in Over the Edge with 5–8 players.
 
 ## Legacy mods
 

@@ -1,10 +1,14 @@
-"""Adds Studio Patches Manager support to a Question Studio source tree (v0.3.32-1; v0.3.31 also works).
+"""Adds Studio Patches Manager support to a Question Studio source tree (v0.3.32-1).
 
     python apply.py <repo>/studio
 
 - src/studio_patches.h/.cpp: which patches are on, and the tools they bring (··· menu)
 - src/main_window.cpp: "Studio patches…" in the ··· menu, and those tools below it
 - src/mod_setup.h/.cpp: the "Configure…" button of mods that are built from the player's own games (Mods window)
+- big_packs.py, src/big_packs.h/.cpp: up to 5000 categories per pack while the patch "big-packs" is on
+- question_export.py: checkboxes in the question list while the patch "question-export" is on
+- player_profiles.py, src/player_profiles.h/.cpp: "Player profiles…" in the ··· menu while the patch "player-profiles" is on
+- question_topics.py, src/question_topics.h/.cpp: a topic for every question while the patch "question-topics" is on
 - CMakeLists.txt, i18n/studio_*.ts (4 strings), tests/ui_test.cpp (tests/studio_patches_tests.inc)
 Safe to run twice. With no patches/patches.json Studio works as released.
 """
@@ -12,6 +16,11 @@ import os
 import re
 import shutil
 import sys
+
+import big_packs
+import player_profiles
+import question_export
+import question_topics
 from xml.sax.saxutils import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -95,7 +104,9 @@ def edit(path, marker, change):
     if marker in flat:
         print("already patched:", os.path.basename(path))
         return
-    open(path, "w", encoding="utf-8", newline="").write(change(flat).replace("\n", nl))
+    changed = change(flat).replace("\n", nl)  # before the file is opened: a failed change must not empty it
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(changed)
     print("patched:", os.path.basename(path))
 
 
@@ -206,6 +217,10 @@ def main(studio):
                                % (escape(s), escape(t)) for s, t in zip(SRC, translations))
             return text[:end] + messages + text[end:]
         edit(os.path.join(studio, "i18n", "studio_%s.ts" % code), escape(SRC[0]), add)
+    big_packs.apply(studio, edit, chain, once, after)
+    question_export.apply(studio, edit, chain, once, after)
+    player_profiles.apply(studio, edit, chain, once, after)
+    question_topics.apply(studio, edit, chain, once, after)
 
 
 if __name__ == "__main__":

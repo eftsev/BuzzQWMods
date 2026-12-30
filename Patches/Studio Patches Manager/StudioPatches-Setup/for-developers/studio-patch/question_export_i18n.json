@@ -1,0 +1,362 @@
+{
+ "cs": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Smazat označené…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Smaže označené otázky z tohoto balíčku (lze vrátit).",
+   "Usunąć zaznaczone pytania?": "Smazat označené otázky?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "Z balíčku bude smazáno označených otázek: %1. Změnu můžete vrátit (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Smazání otázek: %1"
+  }
+ },
+ "da": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Slet markerede…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Sletter de markerede spørgsmål fra denne pakke (kan fortrydes).",
+   "Usunąć zaznaczone pytania?": "Slet de markerede spørgsmål?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "%1 markerede spørgsmål slettes fra denne pakke. Du kan fortryde det (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Slet spørgsmål: %1"
+  }
+ },
+ "de": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Ausgewählte löschen…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Löscht die ausgewählten Fragen aus diesem Paket (rückgängig machbar).",
+   "Usunąć zaznaczone pytania?": "Ausgewählte Fragen löschen?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "%1 ausgewählte Fragen werden aus diesem Paket gelöscht. Du kannst das rückgängig machen (Strg+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Fragen löschen: %1"
+  }
+ },
+ "el": {
+  "Main": {
+   "Zaznacz widoczne": "Επιλογή εμφανών",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Επιλέγει όλες τις ερωτήσεις της λίστας (με την τρέχουσα αναζήτηση και τα φίλτρα).",
+   "Odznacz": "Καθαρισμός",
+   "Eksportuj zaznaczone…": "Εξαγωγή επιλεγμένων…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Αποθηκεύει τις επιλεγμένες ερωτήσεις με τα πολυμέσα τους ως ξεχωριστό έργο .buzz.json. Σε άλλο έργο: Εισαγωγή ερωτήσεων, διάλεξε αυτό το αρχείο και πρόσθεσέ το στο τρέχον πακέτο.",
+   "Nic nie zaznaczono": "Καμία επιλογή",
+   "Zaznaczono: %1": "Επιλεγμένες: %1",
+   "Eksportuj zaznaczone pytania": "Εξαγωγή επιλεγμένων ερωτήσεων",
+   "Wybrane pytania": "Επιλεγμένες ερωτήσεις",
+   "Wybierz inny plik niż otwarty projekt.": "Διάλεξε άλλο αρχείο από το ανοιχτό έργο.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Αποθηκεύτηκαν %1 ερωτήσεις στο %2 (τα πολυμέσα στον φάκελο δίπλα στο αρχείο).\n\nΓια να τις προσθέσεις σε άλλο πακέτο: άνοιξε το έργο του, πάτα Εισαγωγή ερωτήσεων, διάλεξε αυτό το αρχείο και πρόσθεσέ το στο τρέχον πακέτο.",
+   "Usuń zaznaczone…": "Διαγραφή επιλεγμένων…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Διαγράφει τις επιλεγμένες ερωτήσεις από αυτό το πακέτο (αναιρείται).",
+   "Usunąć zaznaczone pytania?": "Διαγραφή των επιλεγμένων ερωτήσεων;",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "%1 επιλεγμένες ερωτήσεις θα διαγραφούν από αυτό το πακέτο. Μπορείς να το αναιρέσεις (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Εξήχθησαν %1 ερωτήσεις · λείπουν %2 αρχεία πολυμέσων",
+   "Wyeksportowano %1 pytań do %2": "Εξήχθησαν %1 ερωτήσεις στο %2",
+   "Usunięcie pytań: %1": "Διαγραφή ερωτήσεων: %1"
+  }
+ },
+ "en": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Delete selected…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Deletes the selected questions from this pack (can be undone).",
+   "Usunąć zaznaczone pytania?": "Delete the selected questions?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "%1 selected questions will be deleted from this pack. You can undo this (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Delete questions: %1"
+  }
+ },
+ "es": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Eliminar seleccionadas…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Elimina las preguntas seleccionadas de este paquete (se puede deshacer).",
+   "Usunąć zaznaczone pytania?": "¿Eliminar las preguntas seleccionadas?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "Se eliminarán %1 preguntas seleccionadas de este paquete. Puedes deshacerlo (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Eliminar preguntas: %1"
+  }
+ },
+ "fi": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Poista valitut…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Poistaa valitut kysymykset tästä paketista (voi kumota).",
+   "Usunąć zaznaczone pytania?": "Poistetaanko valitut kysymykset?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "%1 valittua kysymystä poistetaan tästä paketista. Voit kumota tämän (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Kysymysten poisto: %1"
+  }
+ },
+ "fr": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Supprimer la sélection…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Supprime les questions sélectionnées de ce pack (annulable).",
+   "Usunąć zaznaczone pytania?": "Supprimer les questions sélectionnées ?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "%1 questions sélectionnées seront supprimées de ce pack. Vous pouvez annuler (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Suppression de questions : %1"
+  }
+ },
+ "hr": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Izbriši označena…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Briše označena pitanja iz ovog paketa (može se poništiti).",
+   "Usunąć zaznaczone pytania?": "Izbrisati označena pitanja?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "Iz paketa će se izbrisati označenih pitanja: %1. Možeš poništiti (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Brisanje pitanja: %1"
+  }
+ },
+ "it": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Elimina selezionate…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Elimina le domande selezionate da questo pacchetto (annullabile).",
+   "Usunąć zaznaczone pytania?": "Eliminare le domande selezionate?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "%1 domande selezionate verranno eliminate da questo pacchetto. Puoi annullare (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Eliminazione domande: %1"
+  }
+ },
+ "nl": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Selectie verwijderen…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Verwijdert de geselecteerde vragen uit dit pakket (ongedaan te maken).",
+   "Usunąć zaznaczone pytania?": "Geselecteerde vragen verwijderen?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "%1 geselecteerde vragen worden uit dit pakket verwijderd. Je kunt dit ongedaan maken (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Vragen verwijderen: %1"
+  }
+ },
+ "no": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Slett merkede…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Sletter de merkede spørsmålene fra denne pakken (kan angres).",
+   "Usunąć zaznaczone pytania?": "Slette de merkede spørsmålene?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "%1 merkede spørsmål slettes fra denne pakken. Du kan angre det (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Slett spørsmål: %1"
+  }
+ },
+ "pt": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Eliminar selecionadas…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Elimina as perguntas selecionadas deste pacote (pode ser anulado).",
+   "Usunąć zaznaczone pytania?": "Eliminar as perguntas selecionadas?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "%1 perguntas selecionadas serão eliminadas deste pacote. Pode anular (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Eliminar perguntas: %1"
+  }
+ },
+ "ru": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Удалить отмеченные…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Удаляет отмеченные вопросы из этого пакета (можно отменить).",
+   "Usunąć zaznaczone pytania?": "Удалить отмеченные вопросы?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "Отмеченных вопросов будет удалено из пакета: %1. Это можно отменить (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Удаление вопросов: %1"
+  }
+ },
+ "sv": {
+  "Main": {
+   "Zaznacz widoczne": "Select shown",
+   "Zaznacza wszystkie pytania na liście (z bieżącym wyszukiwaniem i filtrami).": "Ticks every question in the list (with the current search and filters).",
+   "Odznacz": "Clear",
+   "Eksportuj zaznaczone…": "Export selected…",
+   "Zapisuje zaznaczone pytania z ich mediami jako osobny projekt .buzz.json. W innym projekcie: Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saves the ticked questions with their media as a separate .buzz.json project. In another project: Import questions, choose this file and add to the current pack.",
+   "Nic nie zaznaczono": "Nothing selected",
+   "Zaznaczono: %1": "Selected: %1",
+   "Eksportuj zaznaczone pytania": "Export selected questions",
+   "Wybrane pytania": "Selected questions",
+   "Wybierz inny plik niż otwarty projekt.": "Choose a file other than the open project.",
+   "Zapisano %1 pytań w %2 (media w folderze obok pliku).\n\nAby dodać je do innej paczki: otwórz jej projekt, kliknij Importuj pytania, wybierz ten plik i dodaj do bieżącej paczki.": "Saved %1 questions in %2 (media in the folder next to the file).\n\nTo add them to another pack: open its project, click Import questions, choose this file and add to the current pack.",
+   "Usuń zaznaczone…": "Ta bort markerade…",
+   "Usuwa zaznaczone pytania z tej paczki (można cofnąć).": "Tar bort de markerade frågorna från det här paketet (kan ångras).",
+   "Usunąć zaznaczone pytania?": "Ta bort de markerade frågorna?",
+   "%1 zaznaczonych pytań zostanie usuniętych z tej paczki. Możesz cofnąć tę zmianę (Ctrl+Z).": "%1 markerade frågor tas bort från det här paketet. Du kan ångra det (Ctrl+Z)."
+  },
+  "StudioController": {
+   "Wyeksportowano %1 pytań · brakuje %2 plików mediów": "Exported %1 questions · %2 media files missing",
+   "Wyeksportowano %1 pytań do %2": "Exported %1 questions to %2",
+   "Usunięcie pytań: %1": "Ta bort frågor: %1"
+  }
+ }
+}

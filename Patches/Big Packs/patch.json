@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "big-packs",
+  "name": "Big Packs (up to 5000 categories)",
+  "version": "2.0",
+  "description": "One pack may have up to 5000 categories (main categories plus subcategories) instead of 499. It also changes the game in this folder, so it accepts category numbers up to 9999 instead of 999; turning the patch off puts the game back. Packs with more than 499 categories only work on a game with this patch: a PS3, RPCS3 or a PC without it ignores the categories above the limit. Close the game before switching.",
+  "gamePatches": [
+    {
+      "release": "v0.3.32-1",
+      "original": "1b5708fde3f503e1f47a10ba126f1b6980972153441523afc9875f0f57eb86d2",
+      "patched": "f92cdb654558d03348160d3429d1998aeb3d63c9a82cef4d5edb7b419c930af0",
+      "edits": [
+        {
+          "offset": 14881973,
+          "from": "e6030000",
+          "to": "0e270000"
+        },
+        {
+          "offset": 92714852,
+          "from": "00c07944",
+          "to": "003c1c46"
+        },
+        {
+          "offset": 851923,
+          "from": "e8030000",
+          "to": "10270000"
+        }
+      ]
+    }
+  ]
+}

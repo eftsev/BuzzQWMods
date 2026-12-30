@@ -1,8 +1,8 @@
 # Making a Studio patch
 
 A patch is a folder in `BuzzPrepare\patches\` with a `patch.json`. Studio Patches Manager lists it and
-switches it on and off; what is on is kept in `patches\patches.json`. Nothing in the game changes: game
-mods are `.buzzmod` files and use Studio's own mods window.
+switches it on and off; what is on is kept in `patches\patches.json`. The game does not change, except through `gameMod` and
+`gamePatches` (below). Game mods that stand on their own are `.buzzmod` files and use Studio's own mods window.
 
 ```json
 {
@@ -37,6 +37,35 @@ it again afterwards if the script's last line names it in `"reload"`.
 Add the change to the Studio source behind `studio::patches::on("my-patch")`, ship the rebuilt Studio in
 `StudioPatches-Setup\studio\<SHA-256 of the original Studio>\`, and add a folder with a `patch.json` without
 `studioTool`. With the patch off, Studio behaves as released.
+
+## Bringing a game mod (`gameMod`)
+
+```json
+"gameMod": {"id": "author.my-mod", "file": "MyMod.buzzmod"}
+```
+
+`file` is a `.buzzmod` in the patch's folder and `id` the id in its manifest. Turning the patch on installs it with
+Studio's own installer (`BuzzQuestionStudio --mods install`), turning it off uninstalls it. If that fails the
+switch stays as it was. The game reads its mods when it starts.
+
+## Changing the game's program (`gamePatches`)
+
+For limits in the game's own code that no `.buzzmod` can reach. One entry per game release:
+
+```json
+"gamePatches": [{
+  "release": "v0.3.32-1",
+  "original": "<SHA-256 of game/BuzzQuizWorldRecomp.exe>",
+  "patched": "<SHA-256 after the edits>",
+  "edits": [{"offset": 14881973, "from": "e6030000", "to": "0e270000"}]
+}]
+```
+
+Turning the patch on checks `original`, makes the edits, checks `patched`, then writes the program and its hash in
+`game-build.json`. Off does the reverse. A program with another hash is refused (on) or left alone (off).
+Example: `patches/Big Packs`; its Studio side is `studio-patch/big_packs.py`. A Studio-only example is
+`patches/Question Export` with `studio-patch/question_export.py`, or, for a window of its own, `patches/Player Profiles` with
+`studio-patch/player_profiles.py`.
 
 ## Building
 

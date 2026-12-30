@@ -1,10 +1,14 @@
 // Studio Patches Manager: turns patches for Buzz! Question Studio on and off.
-// It never touches the game: game mods are .buzzmod files, installed from Studio's own Mods window.
+// Game mods are .buzzmod files, installed from Studio's own Mods window. A patch can bring one ("gameMod" in
+// patch.json): turning the patch on installs it with that Studio, turning it off uninstalls it. Besides that a patch
+// may only change a few bytes of the game's program ("gamePatches"), for limits no mod can reach: only in a program
+// with the exact SHA-256 the patch was made for, and turning the patch off puts those bytes back.
 //
 // A patch is a folder in <BuzzPrepare>/patches with a patch.json (docs/PATCHES.md). Which ones are on
 // is kept in patches/patches.json ("enabled"); the patched Studio reads it each time it needs it.
 #include <QAbstractButton>
 #include <QApplication>
+#include <QCryptographicHash>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -17,6 +21,7 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QPainter>
+#include <QProcess>
 #include <QPushButton>
 #include <QSaveFile>
 #include <QScrollArea>
@@ -52,7 +57,116 @@ QMessageBox { background: #151527; }
 // ------------------------------------------------------------------ patches
 struct Patch {
     QString id, name, version, description;
+    QJsonArray game; // "gamePatches"
+    QString modId, modFile; // "gameMod"
 };
+
+QString sha256(const QByteArray &data) {
+    return QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex());
+}
+
+// Writes a file in one step, so a failure leaves the old one.
+bool replaceFile(const QString &path, const QByteArray &data) {
+    QSaveFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(data) == data.size() && file.commit();
+}
+
+// Puts a patch's changes in the game's program (on) or takes them out. The program and the hash of it in
+// game-build.json, which the launcher compares, change together. An unknown program is never written to.
+bool setGamePatch(const QString &root, const Patch &patch, bool on, QString *error) {
+    if (patch.game.isEmpty())
+        return true;
+    const QDir game(QDir(root).filePath("game"));
+    const auto exePath = game.filePath("BuzzQuizWorldRecomp.exe"), infoPath = game.filePath("game-build.json");
+    const auto fail = [&](const QString &message) {
+        *error = message;
+        return false;
+    };
+    QFile exeFile(exePath), infoFile(infoPath);
+    if (!exeFile.open(QIODevice::ReadOnly) || !infoFile.open(QIODevice::ReadOnly))
+        return on ? fail(QStringLiteral("No prepared game in %1. Prepare the game with BuzzSetup first.")
+                             .arg(QDir::toNativeSeparators(game.path())))
+                  : true;
+    auto exe = exeFile.readAll();
+    const auto info = infoFile.readAll();
+    exeFile.close();
+    infoFile.close();
+    const auto now = sha256(exe);
+    for (const auto &value : patch.game) {
+        const auto o = value.toObject();
+        const auto original = o.value("original").toString().toLower(), patched = o.value("patched").toString().toLower();
+        const auto wanted = on ? patched : original;
+        // game-build.json with the wanted hash, whichever of the two it has (also after an interrupted switch).
+        auto newInfo = info;
+        newInfo.replace((on ? original : patched).toLatin1(), wanted.toLatin1());
+        if (now == wanted) {
+            if (newInfo != info && !replaceFile(infoPath, newInfo))
+                return fail(QStringLiteral("Can't write %1.").arg(QDir::toNativeSeparators(infoPath)));
+            return true;
+        }
+        if (now != (on ? original : patched))
+            continue;
+        for (const auto &item : o.value("edits").toArray()) {
+            const auto edit = item.toObject();
+            const auto from = QByteArray::fromHex(edit.value(on ? "from" : "to").toString().toLatin1());
+            const auto to = QByteArray::fromHex(edit.value(on ? "to" : "from").toString().toLatin1());
+            const auto offset = qsizetype(edit.value("offset").toDouble(-1));
+            if (offset < 0 || from.isEmpty() || from.size() != to.size() || exe.mid(offset, from.size()) != from)
+                return fail(QStringLiteral("The patch's list of game changes is damaged. Copy its folder again."));
+            exe.replace(offset, to.size(), to);
+        }
+        if (sha256(exe) != wanted || newInfo.count(wanted.toLatin1()) != 1)
+            return fail(QStringLiteral("The game's files don't match this patch, so nothing was changed."));
+        if (!replaceFile(exePath, exe))
+            return fail(QStringLiteral("Can't change the game's program. Close Buzz! Quiz World and try again."));
+        if (!replaceFile(infoPath, newInfo)) {
+            for (const auto &item : o.value("edits").toArray()) {
+                const auto edit = item.toObject();
+                const auto back = QByteArray::fromHex(edit.value(on ? "from" : "to").toString().toLatin1());
+                exe.replace(qsizetype(edit.value("offset").toDouble()), back.size(), back);
+            }
+            replaceFile(exePath, exe);
+            return fail(QStringLiteral("Can't write %1.").arg(QDir::toNativeSeparators(infoPath)));
+        }
+        return true;
+    }
+    // Off: a program this patch doesn't know came with a game update, which already took the change out.
+    return on ? fail(QStringLiteral("%1 doesn't know this version of the game, so it wasn't turned on. It needs a "
+                                    "version of the patch made for it.").arg(patch.name))
+              : true;
+}
+
+// Installs a patch's own game mod (on) or uninstalls it, with Studio's own mod installer.
+bool setGameMod(const QString &root, const QString &studio, const Patch &patch, bool on, QString *error) {
+    if (patch.modId.isEmpty())
+        return true;
+    const auto runtime = QDir(root).filePath("game/runtime");
+    const bool installed = QFileInfo::exists(runtime + "/mods/" + patch.modId + "/info"); // the folder stays
+    if (!on && !installed)
+        return true;
+    if (!QFileInfo::exists(runtime)) {
+        *error = QStringLiteral("No prepared game in %1. Prepare the game with BuzzSetup first.")
+                     .arg(QDir::toNativeSeparators(QDir(root).filePath("game")));
+        return false;
+    }
+    if (on && !QFileInfo::exists(patch.modFile)) {
+        *error = QStringLiteral("The patch's game mod is missing. Copy its folder again.");
+        return false;
+    }
+    QProcess process;
+    process.start(studio, QStringList{"--mods", on ? "install" : "uninstall", "--runtime", runtime} +
+                              (on ? QStringList{"--file", patch.modFile} : QStringList{"--id", patch.modId}));
+    const bool finished = process.waitForStarted() && process.waitForFinished(60000);
+    const auto reply = QJsonDocument::fromJson(process.readAllStandardOutput()).object();
+    if (finished && process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0 && reply.value("ok").toBool())
+        return true;
+    if (!finished)
+        process.kill();
+    const auto reason = reply.value("error").toString();
+    *error = QStringLiteral("Can't change the game's mods. Close Buzz! Quiz World and try again.") +
+             (reason.isEmpty() ? QString() : "\n" + reason);
+    return false;
+}
 
 struct Project {
     QString root;
@@ -85,8 +199,11 @@ struct Project {
             if (o.isEmpty())
                 continue;
             const auto id = o.value("id").toString(folder);
+            const auto mod = o.value("gameMod").toObject();
             out << Patch{id, o.value("name").toString(id), o.value("version").toString(),
-                         o.value("description").toString()};
+                         o.value("description").toString(), o.value("gamePatches").toArray(),
+                         mod.value("id").toString(),
+                         dir.filePath(folder + "/" + QFileInfo(mod.value("file").toString()).fileName())};
         }
         return out;
     }
@@ -111,6 +228,9 @@ struct Project {
     }
 
     bool set(const QString &id, bool on, QString *error) const {
+        for (const auto &patch : load())
+            if (patch.id == id && (!setGamePatch(root, patch, on, error) || !setGameMod(root, studio(), patch, on, error)))
+                return false;
         auto ids = enabled();
         ids.removeAll(id);
         if (on)
@@ -253,7 +373,10 @@ class MainWindow : public QWidget {
         row->addWidget(toggle, 0, Qt::AlignTop);
         connect(toggle, &QAbstractButton::clicked, this, [this, id = patch.id](bool checked) {
             QString error;
-            if (!project_.set(id, checked, &error))
+            QApplication::setOverrideCursor(Qt::WaitCursor); // changing the game's program can take 20 seconds
+            const bool ok = project_.set(id, checked, &error);
+            QApplication::restoreOverrideCursor();
+            if (!ok)
                 QMessageBox::warning(this, windowTitle(), error);
             QTimer::singleShot(0, this, [this] { refresh(); });
         });
@@ -284,7 +407,10 @@ int main(int argc, char *argv[]) {
 
     QString error;
     if (args.contains("--turn-off-all")) {
-        if (project.enabled().isEmpty() || project.setEnabled({}, &error))
+        bool ok = true;
+        for (const auto &id : project.enabled())
+            ok = ok && project.set(id, false, &error);
+        if (ok)
             return 0;
         QTextStream(stderr) << error << Qt::endl;
         return 1;

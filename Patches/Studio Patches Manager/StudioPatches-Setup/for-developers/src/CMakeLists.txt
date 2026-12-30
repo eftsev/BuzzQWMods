@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(StudioPatchesManager VERSION 1.0.0 LANGUAGES CXX)
+project(StudioPatchesManager VERSION 1.9.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Only Qt Core/Gui/Widgets: the DLLs every BuzzPrepare folder already ships.

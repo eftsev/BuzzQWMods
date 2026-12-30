@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "id": "over-the-edge-commentary",
+  "name": "Over the Edge Commentary (5-8 players)",
+  "version": "1.0",
+  "description": "In Over the Edge, Buzz also comments on answers, rising platforms and falls with 5-8 players. The original game allows those lines with 2-4 players only. Turning it on installs a small game mod; turning it off removes it. Restart the game after switching.",
+  "gameMod": {"id": "eftsev.over-the-edge-commentary", "file": "OverTheEdgeCommentary.buzzmod"}
+}

@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "id": "player-profiles",
+  "name": "Player Profiles (records, import, export, delete)",
+  "version": "1.3",
+  "description": "Adds \"Player profiles…\" to Question Studio's ··· menu: the game's saved players as cards with the picture of their skin. Click one for the games, wins, rounds and answers, and for the character, skin and buzzer sound used most and last; or see everyone in a table. Choose a default look for each player: the one the game offers at \"Ready!\". Import players from an older game or a file, export them, or delete them. Every change makes a backup of the save first. The game itself is not changed."
+}

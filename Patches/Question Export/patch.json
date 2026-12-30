@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "id": "question-export",
+  "name": "Question Export (tick, export, delete)",
+  "version": "1.2",
+  "description": "A checkbox next to every question in Question Studio's list, with Select shown, Clear, Delete selected and Export selected under the search box. Export saves the ticked questions with their media and custom categories as their own .buzz.json project, which Import questions can add to another pack. Delete removes them in one step (Ctrl+Z brings them back). The game is not changed."
+}

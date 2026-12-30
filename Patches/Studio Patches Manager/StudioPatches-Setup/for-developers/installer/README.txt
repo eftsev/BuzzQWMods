@@ -1,14 +1,15 @@
-STUDIO PATCHES MANAGER 1.1 (for Buzz! Quiz World Recomp v0.3.32-1 and v0.3.31)
+STUDIO PATCHES MANAGER 1.9 (for Buzz! Quiz World Recomp v0.3.32-1 and v0.3.31)
 =============================================================================
 Fixes, ideas and extra tools for Buzz! Question Studio, each one switched on or off by itself.
-It never changes the game. Game mods are .buzzmod files: install those with Studio's own mods window.
+It leaves the game alone, except for patches that say so: Big Packs changes a few bytes of the game's program
+  and puts them back when it is turned off; Over the Edge Commentary installs a small game mod and removes it again. Game mods are .buzzmod files: install those with Studio's own mods window.
 
 INSTALL
   1. Copy Install-StudioPatches.bat, Uninstall-StudioPatches.bat and the StudioPatches-Setup folder into
      your BuzzPrepare folder (the one with BuzzQuestionStudio.exe).
   2. Close Question Studio and run Install-StudioPatches.bat.
   3. Put patch folders in BuzzPrepare\patches\ (for example patches\Enhance All Clips\).
-  4. In Question Studio: ··· > Studio patches…, and switch on what you want.
+  4. In Question Studio: ... > Studio patches..., and switch on what you want.
 
 WHAT IT CHANGES
   - adds StudioPatchesManager.exe and the patches folder;
@@ -17,7 +18,7 @@ WHAT IT CHANGES
     v0.3.31 Windows release; any other version is left alone.
   With every patch off, Studio works as released.
 
-AFTER AN UPDATE of Buzz! Quiz World Recomp the "Studio patches…" entry is gone, because the update brings its
+AFTER AN UPDATE of Buzz! Quiz World Recomp the "Studio patches..." entry is gone, because the update brings its
 own Studio. You need a Studio Patches Manager made for that version.
 
 UNINSTALL

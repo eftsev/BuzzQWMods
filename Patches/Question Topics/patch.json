@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "id": "question-topics",
+  "name": "Question Topics",
+  "version": "1.0",
+  "description": "The topic players see before the question in High Stakes and On the Spot, for your own questions too. Adds a topic box under the question's text, and ··· > Question topics…: a list of all questions where you can find the ones without a topic and fill in one or many. Uses no category slots. The game is not changed; build the pack again to see the topics in it."
+}

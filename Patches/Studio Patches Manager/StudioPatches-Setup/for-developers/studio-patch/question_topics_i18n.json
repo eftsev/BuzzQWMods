@@ -1,0 +1,16 @@
+{"el": {
+"Question topics…": "Θέματα ερωτήσεων…",
+"Question topics": "Θέματα ερωτήσεων",
+"The topic is the line players see before the question in High Stakes and On the Spot. Keep it short, and don't give the answer away. It isn't a category and uses no category slots. Double-click a topic to write one; Enter goes to the next question.": "Το θέμα είναι η γραμμή που βλέπουν οι παίκτες πριν από την ερώτηση στο High Stakes και στο On the Spot. Κράτα το σύντομο και μην προδίδεις την απάντηση. Δεν είναι κατηγορία και δεν πιάνει θέση κατηγορίας. Κάνε διπλό κλικ σε ένα θέμα για να γράψεις· το Enter πάει στην επόμενη ερώτηση.",
+"Search…": "Αναζήτηση…",
+"Only without a topic": "Μόνο χωρίς θέμα",
+"Question": "Ερώτηση", "Correct answer": "Σωστή απάντηση", "Category": "Κατηγορία", "Topic": "Θέμα",
+"Topic for the selected questions:": "Θέμα για τις επιλεγμένες ερωτήσεις:",
+"Ctrl or Shift selects several": "Με Ctrl ή Shift επιλέγεις πολλές",
+"Apply": "Εφαρμογή",
+"Use the category's name": "Χρήση ονόματος κατηγορίας",
+"Clear": "Καθαρισμός", "Undo": "Αναίρεση", "Close": "Κλείσιμο",
+"All categories": "Όλες οι κατηγορίες", "All sources": "Όλες οι πηγές",
+"Questions: %1 · without a topic: %2 · shown: %3": "Ερωτήσεις: %1 · χωρίς θέμα: %2 · εμφανίζονται: %3",
+"Shown before the question in High Stakes and On the Spot": "Εμφανίζεται πριν από την ερώτηση στο High Stakes και στο On the Spot"
+}}
