@@ -1,0 +1,106 @@
+{
+  "apiVersion": 4,
+  "id": "eftsev.extended-rounds",
+  "name": "Extended rounds (5–8 players)",
+  "version": "2.0.0",
+  "author": "eftsev and mario910 (BuzzRecomp contributors)",
+  "type": "gameplay",
+  "entry": "scripts/init.lua",
+  "language": "all",
+  "requires": [],
+  "translations": {
+    "en": {
+      "name": "Extended rounds (5–8 players)",
+      "description": "Pass the Bomb, Pie Fight, Point Stealer, Eliminator for 5–8. Switch the other Extended rounds off."
+    },
+    "pl": {
+      "name": "Dodatkowe rundy dla 5–8 graczy",
+      "description": "Zagraj w cztery dodatkowe rundy w gronie 5–8 osób, w tym w bitwę na torty."
+    },
+    "de": {
+      "name": "Zusätzliche Runden für 5–8 Spieler",
+      "description": "Spielt vier zusätzliche Runden mit 5–8 Spielern, darunter die Tortenschlacht."
+    },
+    "fr": {
+      "name": "Manches supplémentaires à 5–8 joueurs",
+      "description": "Jouez à quatre manches supplémentaires à 5–8, dont la bataille de tartes."
+    },
+    "it": {
+      "name": "Round extra per 5–8 giocatori",
+      "description": "Gioca in 5–8 a quattro round extra, tra cui la battaglia di torte."
+    },
+    "es": {
+      "name": "Rondas extra para 5–8 jugadores",
+      "description": "Juega a cuatro rondas extra con 5–8 jugadores, incluida la batalla de tartas."
+    },
+    "nl": {
+      "name": "Extra rondes voor 5–8 spelers",
+      "description": "Speel vier extra rondes met 5–8 spelers, waaronder het taartgevecht."
+    },
+    "pt": {
+      "name": "Rondas extra para 5–8 jogadores",
+      "description": "Joga quatro rondas extra com 5–8 jogadores, incluindo a batalha de tartes."
+    },
+    "pt-BR": {
+      "name": "Rodadas extras para 5–8 jogadores",
+      "description": "Jogue quatro rodadas extras com 5–8 jogadores, incluindo a guerra de tortas."
+    },
+    "sv": {
+      "name": "Extra rundor för 5–8 spelare",
+      "description": "Spela fyra extra rundor med 5–8 spelare, bland annat tårtkrig."
+    },
+    "da": {
+      "name": "Ekstra runder for 5–8 spillere",
+      "description": "Spil fire ekstra runder med 5–8 spillere, bl.a. lagkagekamp."
+    },
+    "no": {
+      "name": "Ekstra runder for 5–8 spillere",
+      "description": "Spill fire ekstra runder med 5–8 spillere, blant annet kakekrig."
+    },
+    "fi": {
+      "name": "Lisäkierrokset 5–8 pelaajalle",
+      "description": "Pelaa 5–8 pelaajan joukolla neljää lisäkierrosta, kuten kakkusotaa."
+    },
+    "ru": {
+      "name": "Дополнительные раунды для 5–8 игроков",
+      "description": "Играйте впятером или большей компанией в четыре дополнительных раунда, включая битву тортами."
+    },
+    "cs": {
+      "name": "Další kola pro 5–8 hráčů",
+      "description": "Zahrajte si v 5–8 hráčích čtyři další kola včetně dortové bitvy."
+    },
+    "el": {
+      "name": "Επιπλέον γύροι για 5–8 παίκτες",
+      "description": "Τέσσερις επιπλέον γύροι για 5–8 παίκτες. Απενεργοποιήστε το άλλο mod με τους επιπλέον γύρους."
+    },
+    "hr": {
+      "name": "Dodatne runde za 5–8 igrača",
+      "description": "Igrajte četiri dodatne runde s 5–8 igrača, uključujući borbu tortama."
+    },
+    "hu": {
+      "name": "Extra körök 5–8 játékosnak",
+      "description": "Játsszatok négy extra kört 5–8 játékossal, köztük a tortacsatát."
+    },
+    "tr": {
+      "name": "5–8 oyuncu için ek turlar",
+      "description": "Pasta savaşı dahil dört ek turu 5–8 kişiyle oynayın."
+    },
+    "uk": {
+      "name": "Додаткові раунди для 5–8 гравців",
+      "description": "Грайте в чотирьох додаткових раундах, зокрема в битві тортами, у компанії з 5–8 гравців."
+    },
+    "ja": {
+      "name": "5～8人用の追加ラウンド",
+      "description": "パイ投げを含む4つの追加ラウンドを5～8人で遊べます。"
+    },
+    "ko": {
+      "name": "5~8인용 추가 라운드",
+      "description": "파이 던지기를 포함한 추가 라운드 4개를 5~8명이 즐길 수 있습니다."
+    },
+    "zh": {
+      "name": "5–8 人附加回合",
+      "description": "支持 5–8 人游玩四个附加回合，包括投掷派大战。"
+    }
+  },
+  "description": "Pass the Bomb, Pie Fight, Point Stealer, Eliminator for 5–8. Switch the other Extended rounds off."
+}

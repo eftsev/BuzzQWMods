@@ -24,7 +24,7 @@ The game reads the buzzers once per frame, about every 17 ms, so presses within 
 ## Choosing a victim
 
 - **2–4 players:** press the victim's colour, as in the original round. If you pick a player who is safe, you choose again.
-- **5–8 players:** the light moves over the players you can rob. Press the red buzzer when it is on your victim. This needs the **Extended rounds (5–8 players)** mod, which adds Point Stealer to games with 5–8 players. The theft is filmed with that mod's wide shots, so every player stays in view.
+- **5–8 players:** the light moves over the players you can rob. Press the red buzzer when it is on your victim. This needs the [**Extended Rounds (5–8 players)**](<../Extended Rounds/README.md>) mod, which adds Point Stealer to games with 5–8 players. The theft is filmed with that mod's wide shots, so every player stays in view.
 
 ## Install
 
