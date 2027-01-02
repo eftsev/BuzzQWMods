@@ -40,6 +40,7 @@ from scipy import signal                        # noqa: E402
 from scipy.ndimage import minimum_filter1d, uniform_filter1d   # noqa: E402
 
 RATE = 48000
+MUSIC_BLOCK = 384               # bytes of one stereo ATRAC3 frame of the game's music
 CEILING = 10 ** (-1.9 / 20)
 LEVEL_PEAK = 10 ** (-1.0 / 20)                  # leveled clips: decoded peak stays below -1 dBFS
 SHELF_DB, SHELF_HZ = 3.0, 6000.0
@@ -71,7 +72,8 @@ def match(y, ref):
 
 
 def lufs(x, sr=RATE):
-    """Integrated loudness, ITU-R BS.1770 (K-weighting, 400 ms blocks, -70 / -10 LU gates)."""
+    """Integrated loudness, ITU-R BS.1770 (K-weighting, 400 ms blocks, -70 / -10 LU gates).
+    x: samples, or (channels, samples): the channels' energy is added up."""
     x = np.asarray(x, np.float64)
     k = np.tan(np.pi * 1681.974450955533 / sr)
     vh, q = 10 ** (3.999843853973347 / 20), 0.7071752369554196
@@ -83,10 +85,11 @@ def lufs(x, sr=RATE):
     a0 = 1 + k / q + k * k
     y = signal.lfilter([1, -2, 1], [1, 2 * (k * k - 1) / a0, (1 - k / q + k * k) / a0], y)
     n, hop = int(0.4 * sr), int(0.1 * sr)
-    if len(y) < n:
-        y = np.pad(y, (0, n - len(y)))
-    c = np.concatenate(([0.0], np.cumsum(y * y)))
-    z = (c[n::hop] - c[:len(c) - n:hop])[:(len(y) - n) // hop + 1] / n
+    e = y * y if y.ndim == 1 else (y * y).sum(0)
+    if len(e) < n:
+        e = np.pad(e, (0, n - len(e)))
+    c = np.concatenate(([0.0], np.cumsum(e)))
+    z = (c[n::hop] - c[:len(c) - n:hop])[:(len(e) - n) // hop + 1] / n
     z = z[-0.691 + 10 * np.log10(z + 1e-20) > -70]
     if not len(z):
         return -70.0
@@ -266,13 +269,81 @@ def level_one(src, dst, target):
     return k, before
 
 
-def run_level(jobs_file, target, game_target):
+def music_chunks(data):
+    """Streamed stereo .rsf -> [(offset of a 64 KiB block's audio, its size)]; 32-byte header per block."""
+    if data[:4] != bytes([6, 0, 2, 0]) or struct.unpack(">I", data[16:20])[0] != MUSIC_BLOCK or len(data) % 65536:
+        raise ValueError("not a stereo music clip of the game's format")
+    return [(p + 32, struct.unpack(">I", data[p + 8:p + 12])[0]) for p in range(0, len(data), 65536)]
+
+
+def decode_music(data):
+    """-> 48 kHz stereo samples, shape (2, n)."""
+    import io
+    import av
+    body = b"".join(data[p:p + n] for p, n in music_chunks(data))
+    extra = struct.pack("<HIHHHH", 1, 0x800, 0, 0, 1, 0)
+    fmt = struct.pack("<HHIIHHH", 0x270, 2, RATE, MUSIC_BLOCK * RATE // 1024, MUSIC_BLOCK, 0, len(extra)) + extra
+    chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(body)) + body
+    with av.open(io.BytesIO(b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks), format="wav") as c:
+        return np.concatenate([f.to_ndarray().astype(np.float64) for f in c.decode(audio=0)], axis=1)
+
+
+def music_one(src, dst, target):
+    """-> (True, loudness before). An imported music clip, turned down to target in whole 2 dB steps without
+    re-encoding. Never turned up. Its header gets the game's own channel setting (0), which the builder's lacks."""
+    import atrac3_level
+    data = open(src, "rb").read()
+    blocks = music_chunks(data)
+    before = lufs(decode_music(data))
+    k = min(0, int(round((target - before) / atrac3_level.STEP_DB)))
+    out = bytearray(data)
+    for p, n in blocks:
+        out[p - 8:p - 4] = bytes(4)
+        out[p:p + n] = atrac3_level.shift_frames(data[p:p + n], k, MUSIC_BLOCK // 2)
+    write_atomic(dst, bytes(out))
+    return True, before
+
+
+def music_source_one(src, dst, target):
+    """-> (use, loudness before). Any other audio file (mp3, wav…): a turned down 16-bit .wav for the pack builder."""
+    import wave
+    import av
+    parts, size = [], 0
+    with av.open(src) as c:
+        to = av.AudioResampler(format="s16", layout="stereo", rate=RATE)
+        for fr in c.decode(audio=0):
+            for o in to.resample(fr):
+                parts.append(o.to_ndarray().reshape(-1, 2))
+                size += len(parts[-1])
+                if size > RATE * 600:
+                    raise ValueError("music is longer than 10 minutes")
+        for o in to.resample(None):
+            parts.append(o.to_ndarray().reshape(-1, 2))
+    x = np.concatenate(parts).astype(np.float64) / 32768
+    before = lufs(x.T)
+    if before <= target + 1:
+        return False, before
+    y = np.round(x * 10 ** ((target - before) / 20) * 32767).astype("<i2")
+    tmp = dst + ".partial"
+    with wave.open(tmp, "wb") as f:
+        f.setnchannels(2)
+        f.setsampwidth(2)
+        f.setframerate(RATE)
+        f.writeframes(y.tobytes())
+    os.replace(tmp, dst)
+    return True, before
+
+
+def run_level(jobs_file, target, game_target, music_target):
     with open(jobs_file, encoding="utf-8") as f:
         jobs = json.load(f)
     for n, job in enumerate(jobs, 1):
         try:
             if job.get("mode") == "closer":
                 use, before = closer_one(job["src"], job["dst"], game_target)
+            elif job.get("mode") == "music":
+                one = music_one if job["src"].lower().endswith(".rsf") else music_source_one
+                use, before = one(job["src"], job["dst"], music_target)
             else:
                 k, before = level_one(job["src"], job["dst"], target)
                 use = k != 0
@@ -296,9 +367,10 @@ def main():
     ap.add_argument("--level")
     ap.add_argument("--target", type=float)
     ap.add_argument("--game-target", type=float, default=-12.5)
+    ap.add_argument("--music-target", type=float, default=-12.8)
     a = ap.parse_args()
     if a.level:
-        run_level(a.level, a.target, a.game_target)
+        run_level(a.level, a.target, a.game_target, a.music_target)
         return
     chain = Chain(a.model)
     if a.selftest:

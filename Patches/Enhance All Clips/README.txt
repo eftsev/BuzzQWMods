@@ -1,4 +1,4 @@
-ENHANCE ALL CLIPS 1.3 (2026-12-22)
+ENHANCE ALL CLIPS 1.5 (2027-01-02)
 ==================================
 A patch for Question Studio; the game is not changed. Needs Studio Patches Manager (Question Studio v0.3.31)
 and Python 3 (Studio finds an installed one, or asks for its python.exe).
@@ -36,12 +36,16 @@ EVEN OUT LOUDNESS (the first row of the list, ticked by default)
     220 Hz), more presence (+4 dB around 3 kHz), firmer compression (holds word endings up), then
     brought up to -12.5 LUFS and encoded with the VLC encoder into <clip>.closer.rsf (one re-encode,
     about 3 seconds per clip). An existing .closer.rsf is reused; delete it to remake it.
-  - Clips we made go to -16.5 LUFS: new enhanced clips are made at it; clips enhanced before are changed
+  - Clips we made go to -18 LUFS: new enhanced clips are made at it; clips enhanced before are changed
     WITHOUT re-encoding (ATRAC3 scale factors moved in 2.0 dB steps, atrac3_level.py) into
     <clip>.enhanced.lvl.rsf, within about 1 dB.
+  - Imported music keeps its own loudness in Studio, up to 7 dB over the game's music. Clips louder than
+    the game's own (-12.8 LUFS) are turned down to it: .rsf WITHOUT re-encoding into <clip>.music.rsf,
+    mp3/wav and others into <clip>.music.wav. Quiet clips and the game's own music stay as they are.
+    Build the pack again afterwards.
   Results are always made from the untouched source clip, so running again never stacks changes.
   Unticked, loudness is left as it is. .wem clips (KiP) are not changed.
-  Other levels: python enhance_all_clips.py --run --pack "<pack>.buzz.json" --target -16.5 --game-target -12.5
+  Other levels: python enhance_all_clips.py --run --pack "<pack>.buzz.json" --target -18 --game-target -12.5
   (--level off enhances only).
 
 USE

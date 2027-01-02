@@ -28,6 +28,9 @@ numbers say (relaxed, roomy recording vs a bright, dry TTS voice). With it ticke
       (--game-target), re-encoded with buzz_atrac3 into <clip>.closer.rsf. An existing .closer.rsf
       newer than its source is reused (delete it to remake it).
     Every result is made from the untouched source clip, so running again never stacks changes.
+    - imported music (Studio's pack builder keeps a file's own loudness, up to 7 dB over the game's
+      music) that is louder than the game's music is turned down to MUSIC_LUFS: .rsf losslessly into
+      <clip>.music.rsf, other files into <clip>.music.wav. The game's own music and quiet clips stay.
 .wem clips are left alone. The original files stay on disk; each pack's JSON is backed up once as
 <pack>.buzz.json.before-enhance.bak.
 
@@ -50,11 +53,14 @@ NATIVE = (".rsf", ".wem")
 ENHANCED_SUFFIX = ".enhanced.rsf"
 LEVEL_SUFFIX = ".lvl.rsf"
 CLOSER_SUFFIX = ".closer.rsf"
+MUSIC_SUFFIX = ".music.rsf"
+MUSIC_WAV_SUFFIX = ".music.wav"
 LEVEL_ID = "even-out-loudness"   # option rows of the list
 REDO_ID = "enhance-again"
 SOURCE_EXTS = (".wav", ".flac", ".ogg", ".mp3", ".m4a", ".aac")
-TARGET_LUFS = -16.5              # clips we made (generated ones come out of the TTS at about -13.5)
-GAME_TARGET_LUFS = -12.5         # the game's own clips, after "closer": matched by ear to TARGET_LUFS clips
+TARGET_LUFS = -18.0              # clips we made (generated ones come out of the TTS at about -13.5)
+GAME_TARGET_LUFS = -12.5         # the game's own clips, after "closer": matched by ear to clips of ours at -16.5
+MUSIC_LUFS = -12.8               # imported music clips: the median of the game's own 85 music clips
 SECONDS_PER_CLIP = 16          # Resemble Enhance on CPU + encoder, roughly
 
 TORCH = ["torch==2.5.1", "torchaudio==2.5.1"]
@@ -154,6 +160,54 @@ def level_jobs(pack_path, doc):
                 jobs[src] = {"dst": resolve(pack_path, level_ref(ref)),
                              "mode": "closer" if is_game_clip(ref) else "level"}
     return jobs
+
+
+def music_slots(doc):
+    for q in doc.get("questions", []):
+        if isinstance(q, dict) and q.get("music"):
+            yield q
+
+
+def music_ref(ref):
+    stem, ext = os.path.splitext(ref)
+    return stem + (MUSIC_SUFFIX if ext.lower() == ".rsf" else MUSIC_WAV_SUFFIX)
+
+
+def imported_music(path):
+    """True for a music clip to even out: any audio file that isn't .rsf, or an .rsf the pack builder encoded
+    (its header names the speakers; the game's own music has 0 there, and so do evened out clips)."""
+    if not path.lower().endswith(".rsf"):
+        return os.path.isfile(path) and not path.lower().endswith(MUSIC_WAV_SUFFIX)
+    try:
+        with open(path, "rb") as f:
+            head = f.read(32)
+    except OSError:
+        return False
+    return len(head) == 32 and head[:4] == bytes([6, 0, 2, 0]) and head[24:28] != bytes(4)
+
+
+def music_jobs(pack_path, doc):
+    """-> {source .rsf: {"dst", "mode"}} for every imported music clip that was not evened out yet."""
+    jobs = {}
+    for q in music_slots(doc):
+        src = resolve(pack_path, str(q["music"]))
+        if imported_music(src):
+            jobs[src] = {"dst": music_ref(src), "mode": "music"}
+    return jobs
+
+
+def apply_music(pack_path, steps):
+    """Point every question whose music clip was evened out at the new clip. Returns references changed."""
+    doc = load_pack(pack_path)
+    changed = 0
+    for q in music_slots(doc):
+        ref = str(q["music"])
+        if steps.get(resolve(pack_path, ref)):
+            q["music"] = music_ref(ref)
+            changed += 1
+    if changed:
+        save_pack(pack_path, doc)
+    return changed
 
 
 def is_enhanced(ref):
@@ -380,7 +434,8 @@ def cmd_list(project=""):
               "note": "Not a pack: an option for the packs below. The game's own clips sound quiet and far next to "
                       "generated ones. Ticked, they get less boom, more presence and firmer compression and are "
                       "brought up to match (re-encoded once); generated and enhanced clips go to %g LUFS (older "
-                      "enhanced ones losslessly). Untick to leave loudness as it is." % TARGET_LUFS},
+                      "enhanced ones losslessly); imported music that is too loud comes down to the game's "
+                      "own music (losslessly). Untick to leave loudness as it is." % TARGET_LUFS},
              {"id": REDO_ID, "checked": False,
               "label": "Enhance again the clips that were already enhanced (to give them the newest settings)",
               "note": "Not a pack: an option. Remakes every enhanced clip of the ticked packs from its generated clip "
@@ -399,6 +454,9 @@ def cmd_list(project=""):
         nat = len(level_jobs(path, load_pack(path)))
         if nat:
             bits.append("%d other clip%s to even out" % (nat, "" if nat == 1 else "s"))
+        music = len(music_jobs(path, load_pack(path)))
+        if music:
+            bits.append("%d imported music clip%s to even out" % (music, "" if music == 1 else "s"))
         if jobs:
             bits.append("about %d min" % max(1, round(len(jobs) * SECONDS_PER_CLIP / 60)))
         if done:
@@ -408,8 +466,8 @@ def cmd_list(project=""):
         if is_open:
             bits.insert(0, "open in Studio now")
         items.append({"id": pack_id(path), "label": "%s   (%s)" % (os.path.basename(path), os.path.dirname(path)),
-                      "checked": bool(jobs or nat or (is_open and done)) and first, "note": " · ".join(bits)})
-        if jobs or nat or is_open:
+                      "checked": bool(jobs or nat or music or (is_open and done)) and first, "note": " · ".join(bits)})
+        if jobs or nat or music or is_open:
             first = False
     emit({"items": items})
 
@@ -513,6 +571,7 @@ def cmd_run(ids, explicit=(), target=TARGET_LUFS, level=None, game_target=GAME_T
         ljobs = {}
         for p in packs:
             ljobs.update(level_jobs(p, load_pack(p)))
+            ljobs.update(music_jobs(p, load_pack(p)))
         steps = {}
 
         def on_level(o):
@@ -530,21 +589,23 @@ def cmd_run(ids, explicit=(), target=TARGET_LUFS, level=None, game_target=GAME_T
                 jobs_file = os.path.join(td, "level.json")
                 with open(jobs_file, "w", encoding="utf-8") as f:
                     json.dump([dict(j, src=s) for s, j in ljobs.items()], f, ensure_ascii=False)
-                err = run_worker(["--level", jobs_file, "--target", "%g" % target, "--game-target", "%g" % game_target],
+                err = run_worker(["--level", jobs_file, "--target", "%g" % target, "--game-target", "%g" % game_target,
+                                  "--music-target", "%g" % MUSIC_LUFS],
                                  on_level, "last_level_errors.log")
             if err:
                 failed.append("evening out stopped: " + err)
         changed = 0
         for p in packs:
-            n = apply_levels(p, steps)
+            n = apply_levels(p, steps) + apply_music(p, steps)
             changed += n
             if n:
                 touched.add(p)
         game = sum(1 for s in steps if ljobs[s]["mode"] == "closer" and steps[s])
+        music = sum(1 for s in steps if ljobs[s]["mode"] == "music")
         ours = sum(1 for s in steps if ljobs[s]["mode"] == "level" and steps[s])
         msg.append("Loudness evened out: %s of the game's own brought closer and up, %s of ours moved to %g LUFS "
-                   "(the rest were already within 1 dB); %s updated." % (
-                       plural(game, "clip"), plural(ours, "clip"), target, plural(changed, "question link")))
+                   "(the rest were already within 1 dB), %s checked and turned down where too loud; %s updated." % (
+                       plural(game, "clip"), plural(ours, "clip"), target, plural(music, "imported music clip"), plural(changed, "question link")))
 
     progress(98, "Updating the packs…")
     if failed:

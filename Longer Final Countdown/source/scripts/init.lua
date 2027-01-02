@@ -2,7 +2,6 @@
 -- these function names, so one set of hooks covers both.
 local BARS = 150
 local SLOWER = 1.5
-local PAUSE = 2 -- seconds to look at the new heights before the next question
 local QUESTIONS = 60 -- the game stops at 30, packs built in Studio at 8
 
 -- Runs once the starting heights are set. The minimum is a quarter of the cap,
@@ -192,25 +191,6 @@ local function descend(seat, height, speed, scale)
     return gameDescend(seat, math.min(height, TOP * 100), speed, 100)
 end
 
--- After the podiums have moved the round goes on as soon as nobody speaks, often
--- at once. Only the 2-4 player script asks for a longer wait after an elimination.
--- Online both sides keep the game's own pace.
-local gameAdjust
-local function countOut()
-    local out = 0
-    for _, player in ipairs(ContestantCountdown) do
-        if player.bars == -3 then out = out + 1 end
-    end
-    return out
-end
-local function adjust()
-    local out = countOut()
-    gameAdjust()
-    if AmDoingSofaVsSofaGame() then return end
-    if countOut() > out then ejectedContesantThisIteration = true end
-    if not GoToTieBreak and GetNumberOfContestantsWithAtLeastOneLife() > 1 then WaitSeconds(PAUSE) end
-end
-
 -- The round script sets the cap to 100 when it loads. Every starting height,
 -- reward limit and podium position is worked out from this value. The opening
 -- rise happens inside this call too, so everything has to be ready before it.
@@ -222,10 +202,6 @@ Buzz.hook.before('PrepareFinalCountdownBars', function()
     if DescendARiser ~= descend then
         gameDescend = DescendARiser
         DescendARiser = descend
-    end
-    if MakeFinalCountdownAdjustments ~= adjust then
-        gameAdjust = MakeFinalCountdownAdjustments
-        MakeFinalCountdownAdjustments = adjust
     end
     Buzz.log('cap/'..BARS)
 end)

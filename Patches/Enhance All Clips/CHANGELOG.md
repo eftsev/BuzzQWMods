@@ -1,5 +1,17 @@
 # Enhance All Clips
 
+## 1.5 (2027-01-02)
+- Clips we made now go to -18 LUFS instead of -16.5, close to the loudness of the game's untouched host clips
+  (about -19). Clips already at the old level are moved without re-encoding, in 2 dB steps, so they end within
+  about 1 dB. Run the tool again to update a pack. The game's own clips still go to -12.5 when "Even out loudness"
+  is ticked; `--game-target` on the command line changes that.
+
+## 1.4 (2027-01-01)
+- "Even out loudness" now covers imported music too. Studio keeps a file's own loudness: the 8 clips measured
+  were up to -6 LUFS, the game's own 85 music clips have a median of -12.8. Louder ones are turned down to it,
+  .rsf without re-encoding (`<clip>.music.rsf`), mp3/wav and others as `<clip>.music.wav`. Nothing is turned up.
+- Evened out .rsf music also gets the game's own header value for the channels (0; the pack builder writes 01 02).
+
 ## 1.3 (2026-12-22)
 - Moved from Buzz Mod Manager to Studio Patches Manager (Question Studio v0.3.31): `patch.json` in
   `patches/Enhance All Clips/`. The audio processing is unchanged.
